@@ -17,4 +17,4 @@ const httpGuestbookApi: GuestbookApi = {
   create: (payload) => request<GuestbookEntry>('/api/v1/wedding/guestbook', { method: 'POST', body: payload }),
 };
 
-export const guestbookApi: GuestbookApi = env.useMockApi ? mockGuestbookApi : httpGuestbookApi;
+export const guestbookApi: GuestbookApi = env.useMockGuestbook ? mockGuestbookApi : httpGuestbookApi;

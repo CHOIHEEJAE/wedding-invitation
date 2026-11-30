@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow, noarchive" />
+<meta name="referrer" content="no-referrer" />
+<title>참석 응답 관리</title>
+<style>
+  :root { --bg:#faf7f0; --card:#fff; --ink:#2b2622; --soft:#7a7068; --line:#e6dfd2; --accent:#913d40; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1b1917; --card:#24211f; --ink:#eee8df; --soft:#a69c92; --line:#3a3532; --accent:#d47b7e; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.6 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 20px; margin: 0 0 16px; }
+  form { display:flex; gap:8px; flex-wrap:wrap; }
+  input { flex:1 1 220px; min-width:0; height:40px; padding:0 12px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); font-size:16px; }
+  button { height:40px; padding:0 14px; border:0; border-radius:8px; background:var(--accent); color:#fff; font-size:14px; cursor:pointer; }
+  button.ghost { background:transparent; color:var(--ink); border:1px solid var(--line); }
+  .err { color:var(--accent); margin:8px 0 0; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px,1fr)); gap:8px; margin:20px 0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .card b { display:block; font-size:22px; }
+  .card small { color:var(--soft); }
+  .bar { display:flex; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:8px; }
+  .wrap { overflow-x:auto; background:var(--card); border:1px solid var(--line); border-radius:10px; }
+  table { border-collapse:collapse; width:100%; min-width:720px; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-weight:600; color:var(--soft); white-space:nowrap; }
+  td.msg { max-width:260px; white-space:pre-wrap; word-break:break-all; }
+  .no { color:var(--soft); }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>참석 응답 관리</h1>
+  <form id="login">
+    <input id="token" type="password" placeholder="관리자 토큰 (ADMIN_TOKEN)" autocomplete="current-password" required />
+    <button type="submit">조회</button>
+    <button type="button" class="ghost" id="logout" hidden>토큰 지우기</button>
+  </form>
+  <p class="err" id="err" hidden></p>
+
+  <section id="result" hidden>
+    <div class="cards" id="cards"></div>
+    <div class="bar">
+      <span id="count" class="no"></span>
+      <span><button class="ghost" id="reload" type="button">새로고침</button> <button id="csv" type="button">CSV 다운로드</button></span>
+    </div>
+    <div class="wrap"><table>
+      <thead><tr><th>구분</th><th>성함</th><th>참석</th><th>총인원</th><th>식사</th><th>메시지</th><th>제출</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </section>
+</main>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const KEY = 'rsvp-admin-token';
+  // 토큰은 이 탭에서만 유지(sessionStorage). 탭을 닫으면 사라진다.
+  const store = {
+    get() { try { return sessionStorage.getItem(KEY) || ''; } catch { return ''; } },
+    set(v) { try { v ? sessionStorage.setItem(KEY, v) : sessionStorage.removeItem(KEY); } catch {} },
+  };
+  const MEAL = { yes: '예정', no: '안 함', undecided: '미정' };
+  const fmt = (iso) => new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+  function el(tag, text, cls) { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
+
+  function showError(msg) { $('err').textContent = msg; $('err').hidden = !msg; }
+
+  async function call(query = '') {
+    const res = await fetch('/api/v1/admin/rsvp' + query, { headers: { Authorization: 'Bearer ' + store.get() }, cache: 'no-store' });
+    if (!res.ok) {
+      let msg = '조회에 실패했습니다 (' + res.status + ')';
+      try { msg = (await res.json()).error.message || msg; } catch {}
+      if (res.status === 401) store.set('');
+      throw new Error(msg);
+    }
+    return res;
+  }
+
+  function render({ summary, items }) {
+    const cards = $('cards'); cards.replaceChildren();
+    const card = (title, big, sub) => { const c = el('div', undefined, 'card'); c.append(el('small', title), el('b', big), el('small', sub)); cards.append(c); };
+    card('전체 참석 인원', summary.total.totalGuests + '명', '응답 ' + summary.total.responses + '건');
+    for (const [k, label] of [['groom', '신랑 측'], ['bride', '신부 측']]) {
+      const s = summary[k];
+      card(label, s.totalGuests + '명', '참석 ' + s.attending + ' · 불참 ' + s.notAttending + '건');
+    }
+    card('식사 인원', summary.total.mealYes + '명', '미정 ' + summary.total.mealUndecided + '명');
+
+    $('count').textContent = '응답 ' + items.length + '건 (최신순)';
+    const tbody = $('rows'); tbody.replaceChildren();
+    for (const i of items) {
+      const tr = el('tr');
+      tr.append(
+        el('td', i.side === 'groom' ? '신랑측' : '신부측'),
+        el('td', i.name),
+        el('td', i.attending ? '참석' : '불참', i.attending ? '' : 'no'),
+        el('td', i.attending ? i.totalCount + '명' : '-'),
+        el('td', i.meal ? MEAL[i.meal] : '-'),
+        el('td', i.message || '', 'msg'),
+        el('td', fmt(i.createdAt) + (i.updatedAt !== i.createdAt ? ' (수정)' : '')),
+      );
+      tbody.append(tr);
+    }
+    $('result').hidden = false;
+    $('logout').hidden = false;
+  }
+
+  async function load() {
+    showError('');
+    try { render((await (await call()).json()).data); }
+    catch (e) { $('result').hidden = true; showError(e.message); }
+  }
+
+  $('login').addEventListener('submit', (e) => { e.preventDefault(); store.set($('token').value.trim()); $('token').value = ''; load(); });
+  $('reload').addEventListener('click', load);
+  $('logout').addEventListener('click', () => { store.set(''); $('result').hidden = true; $('logout').hidden = true; });
+  $('csv').addEventListener('click', async () => {
+    try {
+      const res = await call('?format=csv');
+      const url = URL.createObjectURL(await res.blob());
+      const a = el('a'); a.href = url; a.download = 'rsvp-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (e) { showError(e.message); }
+  });
+
+  if (store.get()) load();
+})();
+</script>
+</body>
+</html>

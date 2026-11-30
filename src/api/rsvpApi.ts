@@ -22,4 +22,4 @@ const httpRsvpApi: RsvpApi = {
 };
 
 /** 환경변수(VITE_USE_MOCK_API)로 구현체를 선택. 컴포넌트는 이 객체만 사용한다. */
-export const rsvpApi: RsvpApi = env.useMockApi ? mockRsvpApi : httpRsvpApi;
+export const rsvpApi: RsvpApi = env.useMockRsvp ? mockRsvpApi : httpRsvpApi;

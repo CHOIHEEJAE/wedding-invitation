@@ -58,8 +58,9 @@ Node.js 20 이상 권장 (22에서 검증).
 | 변수 | 설명 | 기본 |
 |---|---|---|
 | `VITE_KAKAO_JS_KEY` | 카카오 **JavaScript 키** (지도 + 공유 공용) | 비어 있음 → 지도 대체 UI, 공유는 Web Share/링크 복사로 대체 |
-| `VITE_USE_MOCK_API` | `true`면 Mock API, `false`면 실제 서버 | `true` |
-| `VITE_API_BASE_URL` | 실제 백엔드 주소 (예: `https://api.example.com`) | 비어 있으면 강제로 Mock |
+| `VITE_USE_MOCK_API` | `true`면 Mock API, `false`면 실제 API | `true` (프로덕션 빌드는 `false`) |
+| `VITE_USE_MOCK_RSVP` / `VITE_USE_MOCK_GUESTBOOK` | 기능별 덮어쓰기 (방명록 API 전까지 방명록만 Mock) | `VITE_USE_MOCK_API` 따름 |
+| `VITE_API_BASE_URL` | 별도 백엔드 주소 (예: `https://api.example.com`) | 비우면 같은 도메인 `/api/*` (Worker) |
 | `VITE_MOCK_FAIL_RATE` | Mock 실패 확률(0~1) — 오류 UI 확인용 | `0` |
 | `VITE_SITE_URL` | 배포 주소(끝 `/` 포함). OG 이미지·공유 링크 절대경로 | 현재 주소 |
 | `VITE_BASE_PATH` | 빌드 base 경로 | `./` |
@@ -76,6 +77,9 @@ JavaScript 키는 도메인 제한을 전제로 공개되는 키입니다. **RES
 5. Kakao Developers *플랫폼 > Web 사이트 도메인*에 새 주소 추가 (지도·공유 모두 이 목록으로 도메인 검사)
 
 - 동작 확인: `https://<배포 주소>/api/v1/health` → `{"success":true,"data":{"status":"UP",...}}`
+- **RSVP 저장소(D1)**: `wrangler.jsonc`의 `d1_databases`(binding `DB`, 이름 `wedding-db`). `database_id`를 비워 두면 첫 배포 때 자동 생성되고, 테이블은 Worker가 첫 요청 때 만든다(`worker/db.ts`).
+- **관리자 조회**: Worker 시크릿 `ADMIN_TOKEN` 등록 후 `https://<배포 주소>/admin/` 에서 토큰 입력 → 집계·목록·CSV. 원본 데이터는 대시보드 *Storage & Databases → D1 → wedding-db → Console* 에서도 SQL로 조회/삭제 가능.
+- **스팸·중복 대비**: 서버 재검증(필드·길이·인원), 총 인원 서버 재계산, 허니팟, 같은 출처(Origin) 확인, 같은 IP 10분 5건 제한(IP는 해시만 저장), 수정 토큰은 해시만 저장.
 - 로컬: `npm run cf:dev` (빌드 후 `wrangler dev`로 정적 파일 + API를 함께 실행, http://localhost:8787)
 - 개인 도메인: Worker *Settings → Domains & Routes*에서 추가. 단, Workers는 **네임서버가 Cloudflare에 있는 도메인만** 연결됩니다.
 - 무료 한도(2026-11 공식 문서 기준): 정적 파일 요청 무료·무제한 / Worker(API) 요청 하루 10만 건, 요청당 CPU 10ms / 빌드 월 3,000분 / 파일 수 버전당 2만 개, 파일당 25MiB.
@@ -152,8 +156,9 @@ public/
 
 | Method | Path | Body / Query | Response `data` |
 |---|---|---|---|
-| POST | `/api/v1/wedding/rsvp` | `RsvpRequest` | `RsvpResponse` |
-| PUT | `/api/v1/wedding/rsvp/{id}` | `RsvpRequest` + 헤더 `X-Rsvp-Edit-Token` | `RsvpResponse` |
+| POST | `/api/v1/wedding/rsvp` | `RsvpRequest` | `RsvpResponse` (+ `editToken` 1회 발급) ✅ 구현 |
+| PUT | `/api/v1/wedding/rsvp/{id}` | `RsvpRequest` + 헤더 `X-Rsvp-Edit-Token` | `RsvpResponse` ✅ 구현 |
+| GET | `/api/v1/admin/rsvp[?format=csv]` | 헤더 `Authorization: Bearer <ADMIN_TOKEN>` | `{ summary, items }` 또는 CSV ✅ 구현 |
 | GET | `/api/v1/wedding/guestbook?page=0&size=4` | – | `PageResponse<GuestbookEntry>` |
 | POST | `/api/v1/wedding/guestbook` | `GuestbookCreateRequest` | `GuestbookEntry` |
 

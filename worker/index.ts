@@ -2,53 +2,57 @@
  * Cloudflare Worker 진입점.
  * wrangler.jsonc 의 run_worker_first 설정으로 /api/* 요청만 이 코드로 들어오고,
  * 나머지(HTML·JS·이미지)는 Worker 를 거치지 않고 정적 에셋으로 바로 응답된다.
- *
- * 응답 형식은 프론트의 src/types/api.ts (ApiResponse<T>) 계약을 그대로 따른다.
  */
+import { listRsvp } from './admin';
+import type { Env } from './env';
+import { assertSameOrigin, fail, HttpError, ok } from './http';
+import { createRsvp, updateRsvp } from './rsvp';
 
-export interface Env {
-  /** 정적 에셋(dist) 접근용 바인딩 */
-  ASSETS: Fetcher;
-  // DB: D1Database;  // D1 을 붙이면 주석 해제
-}
+export type { Env };
 
-type ApiErrorBody = { code: string; message: string; fieldErrors?: { field: string; message: string }[] };
+type Handler = (req: Request, env: Env, params: URLSearchParams, pathParams: string[]) => Promise<Response> | Response;
+type Route = { method: string; pattern: RegExp; handler: Handler };
 
-const json = (status: number, body: unknown) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'no-store',
-    },
-  });
+/** Spring 의 @RequestMapping 대신 쓰는 아주 작은 라우터. 캡처 그룹이 path variable 이 된다. */
+const routes: Route[] = [
+  // 배포·Worker 동작 확인용
+  { method: 'GET', pattern: /^\/api\/v1\/health$/, handler: () => ok({ status: 'UP', time: new Date().toISOString() }) },
 
-const ok = <T>(data: T, status = 200) => json(status, { success: true, data, error: null });
-const fail = (status: number, error: ApiErrorBody) => json(status, { success: false, data: null, error });
+  { method: 'POST', pattern: /^\/api\/v1\/wedding\/rsvp$/, handler: (req, env) => createRsvp(req, env) },
+  { method: 'PUT', pattern: /^\/api\/v1\/wedding\/rsvp\/([0-9a-f-]{36})$/, handler: (req, env, _q, [id]) => updateRsvp(req, env, id) },
+  { method: 'GET', pattern: /^\/api\/v1\/admin\/rsvp$/, handler: (req, env, q) => listRsvp(req, env, q) },
 
-type Handler = (req: Request, env: Env, params: URLSearchParams) => Promise<Response> | Response;
-
-/** "METHOD /path" → 핸들러. 엔드포인트가 늘어나면 여기에 추가한다. */
-const routes: Record<string, Handler> = {
-  // 예시 API: 배포·Worker 동작 확인용. GET /api/v1/health
-  'GET /api/v1/health': () =>
-    ok({ status: 'UP', time: new Date().toISOString() }),
-
-  // TODO: RSVP (POST /api/v1/wedding/rsvp, PUT /api/v1/wedding/rsvp/{id})
   // TODO: 방명록 (GET/POST /api/v1/wedding/guestbook)
-};
+];
 
 export default {
   async fetch(request, env): Promise<Response> {
     const url = new URL(request.url);
-    const handler = routes[`${request.method} ${url.pathname.replace(/\/$/, '')}`];
+    const path = url.pathname.replace(/\/$/, '');
 
-    if (!handler) {
-      return fail(404, { code: 'NOT_FOUND', message: '요청한 API 를 찾을 수 없습니다.' });
+    let match: { route: Route; params: string[] } | null = null;
+    let pathMatched = false;
+    for (const route of routes) {
+      const m = route.pattern.exec(path);
+      if (!m) continue;
+      pathMatched = true;
+      if (route.method === request.method) {
+        match = { route, params: m.slice(1) };
+        break;
+      }
     }
+
+    if (!match) {
+      return pathMatched
+        ? fail(405, { code: 'METHOD_NOT_ALLOWED', message: '허용되지 않은 메서드입니다.' })
+        : fail(404, { code: 'NOT_FOUND', message: '요청한 API 를 찾을 수 없습니다.' });
+    }
+
     try {
-      return await handler(request, env, url.searchParams);
+      if (request.method !== 'GET') assertSameOrigin(request);
+      return await match.route.handler(request, env, url.searchParams, match.params);
     } catch (e) {
+      if (e instanceof HttpError) return fail(e.status, e.body, e.headers);
       console.error(e);
       return fail(500, { code: 'INTERNAL_ERROR', message: '요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.' });
     }

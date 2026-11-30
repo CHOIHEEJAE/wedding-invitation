@@ -1,0 +1,44 @@
+import type { Env } from './env';
+import { HttpError } from './http';
+
+/**
+ * 스키마. 첫 요청 때 한 번 CREATE TABLE IF NOT EXISTS 로 만들어
+ * 별도의 마이그레이션 명령 없이도 동작하게 한다. (컬럼을 바꿀 일이 생기면 그때 wrangler d1 migrations 로 전환)
+ */
+const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS rsvp (
+    id               TEXT PRIMARY KEY,
+    side             TEXT    NOT NULL CHECK (side IN ('groom', 'bride')),
+    name             TEXT    NOT NULL,
+    attending        INTEGER NOT NULL CHECK (attending IN (0, 1)),
+    companion_count  INTEGER NOT NULL DEFAULT 0,
+    total_count      INTEGER NOT NULL DEFAULT 0,
+    meal             TEXT    CHECK (meal IN ('yes', 'no', 'undecided')),
+    message          TEXT,
+    edit_token_hash  TEXT    NOT NULL,
+    ip_hash          TEXT,
+    created_at       TEXT    NOT NULL,
+    updated_at       TEXT    NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_rsvp_ip_created ON rsvp (ip_hash, created_at)`,
+  `CREATE INDEX IF NOT EXISTS idx_rsvp_created ON rsvp (created_at)`,
+];
+
+// isolate(Worker 인스턴스) 하나당 한 번만 실행. 실패하면 다음 요청에서 다시 시도한다.
+let ready: Promise<void> | null = null;
+
+export async function getDb(env: Env): Promise<D1Database> {
+  const db = env.DB;
+  if (!db) {
+    throw new HttpError(503, { code: 'STORAGE_NOT_CONFIGURED', message: '지금은 응답을 받을 수 없습니다. 잠시 후 다시 시도해 주세요.' });
+  }
+  ready ??= db
+    .batch(SCHEMA.map((sql) => db.prepare(sql)))
+    .then(() => undefined)
+    .catch((e) => {
+      ready = null;
+      throw e;
+    });
+  await ready;
+  return db;
+}

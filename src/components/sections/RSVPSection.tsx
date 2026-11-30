@@ -174,6 +174,8 @@ export function RSVPSection() {
   const [saved, setSaved] = useState<RsvpResponse | null>(null);
   const [editing, setEditing] = useState(false);
   const inflight = useRef(false);
+  /** 허니팟 입력란 (화면·스크린리더에서 숨김). 봇이 채우면 서버가 거부한다 */
+  const honeypotRef = useRef<HTMLInputElement>(null);
 
   const set = <K extends keyof RsvpFormValues>(key: K, v: RsvpFormValues[K]) => {
     setValues((prev) => {
@@ -207,9 +209,10 @@ export function RSVPSection() {
     setSubmitting(true);
     setSubmitError(null);
     try {
-      const payload = toRequest(values);
+      const payload: RsvpRequest = { ...toRequest(values), website: honeypotRef.current?.value || undefined };
       const result = saved && editing ? await rsvpApi.update(saved.id, payload, saved.editToken) : await rsvpApi.create(payload);
-      setSaved(result);
+      // editToken 은 최초 제출 때만 발급되므로, 수정 응답에는 이전 토큰을 이어 붙여 재수정이 가능하게 한다
+      setSaved({ ...result, editToken: result.editToken ?? saved?.editToken });
       setEditing(false);
       setConfirmOpen(false);
       toast(editing ? '참석 정보가 수정되었습니다.' : '참석 여부가 전달되었습니다. 감사합니다.');
@@ -260,6 +263,13 @@ export function RSVPSection() {
               exit={{ opacity: 0 }}
               className="space-y-6"
             >
+              {/* 허니팟: 화면/스크린리더에서 숨김 */}
+              <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
+                <label>
+                  Website
+                  <input ref={honeypotRef} type="text" name="website" tabIndex={-1} autoComplete="off" />
+                </label>
+              </div>
               {editing && <p className="rounded-lg bg-gold/10 px-3 py-2 text-center text-[13px] text-ink">제출한 응답을 수정하고 있습니다</p>}
 
               <Field label="어느 분의 하객이신가요?" required error={errors.side}>

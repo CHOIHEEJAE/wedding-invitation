@@ -41,12 +41,14 @@ export interface RsvpRequest {
   totalCount: number;
   meal: MealOption | null;
   message?: string;
+  /** 스팸 방지용 허니팟 — 사람은 비워두는 숨김 필드. 값이 있으면 서버에서 거부 */
+  website?: string;
 }
 
 export interface RsvpResponse extends RsvpRequest {
   id: string;
   /**
-   * 응답 수정 권한 토큰. 서버가 발급하며 PUT 요청 시 X-Rsvp-Edit-Token 헤더로 보낸다.
+   * 응답 수정 권한 토큰. 서버가 POST 응답에서만 한 번 발급하며 (PUT 응답에는 없음) PUT 요청 시 X-Rsvp-Edit-Token 헤더로 보낸다.
    * (로그인 없는 하객이 '자기 응답만' 수정하도록 하기 위한 구조. 메모리에만 보관)
    */
   editToken?: string;
