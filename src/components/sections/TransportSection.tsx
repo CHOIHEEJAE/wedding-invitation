@@ -6,7 +6,6 @@ import type { TransportBlock, TransportInfo } from '../../types/wedding';
 import { cn } from '../../utils/cn';
 import { Reveal } from '../common/Reveal';
 import { Section, SectionHeading } from '../common/Section';
-import { DecorImage } from '../decorations/DecorImage';
 
 const TABS: { key: keyof TransportInfo; label: string; icon: LucideIcon }[] = [
   { key: 'publicTransport', label: '대중교통', icon: TrainFront },
@@ -57,8 +56,7 @@ export function TransportSection() {
   };
 
   return (
-    <Section id="transport" tone="paper-light" className="pb-[clamp(120px,36vw,170px)]">
-      <DecorImage name="ink-footer" className="bottom-0 left-0 w-full" />
+    <Section id="transport">
       <SectionHeading eyebrow="Transportation" title="교통편 안내" />
       <Reveal>
         <div role="tablist" aria-label="교통수단" onKeyDown={onKeyDown} className="relative flex border-b border-hanji-deep">

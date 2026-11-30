@@ -67,7 +67,7 @@ export function AccountSection() {
         {groups.map((g) => (
           <AccordionItem
             key={g.key}
-            className="bg-paper-light gold-frame px-5"
+            className="gold-frame bg-hanji-light/75 px-5"
             header={
               <span className="flex items-center gap-2.5 font-serif text-[15px] text-ink">
                 <span className={`h-2 w-2 rotate-45 ${g.dot}`} aria-hidden="true" />

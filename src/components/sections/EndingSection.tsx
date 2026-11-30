@@ -1,115 +1,127 @@
+import { motion, useReducedMotion } from 'framer-motion';
 import { Link2, MessageCircle, Share2 } from 'lucide-react';
-import { useMemo } from 'react';
+import { cinematicAssets } from '../../config/decoration.config';
 import { weddingConfig } from '../../config/wedding.config';
 import { weddingText } from '../../config/derived';
 import { useShare } from '../../hooks/useShare';
+import { asset } from '../../utils/asset';
 import { Button } from '../common/Button';
 import { Reveal } from '../common/Reveal';
 import { SmartImage } from '../common/SmartImage';
 import { DecorImage } from '../decorations/DecorImage';
-import { FullMoon } from '../decorations/FullMoon';
 import { Landscape } from '../decorations/Landscape';
 import { Petals } from '../decorations/Petals';
 
-function Stars() {
-  const stars = useMemo(
-    () =>
-      Array.from({ length: 22 }, (_, i) => ({
-        left: `${(i * 47) % 100}%`,
-        top: `${(i * 31) % 45}%`,
-        size: i % 4 === 0 ? 2 : 1,
-        delay: (i * 0.37) % 4,
-      })),
-    [],
-  );
-  return (
-    <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-      {stars.map((s, i) => (
-        <span
-          key={i}
-          className="absolute rounded-full bg-moon"
-          style={{ left: s.left, top: s.top, width: s.size, height: s.size, animation: `twinkle 4s ease-in-out ${s.delay}s infinite` }}
-        />
-      ))}
-    </div>
-  );
-}
+/**
+ * courtyard-night.webp(512×768) 안의 등불 위치(%). 이미지 비율 그대로(2:3) 그리므로 좌표가 어긋나지 않는다.
+ * 등불 이미지는 그대로 두고, 위에 얹은 빛 레이어만 opacity 0.85↔1 로 천천히 숨쉰다.
+ */
+const LANTERNS = [
+  { x: 6.6, y: 33.5, r: 24 },
+  { x: 23.6, y: 45, r: 18 },
+  { x: 18.5, y: 66.5, r: 10 },
+  { x: 25.6, y: 64.5, r: 9 },
+  { x: 93, y: 66.5, r: 9 },
+];
+const MOON = { x: 75.5, y: 8.4 };
 
-/** SECTION 15. 엔딩 — 낮에서 시작한 이야기를 달밤으로 마무리 */
+/** SECTION 15. 엔딩 — 달빛이 비치는 한옥 마당에서 전하는 감사 인사 */
 export function EndingSection() {
+  const reduce = useReducedMotion();
   const { groom, bride, ending } = weddingConfig;
   const { kakaoShare, copyLink, webShare, canWebShare } = useShare();
 
   return (
-    <section id="ending" className="relative overflow-hidden text-hanji-light" aria-label="감사 인사">
-      {/* 해 질 녘 전환 그라데이션 (낮 → 밤) */}
-      <div className="h-48 bg-[linear-gradient(to_bottom,#F5F0E5_0%,#ead3bd_28%,#b9978f_52%,#5f5a6e_76%,#202B3C_100%)]" aria-hidden="true" />
-
-      {/* 야간 배경은 별도 이미지 없이 CSS 남색 그라데이션 */}
-      <div className="relative isolate bg-gradient-to-b from-night via-night to-night-deep pb-[calc(120px+env(safe-area-inset-bottom))]">
-        <Stars />
-        <FullMoon className="pointer-events-none absolute -right-[4%] top-4 -z-10 w-[40%] max-w-48 opacity-95" />
-
-        {/* 등불: 좌측 상단에서 늘어뜨림. 은은한 빛 번짐 + 느린 흔들림(동작 줄이기 설정 시 정지) */}
-        <div className="relative h-[clamp(176px,50vw,224px)]">
-          <div
+    <section id="ending" className="relative isolate overflow-hidden bg-[linear-gradient(to_bottom,#1f2c3f_0%,#1f2c3f_65%,#131b28_100%)] pb-[calc(110px+env(safe-area-inset-bottom))] text-hanji-light" aria-label="감사 인사">
+      {/* ── 달빛 마당 장면 ── */}
+      <div className="relative aspect-[2/3] w-full overflow-hidden">
+        <motion.img
+          src={asset(cinematicAssets.courtyardNight.src)}
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover"
+          initial={reduce ? false : { scale: 1.06, opacity: 0.4 }}
+          whileInView={{ scale: 1, opacity: 1 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 2.4, ease: [0.22, 1, 0.36, 1] }}
+        />
+        {/* 달무리 */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute h-[44%] w-[66%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(243,230,196,0.28)_0%,rgba(243,230,196,0.08)_35%,transparent_65%)]"
+          style={{ left: `${MOON.x}%`, top: `${MOON.y}%` }}
+        />
+        {/* 등불 광원 */}
+        {LANTERNS.map((l, i) => (
+          <span
+            key={i}
             aria-hidden="true"
-            className="pointer-events-none absolute left-[6%] top-[22%] -z-10 h-[46%] w-[34%] rounded-full"
-            style={{ background: 'radial-gradient(circle, rgba(255,196,120,0.32) 0%, rgba(255,170,90,0.08) 45%, transparent 70%)', animation: 'lantern-glow 5s ease-in-out infinite' }}
+            className="lantern-light pointer-events-none absolute aspect-square -translate-x-1/2 -translate-y-1/2 rounded-full mix-blend-screen"
+            style={{ left: `${l.x}%`, top: `${l.y}%`, width: `${l.r * 2}%`, animationDelay: `${-i * 1.3}s` }}
           />
-          <div className="absolute left-[3%] top-0 h-[clamp(160px,46vw,206px)] w-[46%] origin-top" style={{ animation: 'lantern-sway 7s ease-in-out infinite' }}>
-            <DecorImage name="lanterns" sizing="height" className="inset-y-0 left-0" />
+        ))}
+        {/* 위: 황혼 장면에서 이어지는 남색 / 아래: 본문 남색으로 */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[34%] bg-gradient-to-b from-night via-night/55 to-transparent" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[38%] bg-gradient-to-t from-night via-night/70 to-transparent" />
+
+        <Reveal className="absolute inset-x-0 top-[9%] px-6 text-center">
+          <p className="font-latin text-[12px] tracking-[0.5em] text-gold-soft/90">THANK YOU</p>
+          <h2 className="mt-4 font-serif text-[32px] font-medium tracking-[0.2em] text-moon [text-shadow:0_2px_18px_rgba(10,16,30,0.9)]">{ending.title}</h2>
+          <div className="mx-auto mt-5 flex items-center justify-center gap-2.5" aria-hidden="true">
+            <span className="h-px w-10 bg-gradient-to-r from-transparent to-gold/80" />
+            <span className="h-[5px] w-[5px] rotate-45 bg-gold" />
+            <span className="h-px w-10 bg-gradient-to-l from-transparent to-gold/80" />
           </div>
-        </div>
-
-        <Petals count={5} color="#e8b9bb" />
-
-        <div className="relative px-6 pt-4">
-          <Reveal className="mx-auto w-[min(72%,280px)]">
-            <div className="rounded-t-full border border-gold/50 p-2">
-              <div className="aspect-[3/4] overflow-hidden rounded-t-full">
-                <SmartImage src={ending.photo} alt={`${groom.name}과 ${bride.name}`} className="h-full w-full object-cover" width={560} height={746} />
-              </div>
-            </div>
-          </Reveal>
-
-          <Reveal className="mt-12 text-center">
-            <p className="font-brush text-[40px] leading-none text-moon">{ending.title}</p>
-            <div className="mt-8 space-y-1 font-serif text-[15px] leading-[2] text-hanji/80">
-              {ending.lines.map((l, i) => (
-                <p key={i}>{l}</p>
-              ))}
-            </div>
-            <p className="mt-10 font-serif text-[20px] tracking-[0.14em] text-hanji-light">
-              {groom.name} <span className="text-gold">·</span> {bride.name}
-            </p>
-            <p className="mt-2 font-latin text-[13px] tracking-[0.3em] text-hanji/50">{weddingText.dotDate}</p>
-          </Reveal>
-
-          <Reveal className="mx-auto mt-12 flex max-w-[340px] flex-col gap-3">
-            <Button variant="kakao" block icon={<MessageCircle size={16} strokeWidth={1.5} />} onClick={kakaoShare}>
-              카카오톡으로 공유하기
-            </Button>
-            <div className="grid grid-cols-2 gap-3">
-              <Button variant="night" icon={<Link2 size={16} strokeWidth={1.5} />} onClick={copyLink} className={canWebShare ? '' : 'col-span-2'}>
-                링크 복사
-              </Button>
-              {canWebShare && (
-                <Button variant="night" icon={<Share2 size={16} strokeWidth={1.5} />} onClick={webShare}>
-                  공유하기
-                </Button>
-              )}
-            </div>
-          </Reveal>
-        </div>
-
-        <div className="pointer-events-none relative mt-16 h-32" aria-hidden="true">
-          <Landscape tone="night" className="absolute inset-x-0 bottom-0 h-32 w-full" />
-          {/* 매화: 원본(우측 상단)을 상하 반전 → 우측 하단에서 피어오르는 구도 */}
-          <DecorImage name="plum-corner" flip="y" className="-right-[8%] bottom-0 z-0 w-[42%] opacity-90" behind={false} />
-        </div>
-        <p className="relative mt-6 text-center font-latin text-[11px] tracking-[0.3em] text-hanji/30">THANK YOU</p>
+        </Reveal>
       </div>
+
+      <Petals count={4} color="#e8b9bb" />
+
+      <div className="relative -mt-[18%] px-6">
+        <Reveal className="mx-auto w-[min(60%,240px)]">
+          <div className="rounded-t-full border border-gold/55 p-2 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.9)]">
+            <div className="aspect-[3/4] overflow-hidden rounded-t-full">
+              <SmartImage src={ending.photo} alt={`${groom.name}과 ${bride.name}`} className="h-full w-full object-cover" width={480} height={640} />
+            </div>
+          </div>
+        </Reveal>
+
+        <Reveal className="mt-12 text-center">
+          <div className="space-y-1 font-serif text-[15.5px] leading-[2.05] text-hanji/85">
+            {ending.lines.map((l, i) => (
+              <p key={i}>{l}</p>
+            ))}
+          </div>
+          <p className="mt-10 font-serif text-[20px] tracking-[0.16em] text-hanji-light">
+            {groom.name} <span className="text-gold">·</span> {bride.name}
+          </p>
+          <p className="mt-2 font-latin text-[13px] tracking-[0.3em] text-hanji/55">{weddingText.dotDate}</p>
+        </Reveal>
+
+        <Reveal className="mx-auto mt-12 flex max-w-[340px] flex-col gap-3">
+          <Button variant="kakao" block icon={<MessageCircle size={16} strokeWidth={1.5} />} onClick={kakaoShare}>
+            카카오톡으로 공유하기
+          </Button>
+          <div className="grid grid-cols-2 gap-3">
+            <Button variant="night" icon={<Link2 size={16} strokeWidth={1.5} />} onClick={copyLink} className={canWebShare ? '' : 'col-span-2'}>
+              링크 복사
+            </Button>
+            {canWebShare && (
+              <Button variant="night" icon={<Share2 size={16} strokeWidth={1.5} />} onClick={webShare}>
+                공유하기
+              </Button>
+            )}
+          </div>
+        </Reveal>
+      </div>
+
+      <div className="pointer-events-none relative mt-16 h-32" aria-hidden="true">
+        <Landscape tone="night" className="absolute inset-x-0 bottom-0 h-32 w-full" />
+        <DecorImage name="plum-corner" flip="y" className="-right-[8%] bottom-0 z-0 w-[42%] opacity-80" behind={false} />
+      </div>
+      <p className="relative mt-6 text-center font-latin text-[11px] tracking-[0.3em] text-hanji/35">WITH LOVE · {weddingText.dotDate}</p>
     </section>
   );
 }

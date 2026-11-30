@@ -57,11 +57,13 @@ export function WeddingScheduleSection() {
 
   return (
     <Section id="schedule">
-      <SectionHeading eyebrow="Wedding Day" title="예식 안내" />
+      {/* 창호 살 그림자가 비스듬히 드리운 벽 */}
+      <div aria-hidden="true" className="changho-shadow pointer-events-none absolute -inset-x-24 -top-10 -z-10 h-[620px]" />
+      <SectionHeading eyebrow="Wedding Day" title="예식 안내" description="저희의 혼례는 이렇게 진행됩니다" />
 
       <Reveal className="text-center">
-        <p className="font-latin text-[30px] tracking-[0.18em] text-ink">{weddingText.dotDate}</p>
-        <p className="mt-2 font-serif text-[16px] text-ink">
+        <p className="font-latin text-[38px] font-medium leading-none tracking-[0.12em] text-ink">{weddingText.dotDate}</p>
+        <p className="mt-4 font-serif text-[17px] tracking-[0.08em] text-ink">
           {weddingText.weekday} {weddingText.time}
         </p>
         <p className="mt-1 text-[14px] text-ink-soft">

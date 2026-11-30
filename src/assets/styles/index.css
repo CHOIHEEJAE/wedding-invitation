@@ -6,18 +6,21 @@
    var(--color-hanji) CSS 변수가 동시에 생성된다.
    ───────────────────────────────────────────── */
 @theme {
-  --color-hanji: #f5f0e5;        /* 기본 배경 */
-  --color-hanji-light: #faf7f0;  /* 보조 배경 */
-  --color-hanji-deep: #ebe2d0;   /* 경계/카드 음영 */
-  --color-crimson: #913d40;      /* 메인 포인트(연지) */
-  --color-pine: #243d35;         /* 전통 청록 */
-  --color-gold: #b69b71;         /* 골드 포인트 */
-  --color-gold-soft: #d8c7a6;
-  --color-ink: #302b26;          /* 기본 텍스트 */
-  --color-ink-soft: #82776c;     /* 보조 텍스트 */
-  --color-night: #202b3c;        /* 야간 배경 */
-  --color-night-deep: #151d2a;
+  /* 시네마틱 한옥 팔레트 (docs/design/cinematic/concept-guide.png) */
+  --color-hanji: #f5eedf;        /* Ivory Hanji — 기본 배경 */
+  --color-hanji-light: #fbf7ee;  /* 밝은 한지 (카드·입력) */
+  --color-hanji-deep: #e6d8c3;   /* Warm Beige — 경계/카드 음영 */
+  --color-crimson: #7a3e3a;      /* Burgundy — 강조·주요 액션 */
+  --color-pine: #2f4a43;         /* Deep Green — 포인트 */
+  --color-wood: #6e4e3a;         /* Wood Brown — 한옥·프레임 */
+  --color-gold: #b89a6a;         /* Soft Gold — 가는 선·소형 장식에만 */
+  --color-gold-soft: #d9c6a0;
+  --color-ink: #2e2823;          /* 기본 텍스트 */
+  --color-ink-soft: #5f554c;     /* 보조 텍스트 (황혼 톤 배경에서도 4.5:1 근접) */
+  --color-night: #1f2c3f;        /* Moonlight Navy */
+  --color-night-deep: #131b28;
   --color-moon: #f3e6c4;
+  --color-lantern: #ffc47a;
 
   --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
   --font-serif: 'MaruBuri', 'Noto Serif KR', 'Nanum Myeongjo', serif;
@@ -44,7 +47,7 @@
     font-family: var(--font-sans);
     color: var(--color-ink);
     /* PC 등 넓은 화면에서 청첩장 바깥 영역 */
-    background-color: #e7dfcf;
+    background-color: #ddd2bf;
     background-image: url('../decorations/hanji-texture.svg');
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
@@ -226,4 +229,88 @@
 .gallery-swiper .swiper-zoom-container > img {
   max-height: 100%;
   object-fit: contain;
+}
+
+/* ─────────────────────────────────────────────
+   Cinematic layers
+   ───────────────────────────────────────────── */
+@layer components {
+  /* 비스듬히 들어오는 오후 햇살 — 정적 그라데이션(애니메이션 없음) */
+  .sun-shafts {
+    background:
+      linear-gradient(118deg, transparent 0 18%, rgb(255 232 190 / 0.38) 24%, transparent 31%),
+      linear-gradient(118deg, transparent 0 40%, rgb(255 232 190 / 0.28) 47%, transparent 55%),
+      linear-gradient(118deg, transparent 0 66%, rgb(255 232 190 / 0.22) 71%, transparent 78%);
+    -webkit-mask-image: linear-gradient(to bottom, black, transparent 85%);
+    mask-image: linear-gradient(to bottom, black, transparent 85%);
+  }
+
+  /* 창호 살 그림자 — 창살 격자를 기울여 바닥/벽에 드리운 느낌 */
+  .changho-shadow {
+    background-image:
+      linear-gradient(90deg, rgb(110 78 58 / 0.09) 0 6px, transparent 6px),
+      linear-gradient(0deg, rgb(110 78 58 / 0.09) 0 6px, transparent 6px);
+    background-size: 64px 84px;
+    transform: skewY(-12deg) skewX(-14deg);
+    -webkit-mask-image: radial-gradient(ellipse 60% 55% at 70% 40%, black 20%, transparent 75%);
+    mask-image: radial-gradient(ellipse 60% 55% at 70% 40%, black 20%, transparent 75%);
+  }
+
+  /* 등불 광원 — 이미지 자체가 아니라 위에 얹은 빛 레이어만 천천히 숨쉰다 */
+  .lantern-light {
+    background: radial-gradient(circle, rgb(255 200 125 / 0.55) 0%, rgb(255 170 90 / 0.18) 38%, transparent 68%);
+    animation: lantern-breathe 6s ease-in-out infinite;
+  }
+
+  /* 세로쓰기 라벨 (매거진 사이드 캡션) */
+  .vertical-label {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    letter-spacing: 0.4em;
+  }
+
+  /* 낙관(붉은 인장) */
+  .seal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid currentColor;
+    border-radius: 3px;
+    font-family: var(--font-serif);
+    line-height: 1;
+  }
+}
+
+@keyframes lantern-breathe {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes seam-glow {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes light-sweep {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+    opacity: 0;
+  }
 }

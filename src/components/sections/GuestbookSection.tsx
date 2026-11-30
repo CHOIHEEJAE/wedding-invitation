@@ -11,6 +11,7 @@ import { Button } from '../common/Button';
 import { MockNotice } from '../common/MockNotice';
 import { Reveal } from '../common/Reveal';
 import { Section, SectionHeading } from '../common/Section';
+import { DecorImage } from '../decorations/DecorImage';
 import { useToast } from '../common/Toast';
 import { PlumFlower } from '../decorations/PlumBranch';
 import { GuestbookDeleteModal } from '../modals/GuestbookDeleteModal';
@@ -91,7 +92,12 @@ export function GuestbookSection() {
   };
 
   return (
-    <Section id="guestbook" tone="paper-light">
+    <Section id="guestbook">
+      {/* 해가 기울며 처마 밑 등불이 하나둘 켜진다 */}
+      <div aria-hidden="true" className="pointer-events-none absolute left-[2%] top-0 -z-10 h-[clamp(124px,36vw,164px)] w-[34%]">
+        <span className="lantern-light absolute left-[-6%] top-[30%] h-[70%] w-[70%] rounded-full" />
+        <DecorImage name="lanterns" sizing="height" behind={false} className="inset-y-0 left-0" />
+      </div>
       <SectionHeading eyebrow="Guestbook" title="축하 메시지" description="따뜻한 축하의 한마디를 남겨 주세요" />
       <div ref={ref}>
         <Reveal className="mb-6 flex items-center justify-between">

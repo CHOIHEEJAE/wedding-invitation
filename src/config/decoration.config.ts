@@ -45,3 +45,29 @@ export const decorationAssets = {
 } satisfies Record<string, DecorationAsset>;
 
 export type DecorationName = keyof typeof decorationAssets;
+
+/**
+ * ─────────────────────────────────────────────────────────────
+ *  시네마틱 장면 에셋 (public/images/cinematic, docs/design/cinematic/asset-manifest.json)
+ *  모두 불투명 이미지. 달·등불은 courtyard-night 안에 포함되어 있다.
+ *  gate-left/right 는 gate-closed 를 정확히 반으로 나눈 이미지(각 256×768)라서
+ *  좌우를 50% 폭으로 붙이면 닫힌 대문 한 장이 된다.
+ * ─────────────────────────────────────────────────────────────
+ */
+export interface SceneAsset {
+  src: string;
+  width: number;
+  height: number;
+  description: string;
+}
+
+const C = 'images/cinematic';
+
+export const cinematicAssets = {
+  gateClosed: { src: `${C}/gate-closed.webp`, width: 512, height: 768, description: '닫힌 대문 (정적 대체 화면)' },
+  gateLeft: { src: `${C}/gate-left.webp`, width: 256, height: 768, description: '대문 왼쪽 절반' },
+  gateRight: { src: `${C}/gate-right.webp`, width: 256, height: 768, description: '대문 오른쪽 절반' },
+  courtyardDay: { src: `${C}/courtyard-day.webp`, width: 512, height: 768, description: '대문 너머 낮의 마당' },
+  changhoLight: { src: `${C}/changho-light.webp`, width: 512, height: 768, description: '창호 빛과 그림자' },
+  courtyardNight: { src: `${C}/courtyard-night.webp`, width: 512, height: 768, description: '달빛과 등불의 한옥' },
+} satisfies Record<string, SceneAsset>;

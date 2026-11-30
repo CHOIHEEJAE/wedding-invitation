@@ -202,7 +202,13 @@ export const weddingConfig: WeddingConfig = {
     ending: true,
   },
 
-  // 전통 장식 이미지 경로는 src/config/decoration.config.ts 에서 관리합니다.
+  // 시네마틱 장면 전환 문구 (비우면 문구 없이 장면만 전환)
+  scenes: {
+    courtyardCaption: '봄볕 드는 마당으로 모십니다',
+    duskCaption: ['해가 기울고 등불이 켜지면', '고마운 마음을 전합니다'],
+  },
+
+  // 전통 장식·시네마틱 장면 이미지 경로는 src/config/decoration.config.ts 에서 관리합니다.
 
   fallbackImage: 'images/fallback.svg',
 };

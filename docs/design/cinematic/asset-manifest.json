@@ -1,0 +1,152 @@
+{
+  "/images/cinematic/changho-light.webp": {
+    "width": 512,
+    "height": 768,
+    "alpha": false
+  },
+  "/images/cinematic/courtyard-day.webp": {
+    "width": 512,
+    "height": 768,
+    "alpha": false
+  },
+  "/images/cinematic/courtyard-night.webp": {
+    "width": 512,
+    "height": 768,
+    "alpha": false
+  },
+  "/images/cinematic/gate-closed.webp": {
+    "width": 512,
+    "height": 768,
+    "alpha": false
+  },
+  "/images/cinematic/gate-left.webp": {
+    "width": 256,
+    "height": 768,
+    "alpha": false
+  },
+  "/images/cinematic/gate-right.webp": {
+    "width": 256,
+    "height": 768,
+    "alpha": false
+  },
+  "/images/decorations/gold-frame.png": {
+    "width": 941,
+    "height": 1672,
+    "alpha": true
+  },
+  "/images/decorations/gold-frame.webp": {
+    "width": 941,
+    "height": 1672,
+    "alpha": true
+  },
+  "/images/decorations/hanji-bg.png": {
+    "width": 1086,
+    "height": 1448,
+    "alpha": false
+  },
+  "/images/decorations/hanji-bg.webp": {
+    "width": 1086,
+    "height": 1448,
+    "alpha": false
+  },
+  "/images/decorations/hanok-eaves.png": {
+    "width": 1448,
+    "height": 1086,
+    "alpha": true
+  },
+  "/images/decorations/hanok-eaves.webp": {
+    "width": 1448,
+    "height": 1086,
+    "alpha": true
+  },
+  "/images/decorations/ink-footer.png": {
+    "width": 2172,
+    "height": 724,
+    "alpha": true
+  },
+  "/images/decorations/ink-footer.webp": {
+    "width": 2172,
+    "height": 724,
+    "alpha": true
+  },
+  "/images/decorations/lanterns.png": {
+    "width": 1122,
+    "height": 1402,
+    "alpha": true
+  },
+  "/images/decorations/lanterns.webp": {
+    "width": 1122,
+    "height": 1402,
+    "alpha": true
+  },
+  "/images/decorations/lattice-bl.png": {
+    "width": 627,
+    "height": 610,
+    "alpha": true
+  },
+  "/images/decorations/lattice-bl.webp": {
+    "width": 627,
+    "height": 610,
+    "alpha": true
+  },
+  "/images/decorations/lattice-br.png": {
+    "width": 627,
+    "height": 627,
+    "alpha": true
+  },
+  "/images/decorations/lattice-br.webp": {
+    "width": 627,
+    "height": 627,
+    "alpha": true
+  },
+  "/images/decorations/lattice-corners.png": {
+    "width": 1254,
+    "height": 1254,
+    "alpha": true
+  },
+  "/images/decorations/lattice-corners.webp": {
+    "width": 1254,
+    "height": 1254,
+    "alpha": true
+  },
+  "/images/decorations/lattice-tl.png": {
+    "width": 627,
+    "height": 612,
+    "alpha": true
+  },
+  "/images/decorations/lattice-tl.webp": {
+    "width": 627,
+    "height": 612,
+    "alpha": true
+  },
+  "/images/decorations/lattice-tr.png": {
+    "width": 627,
+    "height": 610,
+    "alpha": true
+  },
+  "/images/decorations/lattice-tr.webp": {
+    "width": 627,
+    "height": 610,
+    "alpha": true
+  },
+  "/images/decorations/maedeup-knot.png": {
+    "width": 1086,
+    "height": 1448,
+    "alpha": true
+  },
+  "/images/decorations/maedeup-knot.webp": {
+    "width": 1086,
+    "height": 1448,
+    "alpha": true
+  },
+  "/images/decorations/plum-corner.png": {
+    "width": 1254,
+    "height": 1254,
+    "alpha": true
+  },
+  "/images/decorations/plum-corner.webp": {
+    "width": 1254,
+    "height": 1254,
+    "alpha": true
+  }
+}

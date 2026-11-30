@@ -171,6 +171,13 @@ export interface WeddingConfig {
     /** 응답 마감 안내 문구 (선택) */
     deadlineText?: string;
   };
+  /** 시네마틱 장면 전환 문구 (선택). 비우면 문구 없이 장면만 전환된다 */
+  scenes?: {
+    /** 대문이 열린 뒤 마당에서 잠시 보이는 한 줄 */
+    courtyardCaption?: string;
+    /** 낮 → 밤 전환 장면의 문구 (줄 단위) */
+    duskCaption?: string[];
+  };
   sections: SectionToggles;
   /** 사진 누락 시 표시할 대체 이미지 */
   fallbackImage: string;
