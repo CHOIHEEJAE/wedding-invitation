@@ -7,6 +7,13 @@ import type { Venue } from '../../types/wedding';
 import { cn } from '../../utils/cn';
 import { DecorImage } from '../decorations/DecorImage';
 
+/** 예식장 외에 함께 표시할 장소 (관광지/음식 탭) */
+export interface MapPlace {
+  name: string;
+  lat: number;
+  lng: number;
+}
+
 type Status = 'idle' | 'loading' | 'ready' | 'error' | 'no-key';
 
 type SearchFn = (query: string, cb: (result: { x: string; y: string }[], status: string) => void) => void;
@@ -43,10 +50,29 @@ async function resolveCoords(maps: KakaoMapsNamespace, venue: Venue): Promise<{ 
  * - 확대/축소 버튼은 항상 사용 가능
  * - API 키가 없거나 로딩 실패 시 대체 UI
  */
-export function KakaoMap({ venue }: { venue: Venue }) {
+const PIN_BASE =
+  'flex h-7 min-w-7 items-center justify-center rounded-full border-2 px-1 font-serif text-[12px] leading-none shadow-md transition-transform';
+const PIN_IDLE = 'border-white bg-pine text-white';
+const PIN_ACTIVE = 'scale-125 border-white bg-crimson text-white';
+
+interface KakaoMapProps {
+  venue: Venue;
+  /** 번호 마커로 함께 표시할 장소. 비어 있으면 예식장만 보여 준다 */
+  places?: MapPlace[];
+  /** 강조할 장소 인덱스 */
+  selected?: number | null;
+  onSelect?: (index: number) => void;
+}
+
+export function KakaoMap({ venue, places = [], selected = null, onSelect }: KakaoMapProps) {
   const [wrapRef, inView] = useInViewOnce<HTMLDivElement>('300px');
   const mapEl = useRef<HTMLDivElement>(null);
   const mapRef = useRef<KakaoMap | null>(null);
+  const mapsRef = useRef<KakaoMapsNamespace | null>(null);
+  const centerRef = useRef<KakaoLatLng | null>(null);
+  const pinsRef = useRef<{ overlay: KakaoCustomOverlay; el: HTMLButtonElement }[]>([]);
+  const onSelectRef = useRef(onSelect);
+  onSelectRef.current = onSelect;
   const [status, setStatus] = useState<Status>(env.kakaoJsKey ? 'idle' : 'no-key');
   const [interactive, setInteractive] = useState(false);
 
@@ -72,6 +98,8 @@ export function KakaoMap({ venue }: { venue: Venue }) {
         label.textContent = venue.name;
         new maps.CustomOverlay({ position: center, content: label, yAnchor: 2.6, map });
         mapRef.current = map;
+        mapsRef.current = maps;
+        centerRef.current = center;
         setStatus('ready');
       })
       .catch(() => {
@@ -89,6 +117,49 @@ export function KakaoMap({ venue }: { venue: Venue }) {
     map.setDraggable(interactive);
     map.setZoomable(interactive);
   }, [interactive]);
+
+  // 장소 마커: 목록이 바뀔 때마다 다시 그리고, 예식장과 함께 한 화면에 들어오도록 맞춘다
+  useEffect(() => {
+    const map = mapRef.current;
+    const maps = mapsRef.current;
+    const center = centerRef.current;
+    if (status !== 'ready' || !map || !maps || !center) return;
+    const pins = places.map((p, i) => {
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = `${PIN_BASE} ${PIN_IDLE}`;
+      el.textContent = String(i + 1);
+      el.setAttribute('aria-label', `${i + 1}. ${p.name}`);
+      el.addEventListener('click', () => onSelectRef.current?.(i));
+      const overlay = new maps.CustomOverlay({ position: new maps.LatLng(p.lat, p.lng), content: el, clickable: true, zIndex: 1, map });
+      return { overlay, el };
+    });
+    pinsRef.current = pins;
+    if (places.length === 0) {
+      map.setLevel(4);
+      map.setCenter(center);
+    } else {
+      const bounds = new maps.LatLngBounds();
+      bounds.extend(center);
+      places.forEach((p) => bounds.extend(new maps.LatLng(p.lat, p.lng)));
+      map.setBounds(bounds, 40, 40, 40, 40);
+    }
+    return () => {
+      pins.forEach((p) => p.overlay.setMap(null));
+      pinsRef.current = [];
+    };
+  }, [status, places]);
+
+  useEffect(() => {
+    pinsRef.current.forEach(({ overlay, el }, i) => {
+      const active = i === selected;
+      el.className = `${PIN_BASE} ${active ? PIN_ACTIVE : PIN_IDLE}`;
+      overlay.setZIndex(active ? 3 : 1);
+    });
+    const p = selected != null ? places[selected] : undefined;
+    const maps = mapsRef.current;
+    if (p && maps && mapRef.current) mapRef.current.panTo(new maps.LatLng(p.lat, p.lng));
+  }, [selected, places, status]);
 
   const zoom = (delta: number) => {
     const map = mapRef.current;

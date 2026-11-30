@@ -68,6 +68,32 @@ export interface Venue {
   navigationKeyword: string;
 }
 
+/** 지도 '관광지/음식' 탭에 표시할 주변 장소 */
+export interface NearbyPlace {
+  name: string;
+  /** 짧은 분류 (예: 복국, 카페). 비우면 표시하지 않음 */
+  category?: string;
+  /** 한두 줄 소개 (선택). 비우면 표시하지 않음 */
+  description?: string;
+  address: string;
+  tel?: string;
+  /** 위도·경도 — 지도 마커와 카카오맵 링크에 사용 */
+  lat: number;
+  lng: number;
+  /** 상세 정보 페이지 (선택) */
+  link?: string;
+}
+
+export interface NearbyInfo {
+  enabled: boolean;
+  /** 거리 계산 기준점 (예식장 좌표) */
+  origin: { lat: number; lng: number };
+  attractions: NearbyPlace[];
+  food: NearbyPlace[];
+  /** 출처 표시 (선택) */
+  source?: { label: string; url: string };
+}
+
 export interface TransportBlock {
   title: string;
   /** 줄 단위 안내 */
@@ -144,6 +170,8 @@ export interface WeddingConfig {
   story: StoryItem[];
   gallery: GalleryImage[];
   transport: TransportInfo;
+  /** 오시는 길 지도의 '관광지/음식' 탭 (선택). 없거나 enabled: false 면 탭 없이 예식장 지도만 */
+  nearby?: NearbyInfo;
   ceremony: CeremonyStep[];
   accounts: Record<Side, BankAccount[]>;
   faq: FAQItem[];

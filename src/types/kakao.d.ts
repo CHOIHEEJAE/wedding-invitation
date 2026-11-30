@@ -13,10 +13,20 @@ declare global {
     setDraggable(draggable: boolean): void;
     setZoomable(zoomable: boolean): void;
     relayout(): void;
+    panTo(latlng: KakaoLatLng): void;
+    setBounds(bounds: KakaoLatLngBounds, paddingTop?: number, paddingRight?: number, paddingBottom?: number, paddingLeft?: number): void;
+  }
+  interface KakaoLatLngBounds {
+    extend(latlng: KakaoLatLng): void;
+  }
+  interface KakaoCustomOverlay {
+    setMap(map: KakaoMap | null): void;
+    setZIndex(z: number): void;
   }
   interface KakaoMapsNamespace {
     load(cb: () => void): void;
     LatLng: new (lat: number, lng: number) => KakaoLatLng;
+    LatLngBounds: new () => KakaoLatLngBounds;
     Map: new (el: HTMLElement, options: { center: KakaoLatLng; level: number; draggable?: boolean; scrollwheel?: boolean; disableDoubleClickZoom?: boolean }) => KakaoMap;
     Marker: new (options: { position: KakaoLatLng; map?: KakaoMap; image?: unknown }) => { setMap(map: KakaoMap | null): void };
     services: {
@@ -24,7 +34,7 @@ declare global {
       Geocoder: new () => { addressSearch(query: string, cb: (result: { x: string; y: string }[], status: string) => void): void };
       Places: new () => { keywordSearch(query: string, cb: (result: { x: string; y: string }[], status: string) => void): void };
     };
-    CustomOverlay: new (options: { position: KakaoLatLng; content: HTMLElement | string; yAnchor?: number; map?: KakaoMap }) => { setMap(map: KakaoMap | null): void };
+    CustomOverlay: new (options: { position: KakaoLatLng; content: HTMLElement | string; yAnchor?: number; xAnchor?: number; zIndex?: number; clickable?: boolean; map?: KakaoMap }) => KakaoCustomOverlay;
   }
   interface KakaoSdk {
     init(key: string): void;

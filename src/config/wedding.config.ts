@@ -15,6 +15,9 @@ import type { WeddingConfig } from '../types/wedding';
 
 const W = 'images/wedding';
 
+/** 김해시 관광 상세 페이지 링크 */
+const G = (type: string, idx: number) => `https://www.gimhae.go.kr/tour/move_detail.do?type=${type}&idx=${idx}`;
+
 /** 예식 소요 시간(분). 캘린더 일정 길이와 FAQ 문구에 함께 쓰입니다. */
 const CEREMONY_MINUTES = 30;
 
@@ -126,6 +129,51 @@ export const weddingConfig: WeddingConfig = {
       enabled: true,
       blocks: [],
     },
+  },
+
+  // 오시는 길 지도의 '관광지 / 음식' 탭. 목록은 화면에서 예식장과 가까운 순으로 자동 정렬됩니다.
+  // 출처: 김해시 누리집 '한옥체험관' 페이지의 주변정보(관광지·음식) 중 일부를 골라 옮김. 이름·주소·전화·좌표는 원문 그대로(주소 앞 '경남 김해시'만 통일해 붙임).
+  // category(분류)는 원문에 없어 가게 이름으로 알 수 있는 것만 적었고, 모르는 곳은 비워 둠. 소개(description)는 원문에 없어 비워 둠.
+  // 장소를 빼려면 줄을 지우고, 더하려면 같은 형식으로 추가하세요. 탭 전체를 숨기려면 enabled: false.
+  nearby: {
+    enabled: true,
+    // 거리 계산 기준(김해시 페이지에 표기된 한옥체험관 좌표)
+    origin: { lat: 35.2343644, lng: 128.8766858 },
+    attractions: [
+      { name: '김해 수로왕릉', address: '경남 김해시 왕릉길 26 (서상동)', tel: '055-332-1094', lat: 35.2348805, lng: 128.8772052, link: G('tourinfo', 265) },
+      { name: '수릉원', address: '경남 김해시 분성로261번길 35 (봉황동)', tel: '055-330-4415', lat: 35.2350523, lng: 128.8757922, link: G('tourinfo', 296) },
+      { name: '김해민속박물관', address: '경남 김해시 분성로261번길 35 (봉황동)', tel: '055-328-2646', lat: 35.2346354, lng: 128.8764108, link: G('tourinfo', 308) },
+      { name: '회현동 벽화골목', address: '경남 김해시 가락로63번길 33 (봉황동)', tel: '055-359-1541', lat: 35.2315768, lng: 128.877922, link: G('tourinfo', 515) },
+      { name: '김해 봉황동 유적', address: '경남 김해시 가락로63번길 51 (봉황동)', tel: '055-331-2360', lat: 35.23118, lng: 128.875642, link: G('tourinfo', 285) },
+      { name: '김해 대성동고분군', address: '경남 김해시 가야의길 126 (대성동)', tel: '055-350-0401', lat: 35.2371546, lng: 128.8737668, link: G('tourinfo', 297) },
+      { name: '대성동고분박물관', address: '경남 김해시 가야의길 126 (대성동)', tel: '055-350-0401', lat: 35.2387194, lng: 128.8751429, link: G('tourinfo', 305) },
+      { name: '이우환 무한의 언덕', address: '경남 김해시 가야의길 126 (대성동) 대성동고분박물관 맞은편', tel: '055-338-1330', lat: 35.2362721, lng: 128.8725602, link: G('tourinfo', 945) },
+      { name: '봉황대길(구.봉리단길)', address: '경남 김해시 김해대로2273번길 46 (봉황동)', lat: 35.2288861, lng: 128.8781345, link: G('tourinfo', 755) },
+      { name: '김해한글박물관', address: '경남 김해시 분성로 221 (외동)', tel: '080-380-1009', lat: 35.231372, lng: 128.8704559, link: G('tourinfo', 999) },
+      { name: '김해 수로왕비릉', address: '경남 김해시 가락로190번길 1 (구산동)', tel: '055-330-3949', lat: 35.242884, lng: 128.8775104, link: G('tourinfo', 275) },
+      { name: '김해 구지봉', address: '경남 김해시 구산동', tel: '055-330-3949', lat: 35.2437372, lng: 128.8758406, link: G('tourinfo', 355) },
+      { name: '국립김해박물관', address: '경남 김해시 가야의길 190 (구산동)', tel: '055-320-6800', lat: 35.2435299, lng: 128.8725865, link: G('tourinfo', 304) },
+      { name: '연지공원', address: '경남 김해시 금관대로1368번길 7 (내동)', tel: '055-350-6311', lat: 35.2447391, lng: 128.8680532, link: G('tourinfo', 326) },
+      { name: '김해 분산성', address: '경남 김해시 가야로405번안길 210-162 (어방동)', tel: '055-330-3921', lat: 35.2461067, lng: 128.8925468, link: G('tourinfo', 517) },
+    ],
+    food: [
+      { name: '석정숯불갈비', category: '숯불갈비', address: '경남 김해시 분성로 297-7 (서상동) 1층', tel: '055-327-8840', lat: 35.2334059, lng: 128.8782893, link: G('restaurant', 77) },
+      { name: '사랑채 한방오리', category: '오리', address: '경남 김해시 분성로307번길 16 (서상동) 2층', tel: '055-325-5292', lat: 35.2347719, lng: 128.8798731, link: G('restaurant', 1548) },
+      { name: '회현당', category: '카페', address: '경남 김해시 가락로63번길 36 (봉황동)', tel: '070-7312-9955', lat: 35.2318529, lng: 128.8780118, link: G('restaurant', 366) },
+      { name: '르안타이', address: '경남 김해시 왕릉로 9 (서상동)', tel: '055-331-0773', lat: 35.2346367, lng: 128.8802728, link: G('restaurant', 140) },
+      { name: '본가야숯불', category: '숯불구이', address: '경남 김해시 가야의길 96 (봉황동)', tel: '055-324-3388', lat: 35.2341397, lng: 128.8729527, link: G('restaurant', 1547) },
+      { name: '범환산꼼장어', category: '꼼장어', address: '경남 김해시 분성로302번길 7-1', tel: '055-333-2581', lat: 35.2323138, lng: 128.8795524, link: G('restaurant', 1791) },
+      { name: '기장복국', category: '복국', address: '경남 김해시 분성로302번길 7-1 (서상동, 범환맨션)', tel: '055-333-7704', lat: 35.2323121, lng: 128.8795513, link: G('restaurant', 454) },
+      { name: '김해축산농협 산들에 본점', address: '경남 김해시 분성로308번길 18 (서상동)', tel: '055-310-5720', lat: 35.2314266, lng: 128.8798218, link: G('restaurant', 793) },
+      { name: '공원반점', category: '중식', address: '경남 김해시 봉황대안길 35', tel: '055-333-9676', lat: 35.2289439, lng: 128.8767781, link: G('restaurant', 1772) },
+      { name: '씅카츠', category: '돈가스', address: '경남 김해시 봉황대길 57', tel: '055-902-5524', lat: 35.2296151, lng: 128.8796148, link: G('restaurant', 1766) },
+      { name: '스시화', category: '초밥', address: '경남 김해시 김해대로2315번길 32 (봉황동) 1층', tel: '055-724-1007', lat: 35.2289493, lng: 128.879258, link: G('restaurant', 2136) },
+      { name: '서상동 닭발골목', category: '음식 거리', address: '경남 김해시 가락로63번길 8-1 (서상동)', lat: 35.2322083, lng: 128.8808933, link: G('tourinfo', 825) },
+      { name: '글로벌푸드타운', category: '음식 거리', address: '경남 김해시 가락로86번길 5-8 (서상동)', lat: 35.2344172, lng: 128.8821042, link: G('tourinfo', 513) },
+      { name: '동상동칼국수타운', category: '음식 거리', address: '경남 김해시 구지로180번길 27-10', lat: 35.2360554, lng: 128.8833898, link: G('tourinfo', 697) },
+      { name: '김해 뒷고기 거리', category: '음식 거리', address: '김해시 봉황동, 부원동 일원', lat: 35.2296611, lng: 128.8806044, link: G('tourinfo', 1045) },
+    ],
+    source: { label: '김해시 관광 정보', url: 'https://www.gimhae.go.kr/00954/01200/03787.web?amode=view&idx=367' },
   },
 
   // 예식 순서: 위에서부터 적은 순서대로 표시됩니다. time 은 'HH:MM' (모르면 빈칸 '' 으로 두면 시간 칸만 비어 보입니다).
