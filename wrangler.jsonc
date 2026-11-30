@@ -18,10 +18,9 @@
   "observability": { "enabled": true },
 
   // RSVP·방명록 저장소: D1(SQLite). 무료: DB당 500MB, 하루 읽기 500만 행·쓰기 10만 행.
-  // database_id 를 비워 두면 wrangler 4.45+ 가 첫 배포 때 "wedding-db" 를 자동으로 만들어 연결한다.
-  // (직접 만들었다면: npx wrangler d1 create wedding-db → 출력된 database_id 를 아래에 추가)
+  // 대시보드에서 직접 만든 wedding-db 의 ID (비밀값 아님. 계정 권한 없이는 접근 불가)
   // 테이블은 Worker 가 첫 요청 때 CREATE TABLE IF NOT EXISTS 로 만든다. (worker/db.ts)
-  "d1_databases": [{ "binding": "DB", "database_name": "wedding-db" }]
+  "d1_databases": [{ "binding": "DB", "database_name": "wedding-db", "database_id": "37a9605b-47b3-4c42-98ac-cbbc3d2851d1" }]
 
   // 관리자 조회 토큰은 코드에 넣지 않고 시크릿으로 등록한다:
   //   대시보드 Worker > Settings > Variables and Secrets > Add (Type: Secret, Name: ADMIN_TOKEN)
