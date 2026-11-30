@@ -1,9 +1,9 @@
 # Vite 빌드 결과(dist)를 GitHub Pages 로 배포
 name: Deploy to GitHub Pages
 
+# 배포는 Vercel(또는 Netlify/Cloudflare Pages)이 GitHub 저장소를 연결해 자동으로 수행한다.
+# 이 워크플로는 GitHub Pages 로 되돌아가고 싶을 때만 Actions 탭에서 수동 실행한다.
 on:
-  push:
-    branches: ["main"]
   workflow_dispatch:
 
 permissions:

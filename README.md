@@ -67,7 +67,11 @@ Node.js 20 이상 권장 (22에서 검증).
 **카카오 설정**: [Kakao Developers](https://developers.kakao.com) → 앱 생성 → *플랫폼 > Web*에 배포 도메인과 `http://localhost:5173` 등록 → *카카오맵* 사용 설정 ON → JavaScript 키 사용.
 JavaScript 키는 도메인 제한을 전제로 공개되는 키입니다. **REST/Admin 키나 서버 비밀값은 절대 `VITE_` 변수에 넣지 마세요** (빌드 결과에 그대로 포함됩니다).
 
-**배포 기본값**: `.env.production`에 카카오 JavaScript 키와 `VITE_SITE_URL`이 들어 있어 별도 설정 없이 배포됩니다. 값을 바꾸려면 이 파일을 수정하거나, 저장소 *Settings → Secrets and variables → Actions → Variables*에 같은 이름으로 등록하세요(값이 있는 Variables만 덮어씀). *Settings → Pages → Source*는 **GitHub Actions**로 설정합니다.
+**배포 (Vercel 권장)**: [vercel.com](https://vercel.com) → GitHub로 로그인 → *Add New → Project* → 이 저장소 Import → 설정은 자동 감지(Vite, `npm run build`, 출력 `dist`) 그대로 *Deploy*. 이후 `main`에 push하면 자동 배포됩니다. GitHub Actions를 쓰지 않으므로 Actions 예산·저장 공간 제한과 무관합니다.
+- 기본값은 `.env.production`(카카오 JavaScript 키, `VITE_SITE_URL`)에서 읽습니다. **도메인을 정하면 `VITE_SITE_URL`을 그 주소로 바꿔야** 공유 썸네일·링크가 올바르게 나옵니다.
+- 개인 도메인: Vercel 프로젝트 *Settings → Domains*에 도메인 추가 → 안내된 DNS 레코드를 도메인 구입처에 입력.
+- Netlify / Cloudflare Pages도 같은 방식(빌드 `npm run build`, 출력 `dist`)으로 동작합니다. Node 버전은 `.nvmrc`(22).
+- GitHub Pages 워크플로(`.github/workflows/static.yml`)는 수동 실행 전용으로 바꿔 두었습니다.
 
 ---
 

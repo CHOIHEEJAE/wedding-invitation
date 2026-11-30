@@ -34,5 +34,8 @@
   "overrides": {
     "motion-dom": "12.16.0",
     "motion-utils": "12.12.1"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }
