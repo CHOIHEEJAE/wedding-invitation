@@ -32,7 +32,7 @@ export function EndingSection() {
   const { kakaoShare, copyLink, webShare, canWebShare } = useShare();
 
   return (
-    <section id="ending" className="relative isolate overflow-hidden bg-[linear-gradient(to_bottom,#1f2c3f_0%,#1f2c3f_65%,#131b28_100%)] pb-[calc(110px+env(safe-area-inset-bottom))] text-hanji-light" aria-label="감사 인사">
+    <section id="ending" className="relative isolate overflow-hidden bg-[linear-gradient(to_bottom,#1f2c3f_0%,#1f2c3f_65%,#131b28_100%)] pb-[calc(76px+env(safe-area-inset-bottom))] text-hanji-light" aria-label="감사 인사">
       {/* ── 달빛 마당 장면 ── */}
       <div className="relative aspect-[2/3] w-full overflow-hidden">
         <motion.img
@@ -75,32 +75,34 @@ export function EndingSection() {
             <span className="h-px w-10 bg-gradient-to-l from-transparent to-gold/80" />
           </div>
         </Reveal>
+
+        <div className="pointer-events-none absolute inset-0 grid place-items-center">
+          <Reveal y={0} className="w-[min(43%,200px)]">
+            <div className="rounded-t-full border border-gold/65 bg-night/20 p-1.5 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.9)]">
+              <div className="aspect-[3/4] overflow-hidden rounded-t-full">
+                <SmartImage src={ending.photo} alt={`${groom.name}과 ${bride.name}`} className="h-full w-full object-cover" width={480} height={640} />
+              </div>
+            </div>
+          </Reveal>
+        </div>
       </div>
 
       <Petals count={4} color="#e8b9bb" />
 
-      <div className="relative -mt-[18%] px-6">
-        <Reveal className="mx-auto w-[min(60%,240px)]">
-          <div className="rounded-t-full border border-gold/55 p-2 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.9)]">
-            <div className="aspect-[3/4] overflow-hidden rounded-t-full">
-              <SmartImage src={ending.photo} alt={`${groom.name}과 ${bride.name}`} className="h-full w-full object-cover" width={480} height={640} />
-            </div>
-          </div>
-        </Reveal>
-
-        <Reveal className="mt-12 text-center">
+      <div className="relative -mt-8 px-6">
+        <Reveal className="text-center">
           <div className="space-y-1 font-serif text-[15.5px] leading-[2.05] text-hanji/85">
             {ending.lines.map((l, i) => (
               <p key={i}>{l}</p>
             ))}
           </div>
-          <p className="mt-10 font-serif text-[20px] tracking-[0.16em] text-hanji-light">
+          <p className="mt-7 font-serif text-[20px] tracking-[0.16em] text-hanji-light">
             {groom.name} <span className="text-gold">·</span> {bride.name}
           </p>
           <p className="mt-2 font-latin text-[13px] tracking-[0.3em] text-hanji/55">{weddingText.dotDate}</p>
         </Reveal>
 
-        <Reveal className="mx-auto mt-12 flex max-w-[340px] flex-col gap-3">
+        <Reveal className="mx-auto mt-8 flex max-w-[340px] flex-col gap-3">
           <Button variant="kakao" block icon={<MessageCircle size={16} strokeWidth={1.5} />} onClick={kakaoShare}>
             카카오톡으로 공유하기
           </Button>
@@ -117,8 +119,8 @@ export function EndingSection() {
         </Reveal>
       </div>
 
-      <div className="pointer-events-none relative mt-16 h-32" aria-hidden="true">
-        <Landscape tone="night" className="absolute inset-x-0 bottom-0 h-32 w-full" />
+      <div className="pointer-events-none relative mt-8 h-24" aria-hidden="true">
+        <Landscape tone="night" className="absolute inset-x-0 bottom-0 h-24 w-full" />
         <DecorImage name="plum-corner" flip="y" className="-right-[8%] bottom-0 z-0 w-[42%] opacity-80" behind={false} />
       </div>
       <p className="relative mt-6 text-center font-latin text-[11px] tracking-[0.3em] text-hanji/35">WITH LOVE · {weddingText.dotDate}</p>

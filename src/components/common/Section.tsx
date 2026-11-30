@@ -8,7 +8,7 @@ interface SectionProps {
   children: ReactNode;
   className?: string;
   tone?: 'paper' | 'paper-light' | 'none';
-  /** 섹션 상하 여백 (기본 80px) */
+  /** 섹션 상하 여백 (기본 56px) */
   padded?: boolean;
 }
 
@@ -21,7 +21,7 @@ export function Section({ id, children, className, tone = 'paper', padded = true
       style={tone === 'none' || !sceneBg ? undefined : { backgroundImage: sceneBg }}
       className={cn(
         'relative isolate overflow-hidden px-6',
-        padded && 'py-20',
+        padded && 'py-14',
         // paper: 고정 한지 배경(PaperBackdrop)이 그대로 비침 / paper-light: 밝은 한지 톤을 한 겹 더함
         className,
       )}
@@ -42,7 +42,7 @@ interface HeadingProps {
 /** 섹션 제목: 영문 라벨 + 명조 제목 + 금빛 마름모 구분선 */
 export function SectionHeading({ eyebrow, title, description, className, light }: HeadingProps) {
   return (
-    <Reveal className={cn('mb-12 text-center', className)}>
+    <Reveal className={cn('mb-8 text-center', className)}>
       <p className="eyebrow">{eyebrow}</p>
       <h2 className={cn('mt-4 font-serif text-[28px] font-medium tracking-[0.1em]', light ? 'text-hanji-light' : 'text-ink')}>{title}</h2>
       <div className="mx-auto mt-5 flex items-center justify-center gap-2.5" aria-hidden="true">

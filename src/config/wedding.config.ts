@@ -50,7 +50,7 @@ export const weddingConfig: WeddingConfig = {
 
   venue: {
     name: '김해 한옥 체험관',
-    hall: '단독홀 (혜희당)',
+    hall: '단독 (혜희당)',
     roadAddress: '경남 김해시 왕릉길 40 김해한옥체험관',
     jibunAddress: '경남 김해시 봉황동 425-13',
     tel: '055-322-4735',
@@ -245,7 +245,7 @@ export const weddingConfig: WeddingConfig = {
   // 시네마틱 장면 전환 문구 (비우면 문구 없이 장면만 전환)
   scenes: {
     courtyardCaption: '봄볕 드는 마당으로 모십니다',
-    duskCaption: ['해가 기울고 등불이 켜지면', '고마운 마음을 전합니다'],
+    duskCaption: ['함께해 주신 오늘을 오래 기억하겠습니다.'],
   },
 
   // 전통 장식·시네마틱 장면 이미지 경로는 src/config/decoration.config.ts 에서 관리합니다.

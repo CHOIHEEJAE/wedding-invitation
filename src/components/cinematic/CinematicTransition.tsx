@@ -26,9 +26,9 @@ export function CinematicTransition({ caption }: Props) {
   const still = useTransform(p, () => 0);
   const m = (v: MotionValue<number>) => (reduce ? still : v);
 
-  const sunY = useTransform(p, [0.15, 0.7], [0, 150]);
+  const sunY = useTransform(p, [0.15, 0.7], [0, 68]);
   const sunO = useTransform(p, [0.2, 0.62], [1, 0]);
-  const moonY = useTransform(p, [0.35, 0.85], [70, 0]);
+  const moonY = useTransform(p, [0.35, 0.85], [34, 0]);
   const moonO = useTransform(p, [0.38, 0.75], [0, 1]);
   const starO = useTransform(p, [0.45, 0.85], [0, 1]);
   const ridgeY = useTransform(p, [0, 1], [18, -18]);
@@ -37,7 +37,7 @@ export function CinematicTransition({ caption }: Props) {
     <div
       ref={ref}
       aria-hidden={caption ? undefined : true}
-      className="relative isolate h-[92svh] min-h-[600px] max-h-[860px] overflow-hidden"
+      className="relative isolate h-[55svh] min-h-[300px] max-h-[480px] overflow-hidden"
       style={{ background: `linear-gradient(to bottom, ${DUSK_START} 0%, #d9b6a8 18%, #b48f94 36%, #7b6a82 54%, #424a66 74%, #1f2c3f 100%)` }}
     >
       {/* 지는 해 */}

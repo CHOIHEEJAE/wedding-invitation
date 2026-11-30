@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Minus, PencilLine, Plus } from 'lucide-react';
+import { Check, ChevronDown, Minus, PencilLine, Plus } from 'lucide-react';
 import { useId, useRef, useState, type ReactNode } from 'react';
 import { ApiError } from '../../api/apiClient';
 import { rsvpApi } from '../../api/rsvpApi';
@@ -165,6 +165,8 @@ export function RSVPSection() {
   const { rsvp, groom, bride } = weddingConfig;
   const toast = useToast();
   const formId = useId();
+  const panelId = useId();
+  const [expanded, setExpanded] = useState(false);
   const [values, setValues] = useState<RsvpFormValues>(INITIAL);
   const [errors, setErrors] = useState<RsvpErrors>({});
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -241,15 +243,25 @@ export function RSVPSection() {
         title="참석 여부 전달"
         description={
           <>
-            축하의 마음으로 참석해 주시는 분들을 위해
-            <br />
-            정성껏 자리를 준비하고자 합니다.
+            자리 준비를 위해 참석 여부를 알려주세요.
             {rsvp.deadlineText && <span className="mt-2 block text-[13px] text-gold">{rsvp.deadlineText}</span>}
           </>
         }
       />
 
-      <Reveal className="bg-paper gold-frame isolate px-5 py-8 min-[380px]:px-7">
+      <Reveal className="text-center">
+        <Button
+          variant="primary"
+          aria-expanded={expanded}
+          aria-controls={panelId}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded ? '접기' : saved ? '응답 확인하기' : '참석 여부 알려주기'}
+          <ChevronDown size={16} aria-hidden="true" className={cn('transition-transform', expanded && 'rotate-180')} />
+        </Button>
+      </Reveal>
+
+      <div id={panelId} hidden={!expanded} className="bg-paper gold-frame isolate mt-5 px-5 py-8 min-[380px]:px-7">
         <LatticeCorners />
         <AnimatePresence mode="wait" initial={false}>
           {showForm ? (
@@ -377,7 +389,7 @@ export function RSVPSection() {
           )}
         </AnimatePresence>
         <MockNotice isMock={rsvpApi.isMock} />
-      </Reveal>
+      </div>
 
       <Modal open={confirmOpen} onClose={() => setConfirmOpen(false)} title={editing ? '이 내용으로 수정할까요?' : '이 내용으로 전달할까요?'} dismissible={!submitting}>
         <Summary req={toRequest(values)} />
