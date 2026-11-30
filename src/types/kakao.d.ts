@@ -19,6 +19,11 @@ declare global {
     LatLng: new (lat: number, lng: number) => KakaoLatLng;
     Map: new (el: HTMLElement, options: { center: KakaoLatLng; level: number; draggable?: boolean; scrollwheel?: boolean; disableDoubleClickZoom?: boolean }) => KakaoMap;
     Marker: new (options: { position: KakaoLatLng; map?: KakaoMap; image?: unknown }) => { setMap(map: KakaoMap | null): void };
+    services: {
+      Status: { OK: string; ZERO_RESULT: string; ERROR: string };
+      Geocoder: new () => { addressSearch(query: string, cb: (result: { x: string; y: string }[], status: string) => void): void };
+      Places: new () => { keywordSearch(query: string, cb: (result: { x: string; y: string }[], status: string) => void): void };
+    };
     CustomOverlay: new (options: { position: KakaoLatLng; content: HTMLElement | string; yAnchor?: number; map?: KakaoMap }) => { setMap(map: KakaoMap | null): void };
   }
   interface KakaoSdk {

@@ -20,12 +20,13 @@ export function BgmProvider({ children }: { children: ReactNode }) {
   const toast = useToast();
 
   const toggle = useCallback(() => {
-    if (!weddingConfig.bgm.src) {
+    const src = weddingConfig.bgm?.src;
+    if (!src) {
       toast('배경음악이 설정되지 않았습니다.');
       return;
     }
     if (!audioRef.current) {
-      const audio = new Audio(asset(weddingConfig.bgm.src));
+      const audio = new Audio(asset(src));
       audio.loop = true;
       audio.volume = 0.45;
       audio.preload = 'auto';

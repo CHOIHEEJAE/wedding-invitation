@@ -20,38 +20,38 @@ export const weddingConfig: WeddingConfig = {
     name: '최희재',
     englishName: 'Heejae',
     birthOrder: '장남',
-    phone: '010-0000-0001',
+    phone: '010-4312-3218',
     introduction: '묵묵히 곁을 지키는 사람.\n당신의 하루가 편안하도록 늘 곁에 있겠습니다.',
     photo: `${W}/groom.webp`,
-    father: { name: '최아버지', phone: '010-0000-0011' },
-    mother: { name: '김어머니', phone: '010-0000-0012' },
+    father: { name: '최종현', phone: '010-7672-7817' },
+    mother: { name: '이영은', phone: '010-9877-3847' },
   },
   bride: {
     name: '이혜진',
     englishName: 'Hyejin',
     birthOrder: '장녀',
-    phone: '010-0000-0002',
+    phone: '010-5649-8801',
     introduction: '작은 일에도 웃음이 많은 사람.\n함께하는 모든 계절을 따뜻하게 채우겠습니다.',
     photo: `${W}/bride.webp`,
-    father: { name: '이아버지', phone: '010-0000-0021' },
-    mother: { name: '박어머니', phone: '010-0000-0022' },
+    // 연락처 미정: 빈칸이면 이름만 보이고 전화/문자 버튼이 비활성화됩니다.
+    father: { name: '이경식', phone: '' },
+    mother: { name: '이명자', phone: '' },
   },
 
-  dateTime: '2027-04-17T12:30:00+09:00',
-  durationMinutes: 90,
+  dateTime: '2027-04-17T12:00:00+09:00',
+  durationMinutes: 30,
   timeZone: 'Asia/Seoul',
 
   venue: {
-    name: '예원당 웨딩홀 (샘플)',
-    hall: '연지홀',
-    floor: '3층',
-    roadAddress: '서울특별시 종로구 샘플로 123 (샘플 주소)',
-    jibunAddress: '서울특별시 종로구 샘플동 45-6 (샘플 주소)',
-    tel: '02-000-0000',
-    lat: 37.5759,
-    lng: 126.9768,
+    name: '김해 한옥 체험관',
+    hall: '단독홀 (혜희당)',
+    roadAddress: '경남 김해시 왕릉길 40 김해한옥체험관',
+    jibunAddress: '경남 김해시 봉황동 425-13',
+    tel: '055-322-4735',
+    // 좌표(lat/lng)를 비우면 지도는 도로명 주소(실패 시 내비 검색어)로 위치를 찾고,
+    // 지도 앱 버튼은 내비 검색어로 검색 화면을 엽니다.
     photo: 'images/venue/venue.webp',
-    navigationKeyword: '예원당 웨딩홀',
+    navigationKeyword: '김해 한옥 체험관',
   },
 
   hero: {
@@ -81,25 +81,8 @@ export const weddingConfig: WeddingConfig = {
     ],
   },
 
-  story: [
-    {
-      date: '2019. 10. 03',
-      title: '처음 만난 날',
-      description: '가을 햇살이 좋던 날, 우연처럼 마주한 첫 인사가 오래 머물렀습니다.',
-      photo: `${W}/story-01.webp`,
-    },
-    {
-      date: '2019 — 2026',
-      title: '함께한 시간',
-      description: '일곱 번의 계절을 지나며, 서로의 가장 편안한 자리가 되었습니다.',
-    },
-    {
-      date: '2026. 05. 20',
-      title: '결혼을 약속한 날',
-      description: '앞으로의 모든 날을 함께하자는 약속을 나누었습니다.',
-      photo: `${W}/story-02.webp`,
-    },
-  ],
+  // '우리 이야기' 섹션 미사용 (sections.story = false)
+  story: [],
 
   // layout: full(전체 너비) / half(2열). half 는 2장씩 짝을 맞추면 가장 보기 좋습니다.
   gallery: [
@@ -160,14 +143,15 @@ export const weddingConfig: WeddingConfig = {
 
   accounts: {
     groom: [
-      { relation: '신랑', holder: '최희재', bank: '샘플은행', number: '000-0000-0000-01' },
-      { relation: '신랑 아버지', holder: '최아버지', bank: '샘플은행', number: '000-0000-0000-11' },
-      { relation: '신랑 어머니', holder: '김어머니', bank: '샘플은행', number: '000-0000-0000-12' },
+      { relation: '신랑', holder: '최희재', bank: '카카오뱅크', number: '3333-01-4644757' },
+      // 계좌 미정: bank/number 가 빈칸이면 이름만 보이고 복사 버튼이 비활성화됩니다.
+      { relation: '신랑 아버지', holder: '최종현', bank: '', number: '' },
+      { relation: '신랑 어머니', holder: '이영은', bank: '', number: '' },
     ],
     bride: [
-      { relation: '신부', holder: '이혜진', bank: '샘플은행', number: '000-0000-0000-02' },
-      { relation: '신부 아버지', holder: '이아버지', bank: '샘플은행', number: '000-0000-0000-21' },
-      { relation: '신부 어머니', holder: '박어머니', bank: '샘플은행', number: '000-0000-0000-22' },
+      { relation: '신부', holder: '이혜진', bank: '', number: '' },
+      { relation: '신부 아버지', holder: '이경식', bank: '', number: '' },
+      { relation: '신부 어머니', holder: '이명자', bank: '', number: '' },
     ],
   },
 
@@ -188,20 +172,16 @@ export const weddingConfig: WeddingConfig = {
 
   share: {
     title: '최희재 ♥ 이혜진 결혼합니다',
-    description: '2027년 4월 17일 토요일 오후 12시 30분 · 예원당 웨딩홀',
+    description: '2027년 4월 17일 토요일 낮 12시 · 김해 한옥 체험관',
     image: 'og-image.jpg',
     siteUrl: '',
   },
 
-  // 사용 권한이 확보된 음원만 넣어 주세요. 파일이 없으면 버튼을 눌렀을 때 안내 메시지가 표시됩니다.
-  bgm: {
-    src: 'music/bgm.mp3',
-    title: '배경음악',
-  },
+  // 배경음악 미사용. 쓰려면 사용 권한이 확보된 음원으로 bgm: { src: 'music/bgm.mp3', title: '배경음악' } 을 추가하세요.
 
   rsvp: {
     maxCompanions: 5,
-    deadlineText: '원활한 준비를 위해 4월 3일까지 알려주시면 감사하겠습니다.',
+    deadlineText: '원활한 준비를 위해 2월 28일까지 알려주시면 감사하겠습니다.',
   },
 
   // false 로 바꾸면 해당 섹션 전체가 숨겨집니다.
@@ -209,7 +189,7 @@ export const weddingConfig: WeddingConfig = {
     opening: true,
     invitation: true,
     profile: true,
-    story: true,
+    story: false,
     gallery: true,
     schedule: true,
     rsvp: true,

@@ -15,6 +15,13 @@ describe('map links', () => {
   it('티맵: goalx=경도, goaly=위도', () => {
     expect(tmapLinks(t).app).toContain('goalx=126.9768&goaly=37.5759');
   });
+  it('좌표가 없으면 각 앱의 장소 검색으로 연결', () => {
+    const n = { name: '김해 한옥 체험관' };
+    const q = encodeURIComponent(n.name);
+    expect(kakaoMapLinks(n).route).toBe(`https://map.kakao.com/link/search/${q}`);
+    expect(naverMapLinks(n, 'test').app).toBe(`nmap://search?query=${q}&appname=test`);
+    expect(tmapLinks(n).app).toBe(`tmap://search?name=${q}`);
+  });
   it('플랫폼 감지', () => {
     expect(detectPlatform('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)')).toBe('ios');
     expect(detectPlatform('Mozilla/5.0 (Linux; Android 14; SM-S918N)')).toBe('android');

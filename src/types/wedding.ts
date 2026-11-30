@@ -60,8 +60,9 @@ export interface Venue {
   roadAddress: string;
   jibunAddress: string;
   tel?: string;
-  lat: number;
-  lng: number;
+  /** 위도·경도 (선택). 비우면 지도는 roadAddress → navigationKeyword 순으로 위치를 검색한다 */
+  lat?: number;
+  lng?: number;
   photo?: string;
   /** 내비게이션 검색 키워드 */
   navigationKeyword: string;
@@ -158,7 +159,8 @@ export interface WeddingConfig {
     /** 비우면 VITE_SITE_URL → 현재 주소 순으로 사용 */
     siteUrl?: string;
   };
-  bgm: {
+  /** 비우면 배경음악 버튼을 숨긴다 */
+  bgm?: {
     src: string;
     title: string;
   };

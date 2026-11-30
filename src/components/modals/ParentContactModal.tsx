@@ -8,7 +8,8 @@ function contactsOf(person: Person, side: '신랑' | '신부'): Contact[] {
   const list: Contact[] = [{ relation: side, name: person.name, phone: person.phone }];
   if (person.father) list.push({ relation: `${side} 아버지`, name: person.father.name, phone: person.father.phone });
   if (person.mother) list.push({ relation: `${side} 어머니`, name: person.mother.name, phone: person.mother.phone });
-  return list.filter((c) => Boolean(c.phone));
+  // 연락처가 빈칸이어도 목록에는 보여 주고, 버튼만 비활성화한다.
+  return list;
 }
 
 function ContactGroup({ title, contacts, accent }: { title: string; contacts: Contact[]; accent: string }) {
@@ -22,12 +23,25 @@ function ContactGroup({ title, contacts, accent }: { title: string; contacts: Co
               <p className="text-[12px] text-ink-soft">{c.relation}</p>
               <p className="font-serif text-[15px] text-ink">{c.name}</p>
             </div>
-            <a href={telHref(c.phone!)} aria-label={`${c.relation} ${c.name}에게 전화`} className="flex h-11 w-11 items-center justify-center rounded-full border border-gold/50 text-pine transition active:scale-95">
-              <Phone size={17} strokeWidth={1.5} />
-            </a>
-            <a href={smsHref(c.phone!)} aria-label={`${c.relation} ${c.name}에게 문자`} className="flex h-11 w-11 items-center justify-center rounded-full border border-gold/50 text-crimson transition active:scale-95">
-              <MessageSquare size={17} strokeWidth={1.5} />
-            </a>
+            {c.phone ? (
+              <>
+                <a href={telHref(c.phone)} aria-label={`${c.relation} ${c.name}에게 전화`} className="flex h-11 w-11 items-center justify-center rounded-full border border-gold/50 text-pine transition active:scale-95">
+                  <Phone size={17} strokeWidth={1.5} />
+                </a>
+                <a href={smsHref(c.phone)} aria-label={`${c.relation} ${c.name}에게 문자`} className="flex h-11 w-11 items-center justify-center rounded-full border border-gold/50 text-crimson transition active:scale-95">
+                  <MessageSquare size={17} strokeWidth={1.5} />
+                </a>
+              </>
+            ) : (
+              <>
+                <span aria-hidden="true" className="flex h-11 w-11 items-center justify-center rounded-full border border-hanji-deep text-ink-soft/40">
+                  <Phone size={17} strokeWidth={1.5} />
+                </span>
+                <span aria-hidden="true" className="flex h-11 w-11 items-center justify-center rounded-full border border-hanji-deep text-ink-soft/40">
+                  <MessageSquare size={17} strokeWidth={1.5} />
+                </span>
+              </>
+            )}
           </li>
         ))}
       </ul>

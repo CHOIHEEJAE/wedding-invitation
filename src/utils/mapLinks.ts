@@ -4,13 +4,16 @@
  * - 네이버지도: 모바일은 nmap:// 스킴 시도 → 실패 시 웹 검색 페이지.
  * - 티맵: 웹 길찾기가 없어 모바일에서 tmap:// 스킴 시도 → 실패 시 스토어 페이지.
  * 출발지는 각 앱이 현재 위치로 자동 설정한다. (경로 데이터를 직접 만들지 않음)
+ * 좌표가 없으면 길찾기 대신 각 앱의 장소 검색 화면을 연다. (검색 결과에서 길찾기 1번 더 누르면 됨)
  */
 
 export interface MapTarget {
   name: string;
-  lat: number;
-  lng: number;
+  lat?: number;
+  lng?: number;
 }
+
+const hasCoords = (t: MapTarget): t is MapTarget & { lat: number; lng: number } => t.lat != null && t.lng != null;
 
 export type Platform = 'ios' | 'android' | 'desktop';
 
@@ -22,6 +25,10 @@ export function detectPlatform(ua: string = typeof navigator !== 'undefined' ? n
 
 export function kakaoMapLinks(t: MapTarget) {
   const name = encodeURIComponent(t.name);
+  if (!hasCoords(t)) {
+    const search = `https://map.kakao.com/link/search/${name}`;
+    return { route: search, view: search };
+  }
   return {
     route: `https://map.kakao.com/link/to/${name},${t.lat},${t.lng}`,
     view: `https://map.kakao.com/link/map/${name},${t.lat},${t.lng}`,
@@ -30,6 +37,12 @@ export function kakaoMapLinks(t: MapTarget) {
 
 export function naverMapLinks(t: MapTarget, appName: string) {
   const name = encodeURIComponent(t.name);
+  if (!hasCoords(t)) {
+    return {
+      app: `nmap://search?query=${name}&appname=${encodeURIComponent(appName)}`,
+      web: `https://map.naver.com/p/search/${name}`,
+    };
+  }
   return {
     app: `nmap://route/public?dlat=${t.lat}&dlng=${t.lng}&dname=${name}&appname=${encodeURIComponent(appName)}`,
     web: `https://map.naver.com/p/search/${name}`,
@@ -38,7 +51,9 @@ export function naverMapLinks(t: MapTarget, appName: string) {
 
 export function tmapLinks(t: MapTarget) {
   return {
-    app: `tmap://route?goalname=${encodeURIComponent(t.name)}&goalx=${t.lng}&goaly=${t.lat}`,
+    app: hasCoords(t)
+      ? `tmap://route?goalname=${encodeURIComponent(t.name)}&goalx=${t.lng}&goaly=${t.lat}`
+      : `tmap://search?name=${encodeURIComponent(t.name)}`,
     // 스토어 ID 는 배포 전 실제 링크로 한 번 확인 권장
     ios: 'https://apps.apple.com/kr/app/id431589174',
     android: 'https://play.google.com/store/apps/details?id=com.skt.tmap.ku',

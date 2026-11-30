@@ -9,6 +9,33 @@ import { DecorImage } from '../decorations/DecorImage';
 
 type Status = 'idle' | 'loading' | 'ready' | 'error' | 'no-key';
 
+type SearchFn = (query: string, cb: (result: { x: string; y: string }[], status: string) => void) => void;
+
+function searchOne(search: SearchFn, query: string, ok: string): Promise<{ lat: number; lng: number } | null> {
+  if (!query) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    search(query, (result, status) => {
+      const first = status === ok ? result[0] : undefined;
+      resolve(first ? { lat: Number(first.y), lng: Number(first.x) } : null);
+    });
+  });
+}
+
+/** 좌표가 설정돼 있으면 그대로, 없으면 도로명 주소 → 지번 주소 → 내비 검색어(장소 검색) 순으로 찾는다. */
+async function resolveCoords(maps: KakaoMapsNamespace, venue: Venue): Promise<{ lat: number; lng: number }> {
+  if (venue.lat != null && venue.lng != null) return { lat: venue.lat, lng: venue.lng };
+  const { Geocoder, Places, Status } = maps.services;
+  const geocoder = new Geocoder();
+  const places = new Places();
+  const addr = (q: string) => searchOne(geocoder.addressSearch.bind(geocoder), q, Status.OK);
+  const found =
+    (await addr(venue.roadAddress)) ??
+    (await addr(venue.jibunAddress)) ??
+    (await searchOne(places.keywordSearch.bind(places), venue.navigationKeyword || venue.name, Status.OK));
+  if (!found) throw new Error('VENUE_NOT_FOUND');
+  return found;
+}
+
 /**
  * 카카오 지도
  * - 화면 근처에 왔을 때 SDK 지연 로딩
@@ -33,9 +60,10 @@ export function KakaoMap({ venue }: { venue: Venue }) {
     let cancelled = false;
     setStatus('loading');
     loadKakaoMaps()
-      .then((maps) => {
+      .then(async (maps) => {
+        const coords = await resolveCoords(maps, venue);
         if (cancelled || !mapEl.current) return;
-        const center = new maps.LatLng(venue.lat, venue.lng);
+        const center = new maps.LatLng(coords.lat, coords.lng);
         const map = new maps.Map(mapEl.current, { center, level: 4, draggable: false, scrollwheel: false, disableDoubleClickZoom: true });
         map.setZoomable(false);
         new maps.Marker({ position: center, map });

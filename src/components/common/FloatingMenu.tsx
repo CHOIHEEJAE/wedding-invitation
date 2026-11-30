@@ -42,7 +42,7 @@ export function FloatingMenu() {
   const items = [
     sections.rsvp && { key: 'rsvp', label: '참석 전달', icon: ClipboardCheck, onClick: () => scrollToId('rsvp') },
     sections.location && { key: 'map', label: '오시는 길', icon: MapPin, onClick: () => scrollToId('location') },
-    { key: 'bgm', label: playing ? '음악 끄기' : '음악 켜기', icon: playing ? Music : VolumeX, onClick: toggle, active: playing },
+    weddingConfig.bgm?.src && { key: 'bgm', label: playing ? '음악 끄기' : '음악 켜기', icon: playing ? Music : VolumeX, onClick: toggle, active: playing },
     { key: 'top', label: '맨 위로', icon: ArrowUp, onClick: () => window.scrollTo({ top: 0, behavior: 'smooth' }) },
   ].filter(Boolean) as { key: string; label: string; icon: typeof ArrowUp; onClick: () => void; active?: boolean }[];
 
