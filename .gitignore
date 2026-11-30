@@ -17,3 +17,10 @@
 # 임시 파일
 *.tmp
 *.bak
+
+# Node / Vite
+node_modules/
+dist/
+.env.local
+.env.*.local
+*.tsbuildinfo

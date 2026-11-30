@@ -1,0 +1,388 @@
+import { AnimatePresence, motion } from 'framer-motion';
+import { Check, Minus, PencilLine, Plus } from 'lucide-react';
+import { useId, useRef, useState, type ReactNode } from 'react';
+import { ApiError } from '../../api/apiClient';
+import { rsvpApi } from '../../api/rsvpApi';
+import { weddingConfig } from '../../config/wedding.config';
+import type { MealOption, RsvpRequest, RsvpResponse } from '../../types/api';
+import { cn } from '../../utils/cn';
+import { LIMITS, sanitizeText, validateRsvp, type RsvpErrors, type RsvpFormValues } from '../../utils/validation';
+import { Button } from '../common/Button';
+import { MockNotice } from '../common/MockNotice';
+import { Modal } from '../common/Modal';
+import { Reveal } from '../common/Reveal';
+import { Section, SectionHeading } from '../common/Section';
+import { useToast } from '../common/Toast';
+
+const INITIAL: RsvpFormValues = { side: null, name: '', attending: null, companions: 0, meal: null, message: '' };
+
+const MEAL_LABEL: Record<MealOption, string> = { yes: '식사 예정', no: '식사 안 함', undecided: '미정' };
+
+function toRequest(v: RsvpFormValues): RsvpRequest {
+  const attending = Boolean(v.attending);
+  return {
+    side: v.side!,
+    name: sanitizeText(v.name, LIMITS.name),
+    attending,
+    companionCount: attending ? v.companions : 0,
+    totalCount: attending ? v.companions + 1 : 0,
+    meal: attending ? v.meal : null,
+    message: sanitizeText(v.message, LIMITS.rsvpMessage) || undefined,
+  };
+}
+
+function fromResponse(r: RsvpResponse): RsvpFormValues {
+  return { side: r.side, name: r.name, attending: r.attending, companions: r.companionCount, meal: r.meal, message: r.message ?? '' };
+}
+
+// ── 작은 입력 컴포넌트 ─────────────────────
+function Field({ label, required, error, children, hint }: { label: string; required?: boolean; error?: string; hint?: ReactNode; children: ReactNode }) {
+  return (
+    <div>
+      <div className="mb-2 flex items-baseline justify-between">
+        <span className="text-[13px] font-medium text-ink">
+          {label}
+          {required && <span className="ml-0.5 text-crimson">*</span>}
+        </span>
+        {hint}
+      </div>
+      {children}
+      {error && (
+        <p className="mt-1.5 text-[12px] text-crimson" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Choice<T extends string | boolean>({
+  value,
+  options,
+  onChange,
+  disabled,
+  name,
+}: {
+  value: T | null;
+  options: { value: T; label: string }[];
+  onChange: (v: T) => void;
+  disabled?: boolean;
+  name: string;
+}) {
+  return (
+    <div role="radiogroup" aria-label={name} className={cn('grid gap-2', options.length === 3 ? 'grid-cols-3' : 'grid-cols-2')}>
+      {options.map((o) => {
+        const active = value === o.value;
+        return (
+          <button
+            key={String(o.value)}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            disabled={disabled}
+            onClick={() => onChange(o.value)}
+            className={cn(
+              'flex min-h-12 items-center justify-center gap-1.5 rounded-xl border px-2 text-[14px] transition active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40',
+              active ? 'border-crimson bg-crimson text-hanji-light shadow-[0_4px_14px_-6px_rgba(145,61,64,0.7)]' : 'border-hanji-deep bg-white/60 text-ink hover:border-gold/70',
+            )}
+          >
+            {active && <Check size={14} strokeWidth={2} />}
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function Stepper({ value, onChange, max, disabled }: { value: number; onChange: (v: number) => void; max: number; disabled?: boolean }) {
+  return (
+    <div className={cn('flex items-center justify-between rounded-xl border border-hanji-deep bg-white/60 p-1.5', disabled && 'opacity-40')}>
+      <button
+        type="button"
+        aria-label="동반 인원 줄이기"
+        disabled={disabled || value <= 0}
+        onClick={() => onChange(value - 1)}
+        className="flex h-11 w-11 items-center justify-center rounded-lg text-ink transition active:scale-95 disabled:opacity-30"
+      >
+        <Minus size={18} strokeWidth={1.5} />
+      </button>
+      <p className="text-center" aria-live="polite">
+        <span className="text-[13px] text-ink-soft">본인 외 </span>
+        <span className="font-latin text-[24px] tabular-nums text-ink">{value}</span>
+        <span className="text-[13px] text-ink-soft"> 명</span>
+      </p>
+      <button
+        type="button"
+        aria-label="동반 인원 늘리기"
+        disabled={disabled || value >= max}
+        onClick={() => onChange(value + 1)}
+        className="flex h-11 w-11 items-center justify-center rounded-lg text-ink transition active:scale-95 disabled:opacity-30"
+      >
+        <Plus size={18} strokeWidth={1.5} />
+      </button>
+    </div>
+  );
+}
+
+function SummaryRow({ label, value }: { label: string; value: ReactNode }) {
+  return (
+    <div className="flex justify-between gap-4 py-2.5 text-[14px]">
+      <dt className="shrink-0 text-ink-soft">{label}</dt>
+      <dd className="text-right text-ink">{value}</dd>
+    </div>
+  );
+}
+
+function Summary({ req }: { req: RsvpRequest }) {
+  return (
+    <dl className="divide-y divide-hanji-deep border-y border-hanji-deep">
+      <SummaryRow label="구분" value={req.side === 'groom' ? '신랑 측' : '신부 측'} />
+      <SummaryRow label="성함" value={req.name} />
+      <SummaryRow label="참석 여부" value={req.attending ? '참석' : '불참'} />
+      {req.attending && (
+        <>
+          <SummaryRow
+            label="참석 인원"
+            value={
+              <>
+                총 <strong className="font-semibold">{req.totalCount}명</strong>
+                <span className="text-ink-soft"> (본인 1 + 동반 {req.companionCount})</span>
+              </>
+            }
+          />
+          <SummaryRow label="식사" value={req.meal ? MEAL_LABEL[req.meal] : '-'} />
+        </>
+      )}
+      {req.message && <SummaryRow label="메시지" value={<span className="whitespace-pre-line break-all">{req.message}</span>} />}
+    </dl>
+  );
+}
+
+/** SECTION 08. 참석 여부 전달 (RSVP) */
+export function RSVPSection() {
+  const { rsvp, groom, bride } = weddingConfig;
+  const toast = useToast();
+  const formId = useId();
+  const [values, setValues] = useState<RsvpFormValues>(INITIAL);
+  const [errors, setErrors] = useState<RsvpErrors>({});
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  /** 제출 완료된 응답 — 수정(PUT)에 필요한 id/editToken 을 메모리에만 보관 (localStorage 미사용) */
+  const [saved, setSaved] = useState<RsvpResponse | null>(null);
+  const [editing, setEditing] = useState(false);
+  const inflight = useRef(false);
+
+  const set = <K extends keyof RsvpFormValues>(key: K, v: RsvpFormValues[K]) => {
+    setValues((prev) => {
+      const next = { ...prev, [key]: v };
+      // 불참 선택 시 인원/식사 입력 초기화
+      if (key === 'attending' && v === false) {
+        next.companions = 0;
+        next.meal = null;
+      }
+      return next;
+    });
+    if (errors[key as keyof RsvpErrors]) setErrors((e) => ({ ...e, [key]: undefined }));
+  };
+
+  const onSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const errs = validateRsvp(values, rsvp.maxCompanions);
+    setErrors(errs);
+    if (Object.keys(errs).length > 0) {
+      const first = document.querySelector<HTMLElement>(`#${CSS.escape(formId)} [role="alert"]`);
+      first?.parentElement?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    setSubmitError(null);
+    setConfirmOpen(true);
+  };
+
+  const confirmSubmit = async () => {
+    if (inflight.current) return; // 중복 클릭 방지 (state 반영 전 연타 대비)
+    inflight.current = true;
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      const payload = toRequest(values);
+      const result = saved && editing ? await rsvpApi.update(saved.id, payload, saved.editToken) : await rsvpApi.create(payload);
+      setSaved(result);
+      setEditing(false);
+      setConfirmOpen(false);
+      toast(editing ? '참석 정보가 수정되었습니다.' : '참석 여부가 전달되었습니다. 감사합니다.');
+    } catch (err) {
+      setSubmitError(err instanceof ApiError ? err.message : '전송에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+    } finally {
+      inflight.current = false;
+      setSubmitting(false);
+    }
+  };
+
+  const startEdit = () => {
+    if (!saved) return;
+    setValues(fromResponse(saved));
+    setErrors({});
+    setEditing(true);
+  };
+
+  const showForm = !saved || editing;
+  const attendingDisabled = values.attending !== true;
+
+  return (
+    <Section id="rsvp" tone="paper-light">
+      <SectionHeading
+        eyebrow="R.S.V.P"
+        title="참석 여부 전달"
+        description={
+          <>
+            축하의 마음으로 참석해 주시는 분들을 위해
+            <br />
+            정성껏 자리를 준비하고자 합니다.
+            {rsvp.deadlineText && <span className="mt-2 block text-[13px] text-gold">{rsvp.deadlineText}</span>}
+          </>
+        }
+      />
+
+      <Reveal className="bg-paper gold-frame px-5 py-7 min-[380px]:px-6">
+        <AnimatePresence mode="wait" initial={false}>
+          {showForm ? (
+            <motion.form
+              key="form"
+              id={formId}
+              onSubmit={onSubmit}
+              noValidate
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="space-y-6"
+            >
+              {editing && <p className="rounded-lg bg-gold/10 px-3 py-2 text-center text-[13px] text-ink">제출한 응답을 수정하고 있습니다</p>}
+
+              <Field label="어느 분의 하객이신가요?" required error={errors.side}>
+                <Choice
+                  name="신랑 측 또는 신부 측"
+                  value={values.side}
+                  onChange={(v) => set('side', v)}
+                  options={[
+                    { value: 'groom', label: `신랑 측 (${groom.name})` },
+                    { value: 'bride', label: `신부 측 (${bride.name})` },
+                  ]}
+                />
+              </Field>
+
+              <Field label="성함" required error={errors.name}>
+                <input
+                  type="text"
+                  inputMode="text"
+                  autoComplete="name"
+                  value={values.name}
+                  maxLength={LIMITS.name}
+                  onChange={(e) => set('name', e.target.value)}
+                  placeholder="성함을 입력해 주세요"
+                  aria-invalid={Boolean(errors.name)}
+                  className="h-12 w-full rounded-xl border border-hanji-deep bg-white/70 px-4 text-[16px] text-ink outline-none transition placeholder:text-ink-soft/60 focus:border-gold"
+                />
+              </Field>
+
+              <Field label="참석 여부" required error={errors.attending}>
+                <Choice
+                  name="참석 여부"
+                  value={values.attending}
+                  onChange={(v) => set('attending', v)}
+                  options={[
+                    { value: true, label: '참석할게요' },
+                    { value: false, label: '참석이 어려워요' },
+                  ]}
+                />
+              </Field>
+
+              <Field
+                label="동반 인원"
+                error={errors.companions}
+                hint={
+                  values.attending ? (
+                    <span className="text-[12px] text-ink-soft">
+                      총 참석 <strong className="font-semibold text-crimson">{values.companions + 1}명</strong> (본인 포함)
+                    </span>
+                  ) : null
+                }
+              >
+                <Stepper value={values.companions} onChange={(v) => set('companions', v)} max={rsvp.maxCompanions} disabled={attendingDisabled} />
+              </Field>
+
+              <Field label="식사 여부" required={values.attending === true} error={errors.meal}>
+                <Choice
+                  name="식사 여부"
+                  value={values.meal}
+                  onChange={(v) => set('meal', v)}
+                  disabled={attendingDisabled}
+                  options={[
+                    { value: 'yes', label: '예정' },
+                    { value: 'no', label: '안 함' },
+                    { value: 'undecided', label: '미정' },
+                  ]}
+                />
+              </Field>
+
+              <Field label="전하고 싶은 말 (선택)" hint={<span className="text-[12px] tabular-nums text-ink-soft">{values.message.length}/{LIMITS.rsvpMessage}</span>}>
+                <textarea
+                  value={values.message}
+                  maxLength={LIMITS.rsvpMessage}
+                  onChange={(e) => set('message', e.target.value)}
+                  rows={3}
+                  placeholder="신랑·신부에게 전할 말을 남겨 주세요"
+                  className="w-full resize-none rounded-xl border border-hanji-deep bg-white/70 px-4 py-3 text-[16px] leading-relaxed text-ink outline-none transition placeholder:text-ink-soft/60 focus:border-gold"
+                />
+              </Field>
+
+              <div className="flex gap-2 pt-1">
+                {editing && (
+                  <Button variant="ghost" onClick={() => setEditing(false)} className="flex-1">
+                    취소
+                  </Button>
+                )}
+                <Button type="submit" variant="primary" className="flex-[2]">
+                  {editing ? '수정 내용 확인' : '참석 여부 전달하기'}
+                </Button>
+              </div>
+            </motion.form>
+          ) : (
+            <motion.div key="done" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="text-center">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-crimson text-hanji-light">
+                <Check size={22} strokeWidth={2} />
+              </div>
+              <p className="mt-4 font-serif text-[18px] text-ink">전달되었습니다</p>
+              <p className="mt-2 text-[13px] leading-relaxed text-ink-soft">소중한 답변 감사드립니다.</p>
+              <div className="mt-6 text-left">
+                <Summary req={saved!} />
+              </div>
+              <Button className="mt-6" icon={<PencilLine size={15} strokeWidth={1.5} />} onClick={startEdit}>
+                응답 수정하기
+              </Button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+        <MockNotice isMock={rsvpApi.isMock} />
+      </Reveal>
+
+      <Modal open={confirmOpen} onClose={() => setConfirmOpen(false)} title={editing ? '이 내용으로 수정할까요?' : '이 내용으로 전달할까요?'} dismissible={!submitting}>
+        <Summary req={toRequest(values)} />
+        {submitError && (
+          <p className="mt-4 rounded-lg bg-crimson/10 px-3 py-2.5 text-center text-[13px] text-crimson" role="alert">
+            {submitError}
+          </p>
+        )}
+        <div className="mt-6 flex gap-2">
+          <Button variant="ghost" className="flex-1" onClick={() => setConfirmOpen(false)} disabled={submitting}>
+            다시 확인
+          </Button>
+          <Button variant="primary" className="flex-[2]" onClick={confirmSubmit} loading={submitting} data-autofocus>
+            {submitting ? '전달 중…' : submitError ? '다시 시도' : editing ? '수정하기' : '전달하기'}
+          </Button>
+        </div>
+      </Modal>
+    </Section>
+  );
+}

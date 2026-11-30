@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="#B69B71" stroke-width="1">
+  <!-- 전통 창살(완자살 변형) 반복 패턴 -->
+  <path d="M0 24H48M24 0V48" />
+  <path d="M12 12H36V36H12Z" />
+  <path d="M12 0V12M36 0V12M12 36V48M36 36V48M0 12H12M0 36H12M36 12H48M36 36H48" />
+</svg>

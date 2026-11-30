@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">
+  <!-- 한지 질감: 미세한 노이즈 + 섬유결. 배경색 위에 multiply 로 얹어 사용 -->
+  <filter id="n" x="0" y="0">
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" seed="7"/>
+    <feColorMatrix values="0 0 0 0 0.45  0 0 0 0 0.38  0 0 0 0 0.28  0 0 0 0.07 0"/>
+  </filter>
+  <filter id="f" x="0" y="0">
+    <feTurbulence type="fractalNoise" baseFrequency="0.02 0.09" numOctaves="2" stitchTiles="stitch" seed="3"/>
+    <feColorMatrix values="0 0 0 0 0.55  0 0 0 0 0.47  0 0 0 0 0.35  0 0 0 0.9 -0.42"/>
+  </filter>
+  <rect width="320" height="320" filter="url(#n)"/>
+  <rect width="320" height="320" filter="url(#f)" opacity="0.14"/>
+</svg>
