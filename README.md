@@ -67,11 +67,18 @@ Node.js 20 이상 권장 (22에서 검증).
 **카카오 설정**: [Kakao Developers](https://developers.kakao.com) → 앱 생성 → *플랫폼 > Web*에 배포 도메인과 `http://localhost:5173` 등록 → *카카오맵* 사용 설정 ON → JavaScript 키 사용.
 JavaScript 키는 도메인 제한을 전제로 공개되는 키입니다. **REST/Admin 키나 서버 비밀값은 절대 `VITE_` 변수에 넣지 마세요** (빌드 결과에 그대로 포함됩니다).
 
-**배포 (Vercel 권장)**: [vercel.com](https://vercel.com) → GitHub로 로그인 → *Add New → Project* → 이 저장소 Import → 설정은 자동 감지(Vite, `npm run build`, 출력 `dist`) 그대로 *Deploy*. 이후 `main`에 push하면 자동 배포됩니다. GitHub Actions를 쓰지 않으므로 Actions 예산·저장 공간 제한과 무관합니다.
-- 기본값은 `.env.production`(카카오 JavaScript 키, `VITE_SITE_URL`)에서 읽습니다. **도메인을 정하면 `VITE_SITE_URL`을 그 주소로 바꿔야** 공유 썸네일·링크가 올바르게 나옵니다.
-- 개인 도메인: Vercel 프로젝트 *Settings → Domains*에 도메인 추가 → 안내된 DNS 레코드를 도메인 구입처에 입력.
-- Netlify / Cloudflare Pages도 같은 방식(빌드 `npm run build`, 출력 `dist`)으로 동작합니다. Node 버전은 `.nvmrc`(22).
-- GitHub Pages 워크플로(`.github/workflows/static.yml`)는 수동 실행 전용으로 바꿔 두었습니다.
+**배포 (Cloudflare Workers)**: 정적 파일과 API(`/api/*`)를 Worker 하나로 서빙합니다. 설정은 `wrangler.jsonc`, API 코드는 `worker/index.ts`. GitHub Actions를 쓰지 않으므로 Actions 예산·저장 공간 제한과 무관합니다.
+
+1. [Cloudflare 대시보드](https://dash.cloudflare.com) → *Workers & Pages* → *Create* → *Import a repository* → GitHub 연결 후 이 저장소 선택
+2. 빌드 설정: Build command `npm run build`, Deploy command `npx wrangler deploy`, Root directory 비움(저장소 루트)
+3. *Deploy* → `https://wedding-invitation.<계정 서브도메인>.workers.dev` 로 열림. 이후 `main` push 마다 자동 배포
+4. 배포 주소가 정해지면 `.env.production`의 `VITE_SITE_URL`을 그 주소(끝 `/` 포함)로 채우기 (또는 대시보드 *Settings → Build → Variables and secrets*에 `VITE_SITE_URL` 등록)
+5. Kakao Developers *플랫폼 > Web 사이트 도메인*에 새 주소 추가 (지도·공유 모두 이 목록으로 도메인 검사)
+
+- 동작 확인: `https://<배포 주소>/api/v1/health` → `{"success":true,"data":{"status":"UP",...}}`
+- 로컬: `npm run cf:dev` (빌드 후 `wrangler dev`로 정적 파일 + API를 함께 실행, http://localhost:8787)
+- 개인 도메인: Worker *Settings → Domains & Routes*에서 추가. 단, Workers는 **네임서버가 Cloudflare에 있는 도메인만** 연결됩니다.
+- 무료 한도(2026-11 공식 문서 기준): 정적 파일 요청 무료·무제한 / Worker(API) 요청 하루 10만 건, 요청당 CPU 10ms / 빌드 월 3,000분 / 파일 수 버전당 2만 개, 파일당 25MiB.
 
 ---
 

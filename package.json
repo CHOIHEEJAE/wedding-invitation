@@ -7,9 +7,11 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc -b --noEmit",
+    "typecheck": "tsc -b --noEmit && tsc -p worker --noEmit",
     "test": "vitest run",
-    "generate:placeholders": "node scripts/generate-placeholders.mjs"
+    "generate:placeholders": "node scripts/generate-placeholders.mjs",
+    "cf:dev": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
     "framer-motion": "^12.16.0",
@@ -19,6 +21,7 @@
     "swiper": "^11.2.8"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261129.1",
     "@tailwindcss/vite": "^4.1.8",
     "@types/node": "^22.15.29",
     "@types/react": "^19.1.6",
@@ -29,7 +32,8 @@
     "tailwindcss": "^4.1.8",
     "typescript": "^5.8.3",
     "vite": "^6.3.5",
-    "vitest": "^3.2.0"
+    "vitest": "^3.2.0",
+    "wrangler": "^4.169.1"
   },
   "overrides": {
     "motion-dom": "12.16.0",

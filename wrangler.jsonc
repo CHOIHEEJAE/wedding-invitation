@@ -1,0 +1,23 @@
+// Cloudflare Workers 배포 설정 (정적 에셋 + API 한 Worker 로 운영)
+// - 정적 파일: Vite 빌드 결과(dist)를 그대로 서빙. 정적 에셋 요청은 무료·무제한(요청 수 한도에 안 잡힘).
+// - API: /api/* 요청만 worker/index.ts 가 먼저 받는다. (run_worker_first)
+// 문서: https://developers.cloudflare.com/workers/static-assets/
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "wedding-invitation",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // 없는 경로는 index.html 로 응답(SPA). 정적 파일이 없을 때만 적용된다.
+    "not_found_handling": "single-page-application",
+    // /api/* 는 파일을 찾기 전에 Worker 코드로 먼저 보낸다.
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": { "enabled": true }
+
+  // RSVP·방명록 저장소가 필요해지면 D1(SQLite) 을 붙인다. (무료: DB당 500MB, 하루 읽기 500만 행·쓰기 10만 행)
+  //   npx wrangler d1 create wedding-db  → 출력된 블록을 아래처럼 추가
+  // "d1_databases": [{ "binding": "DB", "database_name": "wedding-db", "database_id": "<id>" }]
+}
