@@ -83,7 +83,8 @@ export interface TransportInfo {
 }
 
 export interface CeremonyStep {
-  time: string;
+  /** 'HH:MM'. 미정이면 빈 문자열 */
+  time?: string;
   title: string;
   description?: string;
 }

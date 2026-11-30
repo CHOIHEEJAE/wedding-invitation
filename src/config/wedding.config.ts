@@ -15,6 +15,9 @@ import type { WeddingConfig } from '../types/wedding';
 
 const W = 'images/wedding';
 
+/** 예식 소요 시간(분). 캘린더 일정 길이와 FAQ 문구에 함께 쓰입니다. */
+const CEREMONY_MINUTES = 30;
+
 export const weddingConfig: WeddingConfig = {
   groom: {
     name: '최희재',
@@ -39,7 +42,7 @@ export const weddingConfig: WeddingConfig = {
   },
 
   dateTime: '2027-04-17T12:00:00+09:00',
-  durationMinutes: 30,
+  durationMinutes: CEREMONY_MINUTES,
   timeZone: 'Asia/Seoul',
 
   venue: {
@@ -133,13 +136,10 @@ export const weddingConfig: WeddingConfig = {
     },
   },
 
-  ceremony: [
-    { time: '12:00', title: '하객 입장', description: '방명록 작성 후 자리에 앉아 주세요' },
-    { time: '12:30', title: '예식 시작', description: '신랑·신부 입장' },
-    { time: '12:40', title: '혼례 진행', description: '맞절과 합근례로 백년가약을 맺습니다' },
-    { time: '13:10', title: '기념 촬영', description: '가족 및 하객 단체 사진' },
-    { time: '13:30', title: '식사 및 환담', description: '연회장 2층에서 식사가 준비됩니다' },
-  ],
+  // 예식 순서: 위에서부터 적은 순서대로 표시됩니다. time 은 'HH:MM' (모르면 빈칸 '' 으로 두면 시간 칸만 비어 보입니다).
+  // 비어 있으면 '식순은 확정되는 대로 안내드리겠습니다.' 문구가 표시됩니다.
+  // 예) { time: '12:00', title: '개식', description: '신랑·신부 입장' },
+  ceremony: [],
 
   accounts: {
     groom: [
@@ -158,7 +158,7 @@ export const weddingConfig: WeddingConfig = {
   faq: [
     { question: '주차는 가능한가요?', answer: '웨딩홀 건물 지하 주차장을 이용하실 수 있으며, 하객분들께는 2시간 무료 주차가 제공됩니다.' },
     { question: '식사는 어떤 형태인가요?', answer: '2층 연회장에서 한식 코스로 준비됩니다. 예식 종료 후 바로 이용하실 수 있습니다.' },
-    { question: '예식 시간은 얼마나 걸리나요?', answer: '예식은 약 40분 정도 진행되며, 이후 기념 촬영과 식사가 이어집니다.' },
+    { question: '예식 시간은 얼마나 걸리나요?', answer: `예식은 약 ${CEREMONY_MINUTES}분 정도 진행되며, 이후 기념 촬영과 식사가 이어집니다.` },
     { question: '화환을 보낼 수 있나요?', answer: '마음만 감사히 받겠습니다. 화환은 정중히 사양하오니 양해 부탁드립니다.' },
     { question: '아이와 함께 참석할 수 있나요?', answer: '물론입니다. 참석 여부 전달 시 동반 인원에 아이도 포함해 알려주시면 좌석과 식사를 준비하겠습니다.' },
     { question: '참석 여부를 변경할 수 있나요?', answer: '제출 직후 화면에서 바로 수정할 수 있습니다. 이후 변경은 신랑·신부에게 연락 부탁드립니다.' },
