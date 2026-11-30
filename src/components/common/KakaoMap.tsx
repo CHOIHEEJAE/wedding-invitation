@@ -23,8 +23,13 @@ export function KakaoMap({ venue }: { venue: Venue }) {
   const [status, setStatus] = useState<Status>(env.kakaoJsKey ? 'idle' : 'no-key');
   const [interactive, setInteractive] = useState(false);
 
+  const startedRef = useRef(false);
+
   useEffect(() => {
-    if (!inView || status !== 'idle') return;
+    // 최초 1회만 로딩. status 를 의존성에 넣으면 setStatus('loading') 직후 cleanup 이 돌아
+    // 로딩 결과가 버려지므로(지도가 영영 뜨지 않음) ref 로 중복 실행만 막는다.
+    if (!inView || !env.kakaoJsKey || startedRef.current) return;
+    startedRef.current = true;
     let cancelled = false;
     setStatus('loading');
     loadKakaoMaps()
@@ -41,11 +46,14 @@ export function KakaoMap({ venue }: { venue: Venue }) {
         mapRef.current = map;
         setStatus('ready');
       })
-      .catch(() => !cancelled && setStatus('error'));
+      .catch(() => {
+        if (!cancelled) setStatus('error');
+      });
     return () => {
       cancelled = true;
+      startedRef.current = false;
     };
-  }, [inView, status, venue]);
+  }, [inView, venue]);
 
   useEffect(() => {
     const map = mapRef.current;

@@ -67,7 +67,7 @@ Node.js 20 이상 권장 (22에서 검증).
 **카카오 설정**: [Kakao Developers](https://developers.kakao.com) → 앱 생성 → *플랫폼 > Web*에 배포 도메인과 `http://localhost:5173` 등록 → *카카오맵* 사용 설정 ON → JavaScript 키 사용.
 JavaScript 키는 도메인 제한을 전제로 공개되는 키입니다. **REST/Admin 키나 서버 비밀값은 절대 `VITE_` 변수에 넣지 마세요** (빌드 결과에 그대로 포함됩니다).
 
-**GitHub Pages 배포 시**: 저장소 *Settings → Secrets and variables → Actions → Variables*에 위 변수를 등록하면 `.github/workflows/static.yml`이 빌드 시 주입합니다. *Settings → Pages → Source*는 **GitHub Actions**로 설정합니다.
+**배포 기본값**: `.env.production`에 카카오 JavaScript 키와 `VITE_SITE_URL`이 들어 있어 별도 설정 없이 배포됩니다. 값을 바꾸려면 이 파일을 수정하거나, 저장소 *Settings → Secrets and variables → Actions → Variables*에 같은 이름으로 등록하세요(값이 있는 Variables만 덮어씀). *Settings → Pages → Source*는 **GitHub Actions**로 설정합니다.
 
 ---
 

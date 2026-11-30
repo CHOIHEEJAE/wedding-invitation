@@ -31,11 +31,17 @@ jobs:
       - name: Test
         run: npm test
       - name: Build
-        run: npm run build
+        # 기본값은 .env.production. Actions Variables 에 값이 '있을 때만' 덮어쓴다.
+        # (빈 값을 그대로 넘기면 .env.production 값이 지워지므로 조건부로 export)
+        run: |
+          for name in VITE_KAKAO_JS_KEY VITE_USE_MOCK_API VITE_API_BASE_URL VITE_SITE_URL; do
+            value="${!name}"
+            if [ -z "$value" ]; then unset "$name"; fi
+          done
+          npm run build
         env:
-          # Settings → Secrets and variables → Actions → Variables 에 등록
           VITE_KAKAO_JS_KEY: ${{ vars.VITE_KAKAO_JS_KEY }}
-          VITE_USE_MOCK_API: ${{ vars.VITE_USE_MOCK_API || 'true' }}
+          VITE_USE_MOCK_API: ${{ vars.VITE_USE_MOCK_API }}
           VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
           VITE_SITE_URL: ${{ vars.VITE_SITE_URL }}
           VITE_BASE_PATH: ./
