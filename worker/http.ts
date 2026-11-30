@@ -1,3 +1,5 @@
+import type { Env } from './env';
+
 /** 공통 응답 헬퍼. 형식은 프론트의 src/types/api.ts (ApiResponse<T>) 계약을 따른다. */
 
 export type FieldError = { field: string; message: string };
@@ -78,4 +80,20 @@ export async function safeEqual(a: string, b: string): Promise<boolean> {
 export function randomToken(bytes = 32): string {
   const arr = crypto.getRandomValues(new Uint8Array(bytes));
   return btoa(String.fromCharCode(...arr)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+/** 제어문자 제거 + trim (프론트 sanitizeText 와 동일 규칙). 길이는 자르지 않고 검증에서 거절한다. */
+export const clean = (v: unknown) =>
+  // eslint-disable-next-line no-control-regex
+  typeof v === 'string' ? v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim() : '';
+
+/** 원본 IP 는 저장하지 않고 소금 친 해시만 남긴다 (레이트 리밋 용도). */
+export async function ipHash(req: Request, env: Env) {
+  const ip = req.headers.get('CF-Connecting-IP') ?? 'unknown';
+  return sha256Hex(`${env.IP_HASH_SALT ?? 'wedding-invitation'}:${ip}`);
+}
+
+/** 짧은 시간에 같은 IP 에서 너무 많이 요청하면 429 */
+export function tooMany(windowMinutes: number, message = '짧은 시간에 너무 많이 요청했습니다. 잠시 후 다시 시도해 주세요.') {
+  return new HttpError(429, { code: 'TOO_MANY_REQUESTS', message }, { 'Retry-After': String(windowMinutes * 60) });
 }

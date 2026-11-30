@@ -8,7 +8,7 @@ export const env = {
    * VITE_API_BASE_URL 이 비어 있으면 같은 출처(/api/*, Cloudflare Worker)로 보낸다.
    */
   useMockApi: raw.VITE_USE_MOCK_API !== 'false',
-  /** 기능별 덮어쓰기. 비우면 VITE_USE_MOCK_API 를 따른다. (방명록 API 가 아직 없어 따로 켜고 끄기 위함) */
+  /** 기능별 덮어쓰기. 비우면 VITE_USE_MOCK_API 를 따른다. */
   useMockRsvp: (raw.VITE_USE_MOCK_RSVP ?? raw.VITE_USE_MOCK_API) !== 'false',
   useMockGuestbook: (raw.VITE_USE_MOCK_GUESTBOOK ?? raw.VITE_USE_MOCK_API) !== 'false',
   apiBaseUrl: (raw.VITE_API_BASE_URL ?? '').trim().replace(/\/$/, ''),

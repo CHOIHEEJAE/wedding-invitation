@@ -17,8 +17,11 @@ describe('validation', () => {
     expect(validateRsvp({ ...base, companions: 6 }, 5).companions).toBeDefined();
   });
   it('방명록', () => {
-    expect(validateGuestbook({ name: '', message: '' })).toHaveProperty('name');
-    expect(validateGuestbook({ name: 'a', message: 'x'.repeat(301) })).toHaveProperty('message');
+    expect(validateGuestbook({ name: '', message: '', password: '1234' })).toHaveProperty('name');
+    expect(validateGuestbook({ name: 'a', message: 'x'.repeat(301), password: '1234' })).toHaveProperty('message');
+    expect(validateGuestbook({ name: 'a', message: 'b', password: '123' })).toHaveProperty('password');
+    expect(validateGuestbook({ name: 'a', message: 'https://spam.example', password: '1234' })).toHaveProperty('message');
+    expect(validateGuestbook({ name: 'a', message: 'b', password: '1234' })).toEqual({});
   });
   it('제어문자 제거 + 길이 제한', () => {
     expect(sanitizeText(' a\u0000b\u0007c ', 10)).toBe('abc');

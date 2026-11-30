@@ -59,7 +59,7 @@ Node.js 20 이상 권장 (22에서 검증).
 |---|---|---|
 | `VITE_KAKAO_JS_KEY` | 카카오 **JavaScript 키** (지도 + 공유 공용) | 비어 있음 → 지도 대체 UI, 공유는 Web Share/링크 복사로 대체 |
 | `VITE_USE_MOCK_API` | `true`면 Mock API, `false`면 실제 API | `true` (프로덕션 빌드는 `false`) |
-| `VITE_USE_MOCK_RSVP` / `VITE_USE_MOCK_GUESTBOOK` | 기능별 덮어쓰기 (방명록 API 전까지 방명록만 Mock) | `VITE_USE_MOCK_API` 따름 |
+| `VITE_USE_MOCK_RSVP` / `VITE_USE_MOCK_GUESTBOOK` | 기능별 덮어쓰기 | `VITE_USE_MOCK_API` 따름 |
 | `VITE_API_BASE_URL` | 별도 백엔드 주소 (예: `https://api.example.com`) | 비우면 같은 도메인 `/api/*` (Worker) |
 | `VITE_MOCK_FAIL_RATE` | Mock 실패 확률(0~1) — 오류 UI 확인용 | `0` |
 | `VITE_SITE_URL` | 배포 주소(끝 `/` 포함). OG 이미지·공유 링크 절대경로 | 현재 주소 |
@@ -77,7 +77,7 @@ JavaScript 키는 도메인 제한을 전제로 공개되는 키입니다. **RES
 5. Kakao Developers *플랫폼 > Web 사이트 도메인*에 새 주소 추가 (지도·공유 모두 이 목록으로 도메인 검사)
 
 - 동작 확인: `https://<배포 주소>/api/v1/health` → `{"success":true,"data":{"status":"UP",...}}`
-- **RSVP 저장소(D1)**: `wrangler.jsonc`의 `d1_databases`(binding `DB`, 이름 `wedding-db`). `database_id`를 비워 두면 첫 배포 때 자동 생성되고, 테이블은 Worker가 첫 요청 때 만든다(`worker/db.ts`).
+- **RSVP·방명록 저장소(D1)**: `wrangler.jsonc`의 `d1_databases`(binding `DB`, 이름 `wedding-db`). `database_id`를 비워 두면 첫 배포 때 자동 생성되고, 테이블은 Worker가 첫 요청 때 만든다(`worker/db.ts`).
 - **관리자 조회**: Worker 시크릿 `ADMIN_TOKEN` 등록 후 `https://<배포 주소>/admin/` 에서 토큰 입력 → 집계·목록·CSV. 원본 데이터는 대시보드 *Storage & Databases → D1 → wedding-db → Console* 에서도 SQL로 조회/삭제 가능.
 - **스팸·중복 대비**: 서버 재검증(필드·길이·인원), 총 인원 서버 재계산, 허니팟, 같은 출처(Origin) 확인, 같은 IP 10분 5건 제한(IP는 해시만 저장), 수정 토큰은 해시만 저장.
 - 로컬: `npm run cf:dev` (빌드 후 `wrangler dev`로 정적 파일 + API를 함께 실행, http://localhost:8787)
@@ -159,8 +159,11 @@ public/
 | POST | `/api/v1/wedding/rsvp` | `RsvpRequest` | `RsvpResponse` (+ `editToken` 1회 발급) ✅ 구현 |
 | PUT | `/api/v1/wedding/rsvp/{id}` | `RsvpRequest` + 헤더 `X-Rsvp-Edit-Token` | `RsvpResponse` ✅ 구현 |
 | GET | `/api/v1/admin/rsvp[?format=csv]` | 헤더 `Authorization: Bearer <ADMIN_TOKEN>` | `{ summary, items }` 또는 CSV ✅ 구현 |
-| GET | `/api/v1/wedding/guestbook?page=0&size=4` | – | `PageResponse<GuestbookEntry>` |
-| POST | `/api/v1/wedding/guestbook` | `GuestbookCreateRequest` | `GuestbookEntry` |
+| GET | `/api/v1/wedding/guestbook?page=0&size=4` (size ≤ 20) | – | `PageResponse<GuestbookEntry>` (최신순) ✅ 구현 |
+| POST | `/api/v1/wedding/guestbook` | `GuestbookCreateRequest` (`password` 4~20자 필수) | `GuestbookEntry` ✅ 구현 |
+| DELETE | `/api/v1/wedding/guestbook/{id}` | `{ "password": "..." }` | `{ id }` ✅ 구현 |
+| GET | `/api/v1/admin/guestbook` | 헤더 `Authorization: Bearer <ADMIN_TOKEN>` | `{ items }` ✅ 구현 |
+| DELETE | `/api/v1/admin/guestbook/{id}` | 헤더 `Authorization: Bearer <ADMIN_TOKEN>` | `{ id }` ✅ 구현 |
 
 모든 응답은 공통 포맷을 따릅니다 (`src/types/api.ts`):
 
@@ -185,9 +188,9 @@ public/
 
 - CORS: 배포 도메인 허용 (`Content-Type`, `X-Rsvp-Edit-Token` 헤더)
 - Bean Validation으로 길이/필수값 재검증 (프론트 검증은 UX용일 뿐)
-- 방명록: HTML 이스케이프 또는 저장 시 sanitize, 허니팟 필드 `website`에 값이 있으면 거부, IP 기준 Rate limit
+- 방명록 (`worker/guestbook.ts`에 구현됨): 출력은 React 텍스트 노드라 HTML 해석 없음, 허니팟 `website` 거부, IP 해시 기준 10분 3건 제한, 같은 IP·이름·내용 1시간 내 중복 거부(409), 링크 포함 글 거부, 비밀번호는 PBKDF2(소금값 포함) 해시만 저장, 비밀번호 10회 틀리면 10분 차단
 - `totalCount`는 서버에서 `attending ? companionCount + 1 : 0`으로 재계산
-- 삭제/관리 기능: `GuestbookCreateRequest.password`(해시 저장) + `DELETE /guestbook/{id}` 추가 예정 구조
+- 관리자 페이지 `/admin/`에서 참석 응답 조회·CSV와 방명록 삭제를 함께 할 수 있습니다.
 
 ---
 

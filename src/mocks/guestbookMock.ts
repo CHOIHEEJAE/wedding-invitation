@@ -1,3 +1,4 @@
+import { ApiError } from '../api/apiClient';
 import type { GuestbookApi } from '../api/guestbookApi';
 import type { GuestbookEntry } from '../types/api';
 import { mockId, simulateNetwork } from './mockUtils';
@@ -14,6 +15,8 @@ const entries: GuestbookEntry[] = [
   { id: 'g2', name: '동호회', message: '두 분 정말 잘 어울려요. 백년해로하세요.', createdAt: daysAgo(8) },
   { id: 'g1', name: '이웃', message: '좋은 날 축하드립니다.', createdAt: daysAgo(10) },
 ];
+
+const passwords = new Map<string, string>();
 
 export const mockGuestbookApi: GuestbookApi = {
   isMock: true,
@@ -32,6 +35,15 @@ export const mockGuestbookApi: GuestbookApi = {
     await simulateNetwork();
     const entry: GuestbookEntry = { id: mockId('gb'), name: payload.name, message: payload.message, createdAt: new Date().toISOString() };
     entries.unshift(entry);
+    passwords.set(entry.id, payload.password);
     return entry;
+  },
+  async remove(id, password) {
+    await simulateNetwork();
+    // 샘플 글은 비밀번호 1234 로 삭제 가능
+    if ((passwords.get(id) ?? '1234') !== password || !entries.some((e) => e.id === id)) {
+      throw new ApiError(403, { code: 'FORBIDDEN', message: '비밀번호가 일치하지 않습니다.' });
+    }
+    entries.splice(entries.findIndex((e) => e.id === id), 1);
   },
 };

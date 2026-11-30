@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { PenLine, RotateCw } from 'lucide-react';
+import { PenLine, RotateCw, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { guestbookApi } from '../../api/guestbookApi';
 import { ApiError } from '../../api/apiClient';
@@ -13,6 +13,7 @@ import { Reveal } from '../common/Reveal';
 import { Section, SectionHeading } from '../common/Section';
 import { useToast } from '../common/Toast';
 import { PlumFlower } from '../decorations/PlumBranch';
+import { GuestbookDeleteModal } from '../modals/GuestbookDeleteModal';
 import { GuestbookWriteModal } from '../modals/GuestbookWriteModal';
 
 const PAGE_SIZE = 4;
@@ -42,6 +43,7 @@ export function GuestbookSection() {
   const [status, setStatus] = useState<'idle' | 'loading' | 'loadingMore' | 'error' | 'ready'>('idle');
   const [error, setError] = useState('');
   const [writeOpen, setWriteOpen] = useState(false);
+  const [deleting, setDeleting] = useState<GuestbookEntry | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
   const load = useCallback(async (nextPage: number) => {
@@ -80,6 +82,12 @@ export function GuestbookSection() {
     setEntries((prev) => [entry, ...prev]);
     setTotal((t) => t + 1);
     toast('축하 메시지가 등록되었습니다. 감사합니다!');
+  };
+
+  const onDeleted = (id: string) => {
+    setEntries((prev) => prev.filter((e) => e.id !== id));
+    setTotal((t) => Math.max(0, t - 1));
+    toast('메시지가 삭제되었습니다.');
   };
 
   return (
@@ -131,9 +139,19 @@ export function GuestbookSection() {
                 >
                   <div className="flex items-baseline justify-between gap-3">
                     <p className="truncate font-serif text-[15px] text-ink">{entry.name}</p>
-                    <time dateTime={entry.createdAt} className="shrink-0 font-latin text-[12px] tracking-wider text-ink-soft">
-                      {formatShortDate(entry.createdAt, weddingConfig.timeZone)}
-                    </time>
+                    <div className="flex shrink-0 items-center gap-1">
+                      <time dateTime={entry.createdAt} className="font-latin text-[12px] tracking-wider text-ink-soft">
+                        {formatShortDate(entry.createdAt, weddingConfig.timeZone)}
+                      </time>
+                      <button
+                        type="button"
+                        onClick={() => setDeleting(entry)}
+                        aria-label={`${entry.name} 님의 메시지 삭제`}
+                        className="-mr-2 flex h-8 w-8 items-center justify-center rounded-full text-ink-soft/70 transition-colors hover:text-ink"
+                      >
+                        <X size={14} strokeWidth={1.5} />
+                      </button>
+                    </div>
                   </div>
                   {/* 텍스트 노드로만 렌더링 (HTML 해석 안 함) */}
                   <p className="mt-2 whitespace-pre-line break-words text-[14px] leading-[1.75] text-ink-soft">{entry.message}</p>
@@ -153,6 +171,7 @@ export function GuestbookSection() {
         <MockNotice isMock={guestbookApi.isMock} />
       </div>
       <GuestbookWriteModal open={writeOpen} onClose={() => setWriteOpen(false)} onCreated={onCreated} />
+      <GuestbookDeleteModal entry={deleting} onClose={() => setDeleting(null)} onDeleted={onDeleted} />
     </Section>
   );
 }

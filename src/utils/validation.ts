@@ -8,6 +8,8 @@ export const LIMITS = {
   name: 20,
   rsvpMessage: 200,
   guestbookMessage: 300,
+  guestbookPasswordMin: 4,
+  guestbookPasswordMax: 20,
 } as const;
 
 export interface RsvpFormValues {
@@ -39,6 +41,7 @@ export function validateRsvp(v: RsvpFormValues, maxCompanions: number): RsvpErro
 export interface GuestbookFormValues {
   name: string;
   message: string;
+  password: string;
 }
 
 export function validateGuestbook(v: GuestbookFormValues): Partial<Record<keyof GuestbookFormValues, string>> {
@@ -49,5 +52,9 @@ export function validateGuestbook(v: GuestbookFormValues): Partial<Record<keyof 
   else if (name.length > LIMITS.name) errors.name = `이름은 ${LIMITS.name}자 이내로 입력해 주세요.`;
   if (!message) errors.message = '축하 메시지를 입력해 주세요.';
   else if (message.length > LIMITS.guestbookMessage) errors.message = `메시지는 ${LIMITS.guestbookMessage}자 이내로 입력해 주세요.`;
+  else if (/(https?:\/\/|www\.)/i.test(message)) errors.message = '링크는 남길 수 없습니다.';
+  const pw = [...v.password].length;
+  if (pw < LIMITS.guestbookPasswordMin || pw > LIMITS.guestbookPasswordMax)
+    errors.password = `비밀번호는 ${LIMITS.guestbookPasswordMin}~${LIMITS.guestbookPasswordMax}자로 입력해 주세요.`;
   return errors;
 }

@@ -9,7 +9,7 @@ import { toDto, type RsvpRow } from './rsvp';
  *  GET /api/v1/admin/rsvp?format=csv   → 엑셀에서 바로 열리는 CSV
  * 인증: Authorization: Bearer <ADMIN_TOKEN>  (Worker 시크릿)
  */
-async function assertAdmin(req: Request, env: Env) {
+export async function assertAdmin(req: Request, env: Env) {
   if (!env.ADMIN_TOKEN) {
     throw new HttpError(503, { code: 'ADMIN_DISABLED', message: '관리자 토큰(ADMIN_TOKEN)이 설정되지 않았습니다.' });
   }

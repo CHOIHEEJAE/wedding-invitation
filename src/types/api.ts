@@ -68,13 +68,18 @@ export interface GuestbookEntry {
 export interface GuestbookCreateRequest {
   name: string;
   message: string;
-  /** 추후 본인 삭제 기능용 (서버에서 해시 저장). 현재 UI 미사용 */
-  password?: string;
+  /** 본인 삭제용 비밀번호 4~20자 (서버에서 PBKDF2 해시로만 저장) */
+  password: string;
   /** 스팸 방지용 허니팟 — 사람은 비워두는 숨김 필드. 값이 있으면 서버에서 거부 */
   website?: string;
 }
 
-/** GET /api/v1/wedding/guestbook?page=0&size=5 */
+/** DELETE /api/v1/wedding/guestbook/{id} */
+export interface GuestbookDeleteRequest {
+  password: string;
+}
+
+/** GET /api/v1/wedding/guestbook?page=0&size=5 (size 최대 20) */
 export interface GuestbookListParams {
   page: number;
   size: number;

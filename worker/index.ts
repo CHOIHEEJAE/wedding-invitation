@@ -5,6 +5,7 @@
  */
 import { listRsvp } from './admin';
 import type { Env } from './env';
+import { adminDeleteGuestbook, adminListGuestbook, createGuestbook, deleteGuestbook, listGuestbook } from './guestbook';
 import { assertSameOrigin, fail, HttpError, ok } from './http';
 import { createRsvp, updateRsvp } from './rsvp';
 
@@ -22,7 +23,11 @@ const routes: Route[] = [
   { method: 'PUT', pattern: /^\/api\/v1\/wedding\/rsvp\/([0-9a-f-]{36})$/, handler: (req, env, _q, [id]) => updateRsvp(req, env, id) },
   { method: 'GET', pattern: /^\/api\/v1\/admin\/rsvp$/, handler: (req, env, q) => listRsvp(req, env, q) },
 
-  // TODO: 방명록 (GET/POST /api/v1/wedding/guestbook)
+  { method: 'GET', pattern: /^\/api\/v1\/wedding\/guestbook$/, handler: (_req, env, q) => listGuestbook(env, q) },
+  { method: 'POST', pattern: /^\/api\/v1\/wedding\/guestbook$/, handler: (req, env) => createGuestbook(req, env) },
+  { method: 'DELETE', pattern: /^\/api\/v1\/wedding\/guestbook\/([0-9a-f-]{36})$/, handler: (req, env, _q, [id]) => deleteGuestbook(req, env, id) },
+  { method: 'GET', pattern: /^\/api\/v1\/admin\/guestbook$/, handler: (req, env) => adminListGuestbook(req, env) },
+  { method: 'DELETE', pattern: /^\/api\/v1\/admin\/guestbook\/([0-9a-f-]{36})$/, handler: (req, env, _q, [id]) => adminDeleteGuestbook(req, env, id) },
 ];
 
 export default {

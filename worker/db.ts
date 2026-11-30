@@ -22,6 +22,25 @@ const SCHEMA = [
   )`,
   `CREATE INDEX IF NOT EXISTS idx_rsvp_ip_created ON rsvp (ip_hash, created_at)`,
   `CREATE INDEX IF NOT EXISTS idx_rsvp_created ON rsvp (created_at)`,
+
+  // 방명록. 비밀번호는 PBKDF2 해시(소금 포함)만 저장한다.
+  `CREATE TABLE IF NOT EXISTS guestbook (
+    id             TEXT PRIMARY KEY,
+    name           TEXT NOT NULL,
+    message        TEXT NOT NULL,
+    password_hash  TEXT NOT NULL,
+    ip_hash        TEXT,
+    created_at     TEXT NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_guestbook_created ON guestbook (created_at)`,
+  `CREATE INDEX IF NOT EXISTS idx_guestbook_ip_created ON guestbook (ip_hash, created_at)`,
+
+  // 비밀번호 틀린 삭제 시도 기록 (무차별 대입 방지용 레이트 리밋). 오래된 행은 쓰기 때 정리한다.
+  `CREATE TABLE IF NOT EXISTS auth_failure (
+    ip_hash     TEXT NOT NULL,
+    created_at  TEXT NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_auth_failure_ip_created ON auth_failure (ip_hash, created_at)`,
 ];
 
 // isolate(Worker 인스턴스) 하나당 한 번만 실행. 실패하면 다음 요청에서 다시 시도한다.

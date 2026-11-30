@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="robots" content="noindex, nofollow, noarchive" />
 <meta name="referrer" content="no-referrer" />
-<title>참석 응답 관리</title>
+<title>청첩장 관리</title>
 <style>
   :root { --bg:#faf7f0; --card:#fff; --ink:#2b2622; --soft:#7a7068; --line:#e6dfd2; --accent:#913d40; }
   @media (prefers-color-scheme: dark) { :root { --bg:#1b1917; --card:#24211f; --ink:#eee8df; --soft:#a69c92; --line:#3a3532; --accent:#d47b7e; } }
@@ -29,12 +29,18 @@
   th { font-weight:600; color:var(--soft); white-space:nowrap; }
   td.msg { max-width:260px; white-space:pre-wrap; word-break:break-all; }
   .no { color:var(--soft); }
+  h2 { font-size:16px; margin:32px 0 8px; }
+  table.gb { min-width:0; }
+  table.gb td:nth-child(3) { white-space:nowrap; color:var(--soft); font-size:12px; }
+  table.gb td:first-child { word-break:keep-all; }
+  button.del { white-space:nowrap; height:30px; padding:0 10px; font-size:13px; }
+  button:disabled { opacity:.5; cursor:default; }
   [hidden] { display:none !important; }
 </style>
 </head>
 <body>
 <main>
-  <h1>참석 응답 관리</h1>
+  <h1>청첩장 관리</h1>
   <form id="login">
     <input id="token" type="password" placeholder="관리자 토큰 (ADMIN_TOKEN)" autocomplete="current-password" required />
     <button type="submit">조회</button>
@@ -43,6 +49,7 @@
   <p class="err" id="err" hidden></p>
 
   <section id="result" hidden>
+    <h2>참석 응답</h2>
     <div class="cards" id="cards"></div>
     <div class="bar">
       <span id="count" class="no"></span>
@@ -51,6 +58,17 @@
     <div class="wrap"><table>
       <thead><tr><th>구분</th><th>성함</th><th>참석</th><th>총인원</th><th>식사</th><th>메시지</th><th>제출</th></tr></thead>
       <tbody id="rows"></tbody>
+    </table></div>
+
+    <h2>방명록</h2>
+    <div class="bar">
+      <span id="gbCount" class="no"></span>
+      <button class="ghost" id="gbReload" type="button">새로고침</button>
+    </div>
+    <p class="err" id="gbErr" hidden></p>
+    <div class="wrap"><table class="gb">
+      <thead><tr><th>이름</th><th>메시지</th><th>작성</th><th></th></tr></thead>
+      <tbody id="gbRows"></tbody>
     </table></div>
   </section>
 </main>
@@ -70,8 +88,8 @@
 
   function showError(msg) { $('err').textContent = msg; $('err').hidden = !msg; }
 
-  async function call(query = '') {
-    const res = await fetch('/api/v1/admin/rsvp' + query, { headers: { Authorization: 'Bearer ' + store.get() }, cache: 'no-store' });
+  async function call(query = '', path = '/api/v1/admin/rsvp', method = 'GET') {
+    const res = await fetch(path + query, { method, headers: { Authorization: 'Bearer ' + store.get() }, cache: 'no-store' });
     if (!res.ok) {
       let msg = '조회에 실패했습니다 (' + res.status + ')';
       try { msg = (await res.json()).error.message || msg; } catch {}
@@ -110,14 +128,43 @@
     $('logout').hidden = false;
   }
 
+  function renderGuestbook({ items }) {
+    $('gbCount').textContent = '메시지 ' + items.length + '건 (최신순)';
+    const tbody = $('gbRows'); tbody.replaceChildren();
+    if (!items.length) { const tr = el('tr'); const td = el('td', '아직 메시지가 없습니다.', 'no'); td.colSpan = 4; tr.append(td); tbody.append(tr); }
+    for (const i of items) {
+      const tr = el('tr');
+      const btn = el('button', '삭제', 'del');
+      btn.type = 'button';
+      btn.addEventListener('click', async () => {
+        // 관리자 페이지라 브라우저 기본 확인창으로 충분하다
+        if (!confirm(i.name + ' 님의 메시지를 삭제할까요? 되돌릴 수 없습니다.')) return;
+        btn.disabled = true;
+        try { await call('', '/api/v1/admin/guestbook/' + encodeURIComponent(i.id), 'DELETE'); tr.remove(); loadGuestbook(); }
+        catch (e) { btn.disabled = false; $('gbErr').textContent = e.message; $('gbErr').hidden = false; }
+      });
+      const actions = el('td'); actions.append(btn);
+      tr.append(el('td', i.name), el('td', i.message, 'msg'), el('td', fmt(i.createdAt)), actions);
+      tbody.append(tr);
+    }
+  }
+
+  async function loadGuestbook() {
+    $('gbErr').hidden = true;
+    try { renderGuestbook((await (await call('', '/api/v1/admin/guestbook')).json()).data); }
+    catch (e) { $('gbErr').textContent = e.message; $('gbErr').hidden = false; }
+  }
+
   async function load() {
     showError('');
     try { render((await (await call()).json()).data); }
-    catch (e) { $('result').hidden = true; showError(e.message); }
+    catch (e) { $('result').hidden = true; showError(e.message); return; }
+    loadGuestbook();
   }
 
   $('login').addEventListener('submit', (e) => { e.preventDefault(); store.set($('token').value.trim()); $('token').value = ''; load(); });
   $('reload').addEventListener('click', load);
+  $('gbReload').addEventListener('click', loadGuestbook);
   $('logout').addEventListener('click', () => { store.set(''); $('result').hidden = true; $('logout').hidden = true; });
   $('csv').addEventListener('click', async () => {
     try {

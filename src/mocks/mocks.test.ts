@@ -18,8 +18,12 @@ describe('mock api', () => {
     const p0 = await mockGuestbookApi.list({ page: 0, size: 4 });
     expect(p0.items).toHaveLength(4);
     expect(p0.hasNext).toBe(true);
-    const created = await mockGuestbookApi.create({ name: 'a', message: 'b' });
+    const created = await mockGuestbookApi.create({ name: 'a', message: 'b', password: 'pw12' });
     const again = await mockGuestbookApi.list({ page: 0, size: 4 });
     expect(again.items[0].id).toBe(created.id);
+    await expect(mockGuestbookApi.remove(created.id, 'wrong')).rejects.toThrow('비밀번호');
+    await mockGuestbookApi.remove(created.id, 'pw12');
+    const after = await mockGuestbookApi.list({ page: 0, size: 4 });
+    expect(after.items[0].id).not.toBe(created.id);
   });
 });

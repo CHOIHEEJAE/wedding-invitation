@@ -1,6 +1,6 @@
 import { getDb } from './db';
 import type { Env } from './env';
-import { HttpError, ok, randomToken, readJson, safeEqual, sha256Hex, type FieldError } from './http';
+import { clean, HttpError, ipHash, ok, randomToken, readJson, safeEqual, sha256Hex, type FieldError } from './http';
 
 /**
  * RSVP API
@@ -55,11 +55,6 @@ export const toDto = (r: RsvpRow) => ({
   updatedAt: r.updated_at,
 });
 
-/** 제어문자 제거 + trim (프론트 sanitizeText 와 동일 규칙). 길이는 자르지 않고 검증에서 거절한다. */
-const clean = (v: unknown) =>
-  // eslint-disable-next-line no-control-regex
-  typeof v === 'string' ? v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim() : '';
-
 /** Bean Validation 역할. 클라이언트 검증은 우회될 수 있으므로 서버에서 다시 검사한다. */
 function validate(body: unknown): RsvpInput {
   if (typeof body !== 'object' || body === null) {
@@ -111,12 +106,6 @@ function validate(body: unknown): RsvpInput {
     meal,
     message: message || null,
   };
-}
-
-/** 원본 IP 는 저장하지 않고 소금 친 해시만 남긴다 (레이트 리밋 용도). */
-async function ipHash(req: Request, env: Env) {
-  const ip = req.headers.get('CF-Connecting-IP') ?? 'unknown';
-  return sha256Hex(`${env.IP_HASH_SALT ?? 'wedding-invitation'}:${ip}`);
 }
 
 export async function createRsvp(req: Request, env: Env) {
