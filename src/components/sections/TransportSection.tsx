@@ -36,10 +36,10 @@ function Block({ block }: { block: TransportBlock }) {
   );
 }
 
-/** SECTION 10. 교통편 안내 — 탭 (비활성화된 탭은 숨김) */
+/** SECTION 10. 교통편 안내 — 탭 (비활성화된 탭은 숨김, 내용이 빈 탭은 '추후 안내' 문구) */
 export function TransportSection() {
   const { transport } = weddingConfig;
-  const tabs = TABS.filter((t) => transport[t.key].enabled && transport[t.key].blocks.length > 0);
+  const tabs = TABS.filter((t) => transport[t.key].enabled);
   const [active, setActive] = useState(tabs[0]?.key);
   const baseId = useId();
   if (tabs.length === 0 || !active) return null;
@@ -85,9 +85,11 @@ export function TransportSection() {
         <div id={`${baseId}-panel`} role="tabpanel" aria-labelledby={`${baseId}-tab-${active}`} className="min-h-[180px] pt-7">
           <AnimatePresence mode="wait">
             <motion.div key={active} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.25 }} className="divide-y divide-hanji-deep">
-              {transport[active].blocks.map((b) => (
-                <Block key={b.title} block={b} />
-              ))}
+              {transport[active].blocks.length === 0 ? (
+                <p className="py-6 text-center text-[14px] text-ink-soft">확정되는 대로 안내드리겠습니다.</p>
+              ) : (
+                transport[active].blocks.map((b) => <Block key={b.title} block={b} />)
+              )}
             </motion.div>
           </AnimatePresence>
         </div>

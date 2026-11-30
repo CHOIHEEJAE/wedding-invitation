@@ -101,38 +101,29 @@ export const weddingConfig: WeddingConfig = {
     { src: `${W}/gallery-10.webp`, alt: '웨딩 사진 10', layout: 'full', aspectRatio: 3 / 2 },
   ],
 
+  // 블록이 빈 배열([])이면 탭은 보이고 '확정되는 대로 안내드리겠습니다.' 문구가 표시됩니다. 탭을 아예 숨기려면 enabled: false.
   transport: {
     publicTransport: {
       enabled: true,
       blocks: [
         {
-          title: '지하철',
-          badges: [{ label: '3호선', color: '#EF7C1C' }],
-          lines: ['경복궁역 4번 출구 → 도보 약 7분 (샘플)', '출구에서 직진 후 첫 번째 골목 우회전'],
-        },
-        {
-          title: '버스',
-          lines: ['샘플정류장 하차 (정류장 ID 00-000)', '간선 000, 000 / 지선 0000'],
+          title: '경전철',
+          lines: ['수로왕릉역 하차 후 2번 출구로 나와서', '김해도서관 방면으로 도보 10분'],
         },
       ],
     },
     car: {
       enabled: true,
       blocks: [
-        { title: '내비게이션', lines: ['"예원당 웨딩홀" 또는 도로명 주소로 검색'] },
-        {
-          title: '주차 안내',
-          lines: ['웨딩홀 건물 지하 1~3층 주차장', '하객 2시간 무료 주차', '안내데스크에서 주차권을 받아 출차 시 제시해 주세요'],
-        },
+        { title: '내비게이션', lines: ['"김해 한옥체험관" 또는 도로명 주소로 검색'] },
+        { title: '동김해 IC', lines: ['김해시청 → 김해경찰서 → 다리 직전 우회전 → 김해도서관 → 김해한옥체험관'] },
+        { title: '서김해 IC', lines: ['좌회전 후 직진 → 외동사거리 우회전 → 직진 후 봉황교 지나 우회전 → 대성동 고분박물관 → 김해한옥체험관'] },
       ],
     },
+    // 셔틀 미정: 탭은 유지하고 내용만 비워 둠
     shuttle: {
       enabled: true,
-      blocks: [
-        { title: '탑승 장소', lines: ['경복궁역 4번 출구 앞 (샘플)'] },
-        { title: '운행 시간', lines: ['11:30 ~ 14:30', '배차 간격 약 15분'] },
-        { title: '예약', lines: ['별도 예약 없이 탑승 가능합니다'] },
-      ],
+      blocks: [],
     },
   },
 
