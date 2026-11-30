@@ -1,6 +1,7 @@
 import { weddingConfig } from '../../config/wedding.config';
 import { Reveal } from '../common/Reveal';
 import { Section, SectionHeading } from '../common/Section';
+import { DecorImage } from '../decorations/DecorImage';
 
 /** SECTION 11. 예식 순서 — 전통 청록 배경 위 세로 타임라인 */
 export function CeremonySection() {
@@ -8,7 +9,9 @@ export function CeremonySection() {
   if (ceremony.length === 0) return null;
   return (
     <Section id="ceremony" tone="none" className="bg-pine text-hanji-light">
-      <div className="bg-lattice pointer-events-none absolute inset-0 opacity-[0.06]" aria-hidden="true" />
+      <div className="bg-lattice pointer-events-none absolute inset-0 -z-10 opacity-[0.05]" aria-hidden="true" />
+      <DecorImage name="lattice-tl" className="left-2 top-2 w-[clamp(48px,15vw,68px)] opacity-80" />
+      <DecorImage name="lattice-br" className="bottom-2 right-2 w-[clamp(48px,15vw,68px)] opacity-80" />
       <div className="relative">
         <SectionHeading eyebrow="Ceremony" title="예식 순서" light />
         <ol className="relative mx-auto max-w-[340px]">

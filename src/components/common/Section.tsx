@@ -16,10 +16,10 @@ export function Section({ id, children, className, tone = 'paper', padded = true
     <section
       id={id}
       className={cn(
-        'relative overflow-hidden px-6',
+        'relative isolate overflow-hidden px-6',
         padded && 'py-20',
-        tone === 'paper' && 'bg-paper',
-        tone === 'paper-light' && 'bg-paper-light',
+        // paper: 고정 한지 배경(PaperBackdrop)이 그대로 비침 / paper-light: 밝은 한지 톤을 한 겹 더함
+        tone === 'paper-light' && 'bg-[linear-gradient(to_bottom,transparent,rgb(250_247_240/0.5)_96px,rgb(250_247_240/0.5)_calc(100%-96px),transparent)]',
         className,
       )}
     >

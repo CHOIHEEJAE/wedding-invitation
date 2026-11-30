@@ -7,6 +7,7 @@ import { KakaoMap } from '../common/KakaoMap';
 import { Reveal } from '../common/Reveal';
 import { Section, SectionHeading } from '../common/Section';
 import { useToast } from '../common/Toast';
+import { DecorImage } from '../decorations/DecorImage';
 
 function MapAppButton({ label, color, onClick }: { label: string; color: string; onClick: () => void }) {
   return (
@@ -64,6 +65,7 @@ export function LocationSection() {
 
   return (
     <Section id="location">
+      <DecorImage name="plum-corner" className="-right-[6%] -top-1 w-[40%]" />
       <SectionHeading eyebrow="Location" title="오시는 길" />
       <Reveal className="mb-8 text-center">
         <p className="font-serif text-[19px] text-ink">{venue.name}</p>

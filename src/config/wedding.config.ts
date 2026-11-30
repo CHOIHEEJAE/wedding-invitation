@@ -222,8 +222,7 @@ export const weddingConfig: WeddingConfig = {
     ending: true,
   },
 
-  // 디자인 리소스 교체용. 경로를 지정하면 내장 SVG 대신 해당 이미지가 사용됩니다. (예: 'images/decorations/plum.webp')
-  decorations: {},
+  // 전통 장식 이미지 경로는 src/config/decoration.config.ts 에서 관리합니다.
 
   fallbackImage: 'images/fallback.svg',
 };

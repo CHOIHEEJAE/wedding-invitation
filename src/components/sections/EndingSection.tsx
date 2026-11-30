@@ -6,13 +6,10 @@ import { useShare } from '../../hooks/useShare';
 import { Button } from '../common/Button';
 import { Reveal } from '../common/Reveal';
 import { SmartImage } from '../common/SmartImage';
-import { Decor } from '../decorations/Decor';
-import { Eaves } from '../decorations/Eaves';
+import { DecorImage } from '../decorations/DecorImage';
 import { FullMoon } from '../decorations/FullMoon';
 import { Landscape } from '../decorations/Landscape';
-import { Lantern } from '../decorations/Lantern';
 import { Petals } from '../decorations/Petals';
-import { PlumBranch } from '../decorations/PlumBranch';
 
 function Stars() {
   const stars = useMemo(
@@ -46,26 +43,28 @@ export function EndingSection() {
   return (
     <section id="ending" className="relative overflow-hidden text-hanji-light" aria-label="감사 인사">
       {/* 해 질 녘 전환 그라데이션 (낮 → 밤) */}
-      <div className="h-40 bg-gradient-to-b from-hanji via-[#a59a95] to-night" aria-hidden="true" />
+      <div className="h-48 bg-[linear-gradient(to_bottom,#F5F0E5_0%,#ead3bd_28%,#b9978f_52%,#5f5a6e_76%,#202B3C_100%)]" aria-hidden="true" />
 
-      <div className="relative bg-gradient-to-b from-night via-night to-night-deep pb-[calc(120px+env(safe-area-inset-bottom))]">
+      {/* 야간 배경은 별도 이미지 없이 CSS 남색 그라데이션 */}
+      <div className="relative isolate bg-gradient-to-b from-night via-night to-night-deep pb-[calc(120px+env(safe-area-inset-bottom))]">
         <Stars />
-        <Decor name="moon" fallback={<FullMoon className="absolute -right-4 top-[96px] w-40 opacity-95" />} className="absolute -right-4 top-[96px] w-40" />
+        <FullMoon className="pointer-events-none absolute -right-[4%] top-4 -z-10 w-[40%] max-w-48 opacity-95" />
 
-        {/* 처마 + 청사초롱 */}
-        <div className="relative h-60">
-          <Decor name="nightHanok" fallback={<Eaves className="absolute inset-x-0 top-0 h-[110px] w-full" roof="#121925" accent="#B69B71" />} className="absolute inset-x-0 top-0 w-full" />
-          <div className="absolute left-[12%] top-[84px] h-24 w-11">
-            <Decor name="lantern" fallback={<Lantern className="h-full w-full" />} className="h-full w-full" />
-          </div>
-          <div className="absolute left-[34%] top-[92px] h-20 w-9">
-            <Decor name="lantern" fallback={<Lantern className="h-full w-full" delay={1.3} />} className="h-full w-full" />
+        {/* 등불: 좌측 상단에서 늘어뜨림. 은은한 빛 번짐 + 느린 흔들림(동작 줄이기 설정 시 정지) */}
+        <div className="relative h-[clamp(176px,50vw,224px)]">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute left-[6%] top-[22%] -z-10 h-[46%] w-[34%] rounded-full"
+            style={{ background: 'radial-gradient(circle, rgba(255,196,120,0.32) 0%, rgba(255,170,90,0.08) 45%, transparent 70%)', animation: 'lantern-glow 5s ease-in-out infinite' }}
+          />
+          <div className="absolute left-[3%] top-0 h-[clamp(160px,46vw,206px)] w-[46%] origin-top" style={{ animation: 'lantern-sway 7s ease-in-out infinite' }}>
+            <DecorImage name="lanterns" sizing="height" className="inset-y-0 left-0" />
           </div>
         </div>
 
         <Petals count={5} color="#e8b9bb" />
 
-        <div className="relative px-6 pt-6">
+        <div className="relative px-6 pt-4">
           <Reveal className="mx-auto w-[min(72%,280px)]">
             <div className="rounded-t-full border border-gold/50 p-2">
               <div className="aspect-[3/4] overflow-hidden rounded-t-full">
@@ -106,7 +105,8 @@ export function EndingSection() {
 
         <div className="pointer-events-none relative mt-16 h-32" aria-hidden="true">
           <Landscape tone="night" className="absolute inset-x-0 bottom-0 h-32 w-full" />
-          <Decor name="plum" fallback={<PlumBranch flip className="absolute -right-4 bottom-6 w-44 opacity-70" />} className="absolute -right-4 bottom-6 w-44" />
+          {/* 매화: 원본(우측 상단)을 상하 반전 → 우측 하단에서 피어오르는 구도 */}
+          <DecorImage name="plum-corner" flip="y" className="-right-[8%] bottom-0 z-0 w-[42%] opacity-90" behind={false} />
         </div>
         <p className="relative mt-6 text-center font-latin text-[11px] tracking-[0.3em] text-hanji/30">THANK YOU</p>
       </div>

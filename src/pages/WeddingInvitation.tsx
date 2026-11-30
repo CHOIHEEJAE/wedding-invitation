@@ -30,7 +30,9 @@ export function WeddingInvitation() {
   return (
     <MotionConfig reducedMotion="user">
       {s.opening && <OpeningSection onDone={handleOpeningDone} />}
-      <main className="relative mx-auto w-full max-w-[480px] overflow-x-hidden bg-hanji shadow-[0_0_60px_-20px_rgba(48,43,38,0.35)]">
+      {/* 한지 배경: 스크롤과 무관하게 고정된 한 장 → 반복 이음새가 생기지 않음 (iOS 에서도 동작하는 position:fixed 레이어) */}
+      <div aria-hidden="true" className="bg-paper paper-backdrop pointer-events-none fixed left-1/2 top-0 z-0 w-full max-w-[480px] -translate-x-1/2" />
+      <main className="relative z-[1] mx-auto w-full max-w-[480px] overflow-x-hidden shadow-[0_0_60px_-20px_rgba(48,43,38,0.35)]">
         <HeroSection ready={openingDone} />
         {s.invitation && <InvitationSection />}
         {s.profile && <CoupleProfileSection />}

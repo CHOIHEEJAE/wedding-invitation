@@ -5,7 +5,7 @@ import { loadKakaoMaps } from '../../hooks/useKakaoSdk';
 import { useInViewOnce } from '../../hooks/useInViewOnce';
 import type { Venue } from '../../types/wedding';
 import { cn } from '../../utils/cn';
-import { Landscape } from '../decorations/Landscape';
+import { DecorImage } from '../decorations/DecorImage';
 
 type Status = 'idle' | 'loading' | 'ready' | 'error' | 'no-key';
 
@@ -99,8 +99,8 @@ export function KakaoMap({ venue }: { venue: Venue }) {
         )}
 
         {(status === 'no-key' || status === 'error') && (
-          <div className="bg-paper-light absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-            <Landscape className="absolute inset-x-0 bottom-0 h-24 w-full" />
+          <div className="bg-paper-light absolute inset-0 isolate flex flex-col items-center justify-center px-6 text-center">
+            <DecorImage name="ink-footer" className="-bottom-[2%] left-0 w-full opacity-70" />
             <MapPin size={28} strokeWidth={1.3} className="relative text-crimson" />
             <p className="relative mt-3 font-serif text-[16px] text-ink">{venue.name}</p>
             <p className="relative mt-1 text-[12px] leading-relaxed text-ink-soft">

@@ -105,10 +105,33 @@ public/
 - `venue` — 이름/홀/층/주소/전화/**위도·경도**(카카오맵에서 장소 우클릭 → 좌표 확인)
 - 초대 문구 · 이야기 · 교통편 · 예식 순서 · 계좌 · FAQ · 엔딩 문구 · 공유 문구 · 배경음악
 - `sections` — 섹션별 on/off (`transport.shuttle.enabled=false` → 셔틀 탭만 숨김)
-- `decorations` — 디자인 리소스 교체 지점. 경로를 넣으면 내장 SVG 대신 해당 이미지 사용
-  (`knot`, `plum`, `eaves`, `landscape`, `lantern`, `moon`, `nightHanok`, `goldFrame`)
+- 전통 장식 이미지는 아래 **5-1. 전통 장식 에셋** 참고 (`src/config/decoration.config.ts`)
 
 공유 문구(`share.title/description`)는 빌드 시 `index.html`의 `<title>`·OG 태그로 자동 주입됩니다.
+
+
+### 5-1. 전통 장식 에셋
+
+`public/images/decorations/` 의 에셋(WebP + PNG 원본)을 사용합니다. 경로·비율은 **`src/config/decoration.config.ts`** 한 곳에서 관리하며 `manifest.json`과 같은 값입니다 (어긋나면 `npm test` 실패).
+
+- **교체**: 같은 파일명으로 덮어쓰면 코드 수정 없이 반영됩니다. 비율이 다른 이미지로 바꿀 때만 config의 `width/height`를 갱신하세요.
+- **WebP 우선**: `<picture>`로 WebP를 먼저 쓰고, 실패하면 PNG로 자동 전환, 둘 다 실패하면 장식만 숨깁니다(깨진 아이콘 없음).
+- **독립 레이어**: 모든 장식은 `DecorImage` 컴포넌트(`position:absolute`, `pointer-events:none`, `aria-hidden`, `alt=""`)이며 부모 섹션은 `isolate`로 콘텐츠 뒤에 깔립니다. 화면 밖 장식은 지연 로딩.
+- **한지 배경**: 반복 이음새가 생기지 않도록 타일링하지 않고, 청첩장 컬럼 뒤에 고정된 한 장(`position:fixed`, `100lvh`)으로 깝니다. 로딩 실패 시에도 `#F5F0E5` 유지.
+
+| 에셋 | 사용 위치 | 크기 기준 |
+|---|---|---|
+| `hanji-bg` | 전체 배경, 카드·모달 바탕 | cover |
+| `gold-frame` | 오프닝 고정 비율 프레임 (원본 비율 유지) | 화면 폭/높이 중 작은 쪽 |
+| `hanok-eaves` | 오프닝 좌측 상단 (등불 포함 → 오프닝엔 별도 등불 없음) | 폭 74% |
+| `plum-corner` | 오프닝·초대글·오시는 길 우측 상단, 마음 전하실 곳 좌측 상단(좌우 반전), 엔딩 우측 하단(상하 반전) | 폭 40~54% |
+| `maedeup-knot` | 오프닝 봉투 띠지(풀림 애니메이션), 초대글 상단 | 높이 기준 (좌우 투명 여백 영향 없음) |
+| `lattice-tl/tr/bl/br` | 예식 안내 달력·RSVP 카드 네 모서리, 신랑·신부 상단, 예식 순서 좌상/우하, 오프닝 봉투 하단 | 40~68px |
+| `ink-footer` | 오프닝 하단, 초대글·교통편·FAQ 하단(FAQ → 엔딩 해 질 녘 전환), 지도 대체 UI | 폭 100% |
+| `lanterns` | 엔딩 좌측 상단 (야간 배경은 CSS 남색 그라데이션) | 높이 기준, 가시 폭 약 90px |
+| `lattice-corners` | 정사각형 장식 전용 — 현재 정사각형 요소가 없어 미사용 | – |
+
+보름달·꽃잎·야간 산수화는 에셋 팩에 없어서 기존 SVG/CSS 장식을 유지합니다. 디자인 기준 이미지는 `docs/design/`에 보관했습니다(배포 결과물에는 포함되지 않음).
 
 ---
 
@@ -155,7 +178,7 @@ public/
 ## 7. 테스트 · 빌드 결과
 
 - `npm run build` (tsc + vite build) — 오류 없음. 초기 JS gzip 약 166KB (react/motion/swiper 청크 분리)
-- `npm test` — 21개 단위 테스트 통과 (D-Day KST 경계, 달력, ICS/Google 캘린더, 지도 링크, 검증, Mock API)
+- `npm test` — 22개 단위 테스트 통과 (장식 config ↔ manifest.json 일치 검사 포함) (D-Day KST 경계, 달력, ICS/Google 캘린더, 지도 링크, 검증, Mock API)
 - Playwright 상호작용 검증 25개 항목 통과 (dev/preview 모두): 오프닝·재방문 생략, RSVP 검증→확인→제출→수정, 중복 제출 방지, 스크롤 잠금/해제, 갤러리 열기·키보드·버튼·ESC, 탭, 계좌 복사·클립보드, 방명록 더보기·검증·등록·XSS 이스케이프, FAQ, 플로팅 메뉴 — 콘솔 오류 0건
 - 320 / 375 / 390 / 430 / 768 / 1440px 렌더링 — 가로 넘침 0px, PC에서 중앙 480px 컬럼
 
@@ -165,7 +188,7 @@ public/
 
 | 항목 | 상태 |
 |---|---|
-| 디자인 리소스 (한지·매듭·매화·처마·산수화·청사초롱·보름달 등) | 현재 **코드로 그린 SVG/CSS 임시 리소스**. 이미지 생성 기능을 사용하지 않았으며, 정식 에셋 제공 시 `decorations` 설정 또는 `src/components/decorations/*`·`src/assets/decorations/*` 교체 |
+| 디자인 리소스 | 에셋 팩 적용 완료 (5-1 참고). 보름달·꽃잎·야간 산수화만 SVG/CSS |
 | 실제 사진 · 배경음악 | 사진은 임시 그래픽, 음원 파일은 미포함 (사용 권한 확보된 파일을 `public/music/bgm.mp3`로) |
 | 카카오 지도/공유 | 키 등록·도메인 설정 필요. 키 없이도 대체 UI로 동작 |
 | 티맵 | 웹 길찾기가 없어 모바일 앱 스킴만 지원(미설치 시 스토어). 스토어 링크 ID는 배포 전 확인 권장 |

@@ -2,11 +2,8 @@ import { weddingConfig } from '../../config/wedding.config';
 import type { Person } from '../../types/wedding';
 import { Reveal } from '../common/Reveal';
 import { Section } from '../common/Section';
-import { Decor } from '../decorations/Decor';
-import { Knot } from '../decorations/Knot';
-import { Landscape } from '../decorations/Landscape';
+import { DecorImage } from '../decorations/DecorImage';
 import { Petals } from '../decorations/Petals';
-import { PlumBranch } from '../decorations/PlumBranch';
 
 function ParentLine({ person, role }: { person: Person; role: '아들' | '딸' }) {
   const parents = [person.father, person.mother].filter(Boolean).map((p) => (
@@ -34,8 +31,10 @@ export function InvitationSection() {
   return (
     <Section id="invitation" className="pb-0 pt-24">
       <Petals count={6} />
-      <Reveal className="mx-auto w-14">
-        <Decor name="knot" fallback={<Knot compact className="w-full" />} className="w-full" />
+      <DecorImage name="plum-corner" className="-right-[6%] -top-1 w-[46%]" />
+      {/* 상단 매듭: 높이 기준(가시 폭 약 40~50px) */}
+      <Reveal className="relative mx-auto h-[clamp(104px,30vw,128px)] w-24">
+        <DecorImage name="maedeup-knot" sizing="height" className="inset-y-0 left-1/2 -translate-x-1/2" />
       </Reveal>
 
       <Reveal className="mt-8 text-center">
@@ -56,9 +55,9 @@ export function InvitationSection() {
         <div className="hairline" />
       </Reveal>
 
-      <div className="relative mt-16 h-44">
-        <Decor name="landscape" fallback={<Landscape className="absolute inset-x-[-24px] bottom-0 h-40 w-[calc(100%+48px)]" />} className="absolute inset-x-0 bottom-0 w-full" />
-        <Decor name="plum" fallback={<PlumBranch className="absolute -left-6 bottom-12 w-52" />} className="absolute -left-6 bottom-12 w-52" />
+      {/* 산수화 하단 — 텍스트와 겹치지 않도록 전용 여백 안에 배치 */}
+      <div className="relative mt-10 h-[clamp(112px,34vw,160px)]">
+        <DecorImage name="ink-footer" className="-left-6 bottom-0 w-[calc(100%+48px)]" />
       </div>
     </Section>
   );

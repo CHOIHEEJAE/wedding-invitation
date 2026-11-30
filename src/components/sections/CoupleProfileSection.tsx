@@ -8,6 +8,7 @@ import { Reveal } from '../common/Reveal';
 import { Section, SectionHeading } from '../common/Section';
 import { SmartImage } from '../common/SmartImage';
 import { ParentContactModal } from '../modals/ParentContactModal';
+import { DecorImage } from '../decorations/DecorImage';
 
 function Profile({ person, label, accent, delay }: { person: Person; label: string; accent: string; delay: number }) {
   return (
@@ -42,6 +43,8 @@ export function CoupleProfileSection() {
   const [open, setOpen] = useState(false);
   return (
     <Section id="profile" tone="paper-light">
+      <DecorImage name="lattice-tl" className="left-2 top-3 w-[clamp(44px,14vw,64px)] opacity-80" />
+      <DecorImage name="lattice-tr" className="right-2 top-3 w-[clamp(44px,14vw,64px)] opacity-80" />
       <SectionHeading eyebrow="Groom & Bride" title="신랑 · 신부" />
       <div className="grid grid-cols-2 gap-4 min-[380px]:gap-6">
         <Profile person={groom} label="신랑" accent="text-pine" delay={0} />

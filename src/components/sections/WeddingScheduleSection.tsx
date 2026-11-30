@@ -12,6 +12,7 @@ import { Reveal } from '../common/Reveal';
 import { Section, SectionHeading } from '../common/Section';
 import { SmartImage } from '../common/SmartImage';
 import { PlumFlower } from '../decorations/PlumBranch';
+import { LatticeCorners } from '../decorations/DecorImage';
 
 const MONTHS_EN = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
 
@@ -77,7 +78,8 @@ export function WeddingScheduleSection() {
       )}
 
       {/* 달력 */}
-      <Reveal className="bg-paper-light gold-frame mt-10 px-5 pb-6 pt-7">
+      <Reveal className="bg-paper-light gold-frame isolate mt-10 px-5 pb-6 pt-7">
+        <LatticeCorners />
         <div className="text-center">
           <p className="font-latin text-[13px] tracking-[0.4em] text-gold">{MONTHS_EN[weddingParts.month - 1]}</p>
           <p className="mt-1 font-serif text-[20px] text-ink">

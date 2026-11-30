@@ -82,13 +82,28 @@
 
 @layer components {
   /* 한지 배경: 배경색 + 섬유 질감 */
+  /*
+   * --deco-hanji-bg 는 main.tsx 에서 decoration.config.ts 의 hanji-bg 경로로 주입된다.
+   * 이미지 로딩 실패/미설정 시에도 같은 계열의 배경색이 유지된다.
+   * 반복 경계가 생기지 않도록 타일링하지 않고 cover 로 한 장만 깐다.
+   */
   .bg-paper {
     background-color: var(--color-hanji);
-    background-image: url('../decorations/hanji-texture.svg');
+    background-image: var(--deco-hanji-bg);
+    background-size: cover;
+    background-position: center;
   }
   .bg-paper-light {
     background-color: var(--color-hanji-light);
-    background-image: url('../decorations/hanji-texture.svg');
+    background-image: linear-gradient(rgb(250 247 240 / 0.6), rgb(250 247 240 / 0.6)), var(--deco-hanji-bg);
+    background-size: cover;
+    background-position: center;
+  }
+
+  /* 고정 한지 배경: 모바일 주소창이 접혀도 빈틈이 생기지 않도록 큰 뷰포트 높이 사용 */
+  .paper-backdrop {
+    height: 100vh;
+    height: 100lvh;
   }
 
   /* 은은한 창살 패턴 (장식용, 낮은 불투명도로만 사용) */

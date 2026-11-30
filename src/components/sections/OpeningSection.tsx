@@ -3,10 +3,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { weddingConfig } from '../../config/wedding.config';
 import { weddingText } from '../../config/derived';
 import { useScrollLock } from '../../hooks/useScrollLock';
-import { Decor } from '../decorations/Decor';
-import { Knot } from '../decorations/Knot';
-import { GoldCorner } from '../decorations/GoldCorner';
-import { PlumBranch } from '../decorations/PlumBranch';
+import { DecorImage } from '../decorations/DecorImage';
+import { FullMoon } from '../decorations/FullMoon';
 
 const STORAGE_KEY = 'wedding:opening-seen';
 
@@ -78,31 +76,43 @@ export function OpeningSection({ onDone }: { onDone: () => void }) {
           animate={{ opacity: phase === 'leaving' ? 0 : 1 }}
           transition={{ duration: reduce ? 0.3 : 0.85, ease: [0.22, 1, 0.36, 1] }}
         >
-          <div className="bg-paper relative flex h-full w-full max-w-[480px] flex-col items-center justify-center overflow-hidden px-6">
-            <div className="bg-lattice pointer-events-none absolute inset-0 opacity-[0.07]" aria-hidden="true" />
-            <Decor name="plum" fallback={<PlumBranch className="pointer-events-none absolute -left-6 top-6 w-48 opacity-80" />} className="absolute -left-6 top-6 w-48" />
-            <Decor name="plum" fallback={<PlumBranch flip className="pointer-events-none absolute -right-8 bottom-10 w-40 rotate-180 opacity-60" />} className="absolute -right-8 bottom-10 w-40 rotate-180" />
+          <div className="bg-paper relative isolate flex h-full w-full max-w-[480px] flex-col items-center justify-center overflow-hidden px-6 pt-[9svh]">
+            {/* ── 장식 레이어 (모두 pointer-events:none, 콘텐츠 뒤) ── */}
+            {/* 금빛 프레임: 고정 비율 커버 장식 — 화면 비율과 무관하게 원본 비율 유지 */}
+            <DecorImage
+              name="gold-frame"
+              eager
+              className="left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+              style={{ width: 'min(94%, calc(94svh * 941 / 1672))' }}
+            />
+            <FullMoon className="pointer-events-none absolute right-[16%] top-[7%] -z-10 w-[24%] max-w-28 opacity-70" />
+            {/* 한옥 처마(등불 포함) — 좌측 상단에서 걸쳐 들어오는 구도 */}
+            <DecorImage name="hanok-eaves" eager className="-left-[18%] -top-[1%] w-[74%]" />
+            {/* 매화: 원본이 우측 상단 방향 */}
+            <DecorImage name="plum-corner" eager className="-right-[5%] -top-[2%] w-[54%]" />
+            {/* 산수화: 하단 전체 폭, 버튼과 겹치지 않도록 투명 상단부가 위로 */}
+            <DecorImage name="ink-footer" eager className="-bottom-[1%] left-0 w-full opacity-90" />
 
             <button
               type="button"
               onClick={skip}
-              className="absolute right-3 top-[max(12px,env(safe-area-inset-top))] min-h-11 rounded-full px-4 text-[13px] tracking-wider text-ink-soft transition hover:text-ink active:scale-95"
+              className="absolute bottom-[max(14px,env(safe-area-inset-bottom))] right-3 min-h-11 rounded-full border border-gold/40 bg-hanji-light/85 px-4 text-[13px] tracking-wider text-ink-soft shadow-sm backdrop-blur transition hover:text-ink active:scale-95"
             >
               건너뛰기
             </button>
 
             <motion.div
-              className="relative z-10 mb-8 text-center"
+              className="relative z-10 mb-[3.5svh] text-center"
               animate={{ opacity: untied ? 0 : 1, y: untied ? -10 : 0 }}
               transition={{ duration: 0.5 }}
             >
               <p className="font-latin text-[15px] tracking-[0.5em] text-gold">{opening.subtitle}</p>
-              <p className="mt-2 font-serif text-[22px] tracking-[0.12em] text-ink">{opening.title}</p>
+              <p className="mt-1 font-brush text-[clamp(34px,10vw,44px)] leading-tight text-ink">{opening.title}</p>
             </motion.div>
 
             {/* 봉투 */}
             <motion.div
-              className="relative z-10 aspect-[3/4] w-[min(76vw,300px)] [perspective:1200px]"
+              className="relative z-10 aspect-[3/4] w-[min(58vw,236px,calc(34svh*0.75))] [perspective:1200px]"
               animate={phase === 'leaving' && !reduce ? { scale: 1.08, y: -20 } : { scale: 1, y: 0 }}
               transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
             >
@@ -145,17 +155,18 @@ export function OpeningSection({ onDone }: { onDone: () => void }) {
 
               {/* 앞면 문구 */}
               <motion.div
-                className="pointer-events-none absolute inset-x-0 bottom-[9%] z-[6] text-center"
+                className="pointer-events-none absolute inset-x-0 top-[13%] z-[6] text-center"
                 animate={{ opacity: untied ? 0 : 1 }}
                 transition={{ duration: 0.4 }}
               >
-                <p className="font-serif text-[18px] tracking-[0.14em] text-ink">
+                <p className="font-serif text-[clamp(15px,4.6vw,18px)] tracking-[0.12em] text-ink">
                   {groom.name} <span className="text-gold">·</span> {bride.name}
                 </p>
                 <p className="mt-2 font-latin text-[13px] tracking-[0.3em] text-ink-soft">{weddingText.dotDate}</p>
               </motion.div>
-              <GoldCorner position="bl" className="pointer-events-none absolute bottom-2 left-2 z-[6] h-7 w-7 opacity-70" />
-              <GoldCorner position="br" className="pointer-events-none absolute bottom-2 right-2 z-[6] h-7 w-7 opacity-70" />
+              {/* 봉투 하단 창살 모서리 */}
+              <DecorImage name="lattice-bl" eager behind={false} className="bottom-0 left-0 z-[6] w-[clamp(36px,11vw,46px)] opacity-80" />
+              <DecorImage name="lattice-br" eager behind={false} className="bottom-0 right-0 z-[6] w-[clamp(36px,11vw,46px)] opacity-80" />
 
               {/* 띠지 (좌/우로 풀림) */}
               <motion.div
@@ -175,13 +186,21 @@ export function OpeningSection({ onDone }: { onDone: () => void }) {
                 <div className="absolute inset-x-0 bottom-[3px] h-px bg-gold/60" />
               </motion.div>
 
-              {/* 매듭 */}
-              <div className="pointer-events-none absolute left-1/2 top-[56%] z-[8] w-[92px] -translate-x-1/2 -translate-y-[47%]">
-                <Decor name="knot" fallback={<Knot untie={untied} compact className="w-full drop-shadow-[0_3px_4px_rgba(48,43,38,0.25)]" />} className="w-full" />
+              {/* 매듭: 띠지 중앙. 높이 기준 크기(좌우 투명 여백 영향 없음), 풀릴 때 흔들리며 떨어짐 */}
+              <div className="pointer-events-none absolute left-1/2 top-[56%] z-[8] h-[40%] w-[60%] -translate-x-1/2 -translate-y-[33%]">
+                <motion.div
+                  className="absolute inset-0"
+                  style={{ transformOrigin: '50% 8%' }}
+                  initial={false}
+                  animate={untied ? { y: 70, rotate: -14, opacity: 0, scale: 0.9 } : { y: 0, rotate: 0, opacity: 1, scale: 1 }}
+                  transition={{ duration: reduce ? 0.2 : 0.9, ease: [0.65, 0, 0.35, 1] }}
+                >
+                  <DecorImage name="maedeup-knot" eager behind={false} sizing="height" className="inset-y-0 left-1/2 -translate-x-1/2 drop-shadow-[0_4px_6px_rgba(48,43,38,0.3)]" />
+                </motion.div>
               </div>
             </motion.div>
 
-            <motion.div className="relative z-10 mt-12" animate={{ opacity: untied ? 0 : 1 }} transition={{ duration: 0.4 }}>
+            <motion.div className="relative z-10 mt-[5svh]" animate={{ opacity: untied ? 0 : 1 }} transition={{ duration: 0.4 }}>
               <button
                 type="button"
                 onClick={open}

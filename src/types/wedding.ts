@@ -116,18 +116,6 @@ export interface SectionToggles {
   ending: boolean;
 }
 
-/** 디자인 리소스 교체용 경로. 값이 비어 있으면 내장 SVG 장식이 사용된다. */
-export interface DecorationAssets {
-  knot?: string;
-  plum?: string;
-  eaves?: string;
-  landscape?: string;
-  lantern?: string;
-  moon?: string;
-  nightHanok?: string;
-  goldFrame?: string;
-}
-
 export interface WeddingConfig {
   groom: Person;
   bride: Person;
@@ -181,7 +169,6 @@ export interface WeddingConfig {
     deadlineText?: string;
   };
   sections: SectionToggles;
-  decorations: DecorationAssets;
   /** 사진 누락 시 표시할 대체 이미지 */
   fallbackImage: string;
 }
