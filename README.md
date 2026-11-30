@@ -1,154 +1,197 @@
-# 💍 모바일 청첩장 (Mobile Wedding Invitation)
+# 전통혼례 퓨전 모바일 청첩장
 
-최희재 ♥ 이혜진 — HTML · CSS · JavaScript 로 만든 모바일 청첩장입니다.
-별도의 빌드 과정이나 설치가 필요 없는 **정적(static) 웹사이트**예요.
+최희재 ♥ 이혜진 — 한국 전통혼례 무드(한지·매듭·매화·처마·청사초롱)와 현대 웨딩 매거진 UI를 결합한 모바일 청첩장입니다.
+**React 19 + TypeScript + Vite 6 + Tailwind CSS 4 + Framer Motion 12 + Swiper 11 + Lucide React + Kakao Maps/SDK**
 
-> 📌 **정적 사이트가 뭔가요?**
-> 카페 벽에 붙인 포스터라고 생각하면 됩니다. 서버에서 매번 새로 그려주는 게 아니라,
-> 이미 완성된 그림(HTML·CSS·JS)을 그냥 브라우저가 펼쳐 보여주는 방식이에요.
-> 그래서 "실행"이라기보단 **"열어서 보는"** 것에 가깝습니다.
+> ⚠️ 연락처 · 계좌번호 · 주소 · 좌표 · 사진은 모두 **샘플**입니다. 실제 정보로 교체하기 전에는 공유하지 마세요.
 
 ---
 
-## 📁 폴더 구조
+## 1. 구현된 기능
 
-```
-mobileWeddingInvitation/
-├── index.html          # 전체 화면 구조 (뼈대)
-├── css/
-│   └── style.css       # 디자인 · 색상 · 레이아웃 (옷)
-├── js/
-│   └── main.js         # 동작 · 애니메이션 · 지도 · 공유 (움직임)
-└── images/
-    ├── main-photo.png      # 커버 메인 사진
-    ├── gallery-01.jpg ~ 05.jpg   # 갤러리 사진 (샘플)
-    └── og-thumbnail.jpg    # 카카오톡 공유 시 뜨는 미리보기 썸네일
-```
+| # | 섹션 | 주요 기능 |
+|---|---|---|
+| 01 | 전통 서찰 오프닝 | 띠지·매듭이 풀리고 봉투 덮개가 열리며 서찰이 올라오는 애니메이션, 건너뛰기, `sessionStorage`로 세션 내 1회만 노출 |
+| 02 | 메인 커버 | 전체 화면 대표 사진(우선 로딩), 그라데이션, 금선 프레임, 스크롤 유도 |
+| 03 | 초대의 글 | 매듭 장식, 명조 본문, 양가 혼주(故 표기 지원), 산수화·매화, 꽃잎 효과 |
+| 04 | 신랑·신부 | 아치형 창호 프레임 사진, 전화/문자(`tel:`/`sms:`), 혼주 연락처 모달 |
+| 05 | 우리의 이야기 | 세로 타임라인 (데이터 비우거나 `sections.story=false`면 숨김) |
+| 06 | 웨딩 갤러리 | 비대칭 매거진 그리드(full/half), 전체화면 뷰어, 스와이프, 이전/다음, 번호 표시, 핀치·더블탭 줌, ←/→/ESC, Lazy Loading, 현재±1장만 로드 |
+| 07 | 예식 안내 | 일시/장소, 예식장 사진, 예식일 강조 달력, **KST 기준** D-Day + 카운트다운, ICS 다운로드 + Google 캘린더 |
+| 08 | RSVP | 측/성함/참석/동반(+/-)/식사/메시지, 총 인원·동반 인원 구분, 불참 시 비활성화, 검증, 확인 모달, 중복 제출 방지, 성공/실패, **응답 수정(PUT)** |
+| 09 | 오시는 길 | 카카오 지도(지연 로딩·기본 조작 잠금으로 스크롤 방해 최소화·확대/축소), 주소 복사, 전화, 카카오맵/네이버지도/티맵 길찾기, 키 없을 때 대체 UI |
+| 10 | 교통편 | 대중교통/자가용/셔틀 탭(WAI-ARIA, 방향키), 미운행 탭 숨김 |
+| 11 | 예식 순서 | 전통 청록 배경 세로 타임라인 |
+| 12 | 마음 전하실 곳 | 신랑/신부 측 아코디언, 계좌 복사 + Toast |
+| 13 | 축하 메시지 | 목록/더보기/작성 모달, 로딩 스켈레톤·빈 목록·오류 재시도, 허니팟·재작성 제한, 텍스트 노드 렌더링(XSS 방지) |
+| 14 | FAQ | 아코디언 |
+| 15 | 엔딩 | 낮→밤 전환 그라데이션, 보름달·처마·청사초롱(빛 번짐)·별·매화, 감사 인사, 카카오톡 공유/링크 복사/Web Share |
+
+**공통**: 하단 플로팅 메뉴(RSVP·오시는 길·배경음악·맨 위로, 아래로 스크롤 시 자동 숨김), 배경음악(기본 OFF, 사용자 조작 후 재생), OG 메타 자동 주입, `noindex`, `prefers-reduced-motion` 지원, 모달 스크롤 잠금(iOS 대응)·포커스 트랩·ESC, 사진 누락 시 대체 이미지.
 
 ---
 
-## 🚀 로컬에서 실행하는 방법
-
-정적 사이트라 방법이 여러 가지예요. **아래로 갈수록 "실제 배포 환경과 비슷"** 해집니다.
-가장 쉬운 1번부터 시도해 보세요.
-
-### 방법 1. 그냥 파일 더블클릭 (가장 간단) ⭐️
-
-`index.html` 파일을 **더블클릭**하면 기본 브라우저에서 바로 열립니다.
-디자인·애니메이션·갤러리 스와이프는 이 방법만으로도 잘 동작해요.
-
-```
-Finder(맥) 또는 탐색기(윈도우)에서 index.html 더블클릭
-```
-
-> ⚠️ **주의 — 이 방법의 한계**
-> 이때 주소창은 `file:///Users/...` 로 시작합니다. 이건 "내 컴퓨터 파일을 직접 연" 상태예요.
-> 이 상태에서는 아래 두 가지가 **브라우저 보안 정책 때문에 막힐 수 있어요**:
-> - 📋 **계좌번호 / 링크 복사** (`navigator.clipboard`) — 보안상 `https` 또는 로컬 서버에서만 허용
-> - 💬 **카카오 공유 · 카카오맵** — 등록된 도메인에서만 동작
->
-> **왜?** 브라우저는 "내 컴퓨터 파일(`file://`)"을 낯선 손님처럼 취급해서, 민감한 기능(복사·외부 연동)의 문을 잠가둡니다.
-> 아래 2번처럼 **작은 로컬 서버**를 띄우면 주소가 `http://localhost` 가 되어, 브라우저가 "정식 웹사이트"로 대접하며 문을 열어줘요.
-
-### 방법 2. 파이썬 내장 서버 (설치 불필요, 맥에 기본 탑재) ⭐️⭐️
-
-터미널에서 이 폴더로 이동한 뒤 한 줄만 입력하세요.
+## 2. 실행 방법
 
 ```bash
-# 이 폴더(index.html이 있는 위치)에서 실행
-python3 -m http.server 5500
+npm install
 ```
-
-그다음 브라우저에서 접속:
-
-```
-http://localhost:5500
-```
-
-> 🍽️ **비유하자면** — 방법 1이 "냉장고 문 열고 선 채로 먹기"라면,
-> 방법 2는 "작은 식당을 하나 차려서 제대로 상 차려 먹기"입니다.
-> 브라우저가 진짜 웹사이트처럼 대접해줘서 복사·지도 같은 기능이 살아나요.
->
-> 종료할 때는 터미널에서 `Ctrl + C` 를 누르면 됩니다.
-
-### 방법 3. VS Code + Live Server 확장 (수정하며 볼 때 편함) ⭐️⭐️⭐️
-
-코드를 고치면서 실시간으로 확인하고 싶다면 추천해요.
-
-1. VS Code에서 이 폴더를 엽니다.
-2. 확장(Extensions)에서 **Live Server** (author: Ritwick Dey) 설치
-3. `index.html` 을 연 상태에서 우클릭 → **"Open with Live Server"**
-   (또는 우측 하단 **"Go Live"** 버튼 클릭)
-
-파일을 저장할 때마다 브라우저가 **자동으로 새로고침**돼요. 디자인 다듬을 때 아주 편합니다.
-
-### 방법 4. Node.js 가 있다면 (npx)
 
 ```bash
-npx serve
-# 또는
-npx http-server -p 5500
+npm run dev        # http://localhost:5173
 ```
 
----
-
-## 📱 모바일 화면으로 확인하기
-
-이 청첩장은 **폭 480px 기준**으로 디자인된 모바일 전용 레이아웃이에요.
-PC 브라우저에서도 화면 가운데에 모바일 크기로 예쁘게 보이지만,
-실제 느낌을 보려면 **개발자도구의 모바일 모드**를 쓰세요.
-
-1. 브라우저에서 `F12` (맥: `Cmd + Option + I`)
-2. 좌측 상단 **기기 아이콘**(📱 Toggle device toolbar / `Cmd + Shift + M`) 클릭
-3. 상단에서 iPhone 등 기기 선택
-
----
-
-## ⚙️ 실제 청첩장으로 완성하려면 (선택 사항)
-
-아래 값들은 지금 **샘플/미설정 상태**라, 실제로 쓰려면 채워 넣어야 합니다.
-
-| 무엇을 | 어디서 | 지금 상태 |
-|--------|--------|-----------|
-| 카카오 JS 키 | `js/main.js` 의 `CONFIG.kakaoAppKey` | `YOUR_KAKAO_JS_KEY` (미설정) |
-| 카카오맵 키 | `index.html` 의 `appkey=YOUR_KAKAO_MAP_KEY` | 미설정 |
-| 예식장 좌표 | `js/main.js` 의 `CONFIG.venue` (lat/lng) | 서울시청 좌표(예시) |
-| 지도 링크 | `CONFIG.kakaoMapUrl` / `naverMapUrl` | 미설정 |
-| 갤러리 사진 | `images/gallery-01~05.jpg` | 우아한 그래픽 샘플 → 실제 사진으로 교체 가능 |
-| 공유 썸네일 | `images/og-thumbnail.jpg` | 샘플 → 교체 가능 |
-
-> 💡 카카오 키는 [Kakao Developers](https://developers.kakao.com) 에서 앱을 만들고
-> JavaScript 키를 발급받으면 됩니다. (지도·공유 기능을 안 쓸 거면 설정 안 해도
-> 나머지는 정상 동작해요 — 지도 자리엔 안내 문구가 대신 표시됩니다.)
-
----
-
-## 🌐 인터넷에 올려서 공유하려면 (배포)
-
-가장 간단하고 무료인 방법은 **GitHub Pages** 입니다.
-
-1. 이 폴더를 GitHub 저장소(repository)에 올립니다 (`git push`).
-2. 저장소 **Settings → Pages** 로 이동
-3. Branch를 `main` / 폴더는 `/root` 로 지정 후 **Save**
-4. 잠시 뒤 `https://<내아이디>.github.io/<저장소이름>/` 주소로 접속됩니다.
-
-그 주소를 카카오톡으로 보내면 진짜 모바일 청첩장이 됩니다. 🎉
-
----
-
-## 🖼️ 갤러리 사진 추가·교체하기
-
-`images/` 폴더에 사진을 넣고, `index.html` 의 갤러리 부분에서 슬라이드를 복사해 붙이면 됩니다.
-
-```html
-<div class="swiper-slide">
-  <img src="./images/내사진.jpg" alt="갤러리" />
-</div>
+```bash
+npm run build      # 타입 검사 + 프로덕션 빌드 → dist/
+npm run preview    # 빌드 결과 확인
+npm test           # 단위 테스트 (Vitest)
 ```
 
-> 세로 사진(3:4 비율)이 가장 예쁘게 들어맞아요.
+Node.js 20 이상 권장 (22에서 검증).
 
 ---
 
-*지금 갤러리·썸네일에 들어 있는 이미지는 "자리를 채워둔" 우아한 그래픽 샘플이에요.
-실제 촬영 사진이 준비되면 같은 파일 이름으로 덮어쓰기만 하면 바로 교체됩니다.*
+## 3. 환경변수
+
+`.env.example`을 `.env.local`로 복사해서 값을 채웁니다. (`.env.local`은 git에 올라가지 않습니다)
+
+| 변수 | 설명 | 기본 |
+|---|---|---|
+| `VITE_KAKAO_JS_KEY` | 카카오 **JavaScript 키** (지도 + 공유 공용) | 비어 있음 → 지도 대체 UI, 공유는 Web Share/링크 복사로 대체 |
+| `VITE_USE_MOCK_API` | `true`면 Mock API, `false`면 실제 서버 | `true` |
+| `VITE_API_BASE_URL` | 실제 백엔드 주소 (예: `https://api.example.com`) | 비어 있으면 강제로 Mock |
+| `VITE_MOCK_FAIL_RATE` | Mock 실패 확률(0~1) — 오류 UI 확인용 | `0` |
+| `VITE_SITE_URL` | 배포 주소(끝 `/` 포함). OG 이미지·공유 링크 절대경로 | 현재 주소 |
+| `VITE_BASE_PATH` | 빌드 base 경로 | `./` |
+
+**카카오 설정**: [Kakao Developers](https://developers.kakao.com) → 앱 생성 → *플랫폼 > Web*에 배포 도메인과 `http://localhost:5173` 등록 → *카카오맵* 사용 설정 ON → JavaScript 키 사용.
+JavaScript 키는 도메인 제한을 전제로 공개되는 키입니다. **REST/Admin 키나 서버 비밀값은 절대 `VITE_` 변수에 넣지 마세요** (빌드 결과에 그대로 포함됩니다).
+
+**GitHub Pages 배포 시**: 저장소 *Settings → Secrets and variables → Actions → Variables*에 위 변수를 등록하면 `.github/workflows/static.yml`이 빌드 시 주입합니다. *Settings → Pages → Source*는 **GitHub Actions**로 설정합니다.
+
+---
+
+## 4. 사진 교체 방법
+
+`public/images/` 아래 파일을 **같은 이름으로 덮어쓰기만** 하면 됩니다. 소스 수정은 필요 없습니다.
+
+```text
+public/
+├── images/
+│   ├── wedding/
+│   │   ├── hero.webp            대표 사진 (세로, 권장 1080×1620 이상)
+│   │   ├── groom.webp / bride.webp   프로필 (3:4)
+│   │   ├── story-01.webp / story-02.webp   이야기 (4:3)
+│   │   ├── gallery-01 ~ 10.webp  갤러리
+│   │   └── ending.webp          엔딩 (3:4)
+│   ├── venue/venue.webp         예식장 (16:10)
+│   └── fallback.svg             사진 누락 시 대체 이미지
+├── og-image.jpg                 공유 썸네일 (1200×630)
+└── music/bgm.mp3                배경음악 (없으면 안내 메시지)
+```
+
+- 갤러리 사진의 **장수·비율·배치(full/half)** 를 바꾸려면 `wedding.config.ts`의 `gallery` 배열만 수정합니다. `aspectRatio`를 실제 비율과 맞추면 로딩 중 레이아웃이 흔들리지 않습니다.
+- WebP 권장 (가로 1080~1600px, 품질 75~82). 다른 확장자를 쓰려면 config의 경로만 바꾸면 됩니다.
+- 현재 들어있는 사진은 `npm run generate:placeholders`로 만든 **임시 그래픽**입니다. (기존 파일은 덮어쓰지 않음, `-- --force`로 강제 재생성)
+
+---
+
+## 5. 결혼식 정보 수정
+
+**`src/config/wedding.config.ts` 한 파일**에서 모두 관리합니다 (타입 `src/types/wedding.ts`로 오타 검출).
+
+- 신랑·신부 이름/소개/연락처/사진, 양가 혼주(`deceased: true` → 故 표기)
+- `dateTime` — 반드시 타임존 포함 (`2027-04-17T12:30:00+09:00`)
+- `venue` — 이름/홀/층/주소/전화/**위도·경도**(카카오맵에서 장소 우클릭 → 좌표 확인)
+- 초대 문구 · 이야기 · 교통편 · 예식 순서 · 계좌 · FAQ · 엔딩 문구 · 공유 문구 · 배경음악
+- `sections` — 섹션별 on/off (`transport.shuttle.enabled=false` → 셔틀 탭만 숨김)
+- 전통 장식 이미지는 아래 **5-1. 전통 장식 에셋** 참고 (`src/config/decoration.config.ts`)
+
+공유 문구(`share.title/description`)는 빌드 시 `index.html`의 `<title>`·OG 태그로 자동 주입됩니다.
+
+
+### 5-1. 전통 장식 에셋
+
+`public/images/decorations/` 의 에셋(WebP + PNG 원본)을 사용합니다. 경로·비율은 **`src/config/decoration.config.ts`** 한 곳에서 관리하며 `manifest.json`과 같은 값입니다 (어긋나면 `npm test` 실패).
+
+- **교체**: 같은 파일명으로 덮어쓰면 코드 수정 없이 반영됩니다. 비율이 다른 이미지로 바꿀 때만 config의 `width/height`를 갱신하세요.
+- **WebP 우선**: `<picture>`로 WebP를 먼저 쓰고, 실패하면 PNG로 자동 전환, 둘 다 실패하면 장식만 숨깁니다(깨진 아이콘 없음).
+- **독립 레이어**: 모든 장식은 `DecorImage` 컴포넌트(`position:absolute`, `pointer-events:none`, `aria-hidden`, `alt=""`)이며 부모 섹션은 `isolate`로 콘텐츠 뒤에 깔립니다. 화면 밖 장식은 지연 로딩.
+- **한지 배경**: 반복 이음새가 생기지 않도록 타일링하지 않고, 청첩장 컬럼 뒤에 고정된 한 장(`position:fixed`, `100lvh`)으로 깝니다. 로딩 실패 시에도 `#F5F0E5` 유지.
+
+| 에셋 | 사용 위치 | 크기 기준 |
+|---|---|---|
+| `hanji-bg` | 전체 배경, 카드·모달 바탕 | cover |
+| `gold-frame` | 오프닝 고정 비율 프레임 (원본 비율 유지) | 화면 폭/높이 중 작은 쪽 |
+| `hanok-eaves` | 오프닝 좌측 상단 (등불 포함 → 오프닝엔 별도 등불 없음) | 폭 74% |
+| `plum-corner` | 오프닝·초대글·오시는 길 우측 상단, 마음 전하실 곳 좌측 상단(좌우 반전), 엔딩 우측 하단(상하 반전) | 폭 40~54% |
+| `maedeup-knot` | 오프닝 봉투 띠지(풀림 애니메이션), 초대글 상단 | 높이 기준 (좌우 투명 여백 영향 없음) |
+| `lattice-tl/tr/bl/br` | 예식 안내 달력·RSVP 카드 네 모서리, 신랑·신부 상단, 예식 순서 좌상/우하, 오프닝 봉투 하단 | 40~68px |
+| `ink-footer` | 오프닝 하단, 초대글·교통편·FAQ 하단(FAQ → 엔딩 해 질 녘 전환), 지도 대체 UI | 폭 100% |
+| `lanterns` | 엔딩 좌측 상단 (야간 배경은 CSS 남색 그라데이션) | 높이 기준, 가시 폭 약 90px |
+| `lattice-corners` | 정사각형 장식 전용 — 현재 정사각형 요소가 없어 미사용 | – |
+
+보름달·꽃잎·야간 산수화는 에셋 팩에 없어서 기존 SVG/CSS 장식을 유지합니다. 디자인 기준 이미지는 `docs/design/`에 보관했습니다(배포 결과물에는 포함되지 않음).
+
+---
+
+## 6. 실제 백엔드(Spring Boot) 연동
+
+### API 계약 (임시)
+
+| Method | Path | Body / Query | Response `data` |
+|---|---|---|---|
+| POST | `/api/v1/wedding/rsvp` | `RsvpRequest` | `RsvpResponse` |
+| PUT | `/api/v1/wedding/rsvp/{id}` | `RsvpRequest` + 헤더 `X-Rsvp-Edit-Token` | `RsvpResponse` |
+| GET | `/api/v1/wedding/guestbook?page=0&size=4` | – | `PageResponse<GuestbookEntry>` |
+| POST | `/api/v1/wedding/guestbook` | `GuestbookCreateRequest` | `GuestbookEntry` |
+
+모든 응답은 공통 포맷을 따릅니다 (`src/types/api.ts`):
+
+```json
+{ "success": true, "data": { ... }, "error": null }
+{ "success": false, "data": null, "error": { "code": "VALIDATION_ERROR", "message": "성함을 입력해 주세요.", "fieldErrors": [{ "field": "name", "message": "..." }] } }
+```
+
+### 구조
+
+```text
+컴포넌트 → api/rsvpApi.ts, api/guestbookApi.ts (인터페이스)
+              ├─ http 구현  → api/apiClient.ts (fetch, 타임아웃, 응답 언래핑, ApiError 정규화)
+              └─ mock 구현  → mocks/*.ts (메모리 저장, 지연/실패 시뮬레이션)
+```
+
+- 전환: `.env.local`에서 `VITE_USE_MOCK_API=false`, `VITE_API_BASE_URL=https://...` 설정 → 끝. 컴포넌트 수정 없음.
+- Mock 모드에서는 RSVP·방명록 하단에 **"체험 모드 · 실제로 전달되지 않습니다"** 배지가 표시되어 실제 제출과 구분됩니다.
+- 응답 수정: POST 응답의 `id`·`editToken`을 **메모리에만** 보관(새로고침 시 사라짐)하고 PUT 시 헤더로 전송합니다. 개인정보는 localStorage에 저장하지 않습니다.
+
+### 서버 측에서 반드시 해야 할 것
+
+- CORS: 배포 도메인 허용 (`Content-Type`, `X-Rsvp-Edit-Token` 헤더)
+- Bean Validation으로 길이/필수값 재검증 (프론트 검증은 UX용일 뿐)
+- 방명록: HTML 이스케이프 또는 저장 시 sanitize, 허니팟 필드 `website`에 값이 있으면 거부, IP 기준 Rate limit
+- `totalCount`는 서버에서 `attending ? companionCount + 1 : 0`으로 재계산
+- 삭제/관리 기능: `GuestbookCreateRequest.password`(해시 저장) + `DELETE /guestbook/{id}` 추가 예정 구조
+
+---
+
+## 7. 테스트 · 빌드 결과
+
+- `npm run build` (tsc + vite build) — 오류 없음. 초기 JS gzip 약 166KB (react/motion/swiper 청크 분리)
+- `npm test` — 22개 단위 테스트 통과 (장식 config ↔ manifest.json 일치 검사 포함) (D-Day KST 경계, 달력, ICS/Google 캘린더, 지도 링크, 검증, Mock API)
+- Playwright 상호작용 검증 25개 항목 통과 (dev/preview 모두): 오프닝·재방문 생략, RSVP 검증→확인→제출→수정, 중복 제출 방지, 스크롤 잠금/해제, 갤러리 열기·키보드·버튼·ESC, 탭, 계좌 복사·클립보드, 방명록 더보기·검증·등록·XSS 이스케이프, FAQ, 플로팅 메뉴 — 콘솔 오류 0건
+- 320 / 375 / 390 / 430 / 768 / 1440px 렌더링 — 가로 넘침 0px, PC에서 중앙 480px 컬럼
+
+---
+
+## 8. 미구현 · 외부 연동 필요 항목
+
+| 항목 | 상태 |
+|---|---|
+| 디자인 리소스 | 에셋 팩 적용 완료 (5-1 참고). 보름달·꽃잎·야간 산수화만 SVG/CSS |
+| 실제 사진 · 배경음악 | 사진은 임시 그래픽, 음원 파일은 미포함 (사용 권한 확보된 파일을 `public/music/bgm.mp3`로) |
+| 카카오 지도/공유 | 키 등록·도메인 설정 필요. 키 없이도 대체 UI로 동작 |
+| 티맵 | 웹 길찾기가 없어 모바일 앱 스킴만 지원(미설치 시 스토어). 스토어 링크 ID는 배포 전 확인 권장 |
+| 네이버지도 웹 | 앱 미설치·PC에서는 장소 **검색** 페이지로 연결(웹 길찾기 URL 규격이 공개 문서로 보장되지 않아 검색으로 대체) |
+| 실제 백엔드 | API 계약·클라이언트만 준비. 출발지 기반 경로 검색은 외부 지도 앱에 위임 (임의 경로 데이터 표시 안 함) |
+| 폰트 | Pretendard/마루부리/Noto Serif KR/Nanum Brush Script를 CDN으로 로드(OFL). 오프라인 환경이 필요하면 self-host |

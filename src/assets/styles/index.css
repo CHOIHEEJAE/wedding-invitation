@@ -1,0 +1,229 @@
+@import 'tailwindcss';
+
+/* ─────────────────────────────────────────────
+   Design tokens — 색상/서체는 여기서만 정의한다.
+   Tailwind v4 의 @theme 에 넣으면 bg-hanji, text-crimson 같은 유틸리티와
+   var(--color-hanji) CSS 변수가 동시에 생성된다.
+   ───────────────────────────────────────────── */
+@theme {
+  --color-hanji: #f5f0e5;        /* 기본 배경 */
+  --color-hanji-light: #faf7f0;  /* 보조 배경 */
+  --color-hanji-deep: #ebe2d0;   /* 경계/카드 음영 */
+  --color-crimson: #913d40;      /* 메인 포인트(연지) */
+  --color-pine: #243d35;         /* 전통 청록 */
+  --color-gold: #b69b71;         /* 골드 포인트 */
+  --color-gold-soft: #d8c7a6;
+  --color-ink: #302b26;          /* 기본 텍스트 */
+  --color-ink-soft: #82776c;     /* 보조 텍스트 */
+  --color-night: #202b3c;        /* 야간 배경 */
+  --color-night-deep: #151d2a;
+  --color-moon: #f3e6c4;
+
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  --font-serif: 'MaruBuri', 'Noto Serif KR', 'Nanum Myeongjo', serif;
+  --font-brush: 'Nanum Brush Script', 'MaruBuri', serif;
+  --font-latin: 'Cormorant Garamond', 'MaruBuri', serif;
+
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  :root {
+    --content-max: 480px;
+    --gutter: 24px;
+    color-scheme: light;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    /* PC 등 넓은 화면에서 청첩장 바깥 영역 */
+    background-color: #e7dfcf;
+    background-image: url('../decorations/hanji-texture.svg');
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  img {
+    -webkit-user-drag: none;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* 한지 배경: 배경색 + 섬유 질감 */
+  /*
+   * --deco-hanji-bg 는 main.tsx 에서 decoration.config.ts 의 hanji-bg 경로로 주입된다.
+   * 이미지 로딩 실패/미설정 시에도 같은 계열의 배경색이 유지된다.
+   * 반복 경계가 생기지 않도록 타일링하지 않고 cover 로 한 장만 깐다.
+   */
+  .bg-paper {
+    background-color: var(--color-hanji);
+    background-image: var(--deco-hanji-bg);
+    background-size: cover;
+    background-position: center;
+  }
+  .bg-paper-light {
+    background-color: var(--color-hanji-light);
+    background-image: linear-gradient(rgb(250 247 240 / 0.6), rgb(250 247 240 / 0.6)), var(--deco-hanji-bg);
+    background-size: cover;
+    background-position: center;
+  }
+
+  /* 고정 한지 배경: 모바일 주소창이 접혀도 빈틈이 생기지 않도록 큰 뷰포트 높이 사용 */
+  .paper-backdrop {
+    height: 100vh;
+    height: 100lvh;
+  }
+
+  /* 은은한 창살 패턴 (장식용, 낮은 불투명도로만 사용) */
+  .bg-lattice {
+    background-image: url('../decorations/lattice-pattern.svg');
+    background-size: 48px 48px;
+  }
+
+  /* 섹션 제목 위 영문/한자 라벨 */
+  .eyebrow {
+    font-family: var(--font-latin);
+    font-size: 13px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--color-gold);
+  }
+
+  .font-latin,
+  .eyebrow {
+    font-variant-numeric: lining-nums;
+  }
+
+  .body-text {
+    font-size: 15px;
+    line-height: 1.85;
+    color: var(--color-ink);
+  }
+
+  /* 금박 테두리 카드 (이중선) */
+  .gold-frame {
+    position: relative;
+    border: 1px solid color-mix(in srgb, var(--color-gold) 55%, transparent);
+  }
+  .gold-frame::after {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border: 1px solid color-mix(in srgb, var(--color-gold) 30%, transparent);
+    pointer-events: none;
+  }
+
+  .hairline {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--color-gold), transparent);
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ── Animations ───────────────────────────── */
+@keyframes petal-fall {
+  0% {
+    transform: translate3d(0, -10%, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  90% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate3d(var(--drift, 40px), 110vh, 0) rotate(var(--spin, 300deg));
+    opacity: 0;
+  }
+}
+
+@keyframes lantern-glow {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes lantern-sway {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+}
+
+@keyframes scroll-hint {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+/* Swiper zoom 컨테이너가 모달 높이를 꽉 채우도록 */
+.gallery-swiper .swiper-zoom-container > img {
+  max-height: 100%;
+  object-fit: contain;
+}

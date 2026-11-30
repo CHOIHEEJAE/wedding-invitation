@@ -1,0 +1,98 @@
+{
+  "plum-corner": {
+    "src": "/images/decorations/plum-corner.webp",
+    "fallback": "/images/decorations/plum-corner.png",
+    "width": 1254,
+    "height": 1254,
+    "transparent": true,
+    "description": "매화 가지"
+  },
+  "hanok-eaves": {
+    "src": "/images/decorations/hanok-eaves.webp",
+    "fallback": "/images/decorations/hanok-eaves.png",
+    "width": 1448,
+    "height": 1086,
+    "transparent": true,
+    "description": "한옥 처마"
+  },
+  "lattice-corners": {
+    "src": "/images/decorations/lattice-corners.webp",
+    "fallback": "/images/decorations/lattice-corners.png",
+    "width": 1254,
+    "height": 1254,
+    "transparent": true,
+    "description": "창살 모서리"
+  },
+  "lattice-tl": {
+    "src": "/images/decorations/lattice-tl.webp",
+    "fallback": "/images/decorations/lattice-tl.png",
+    "width": 627,
+    "height": 612,
+    "transparent": true,
+    "description": "개별 창살 모서리 tl"
+  },
+  "lattice-tr": {
+    "src": "/images/decorations/lattice-tr.webp",
+    "fallback": "/images/decorations/lattice-tr.png",
+    "width": 627,
+    "height": 610,
+    "transparent": true,
+    "description": "개별 창살 모서리 tr"
+  },
+  "lattice-bl": {
+    "src": "/images/decorations/lattice-bl.webp",
+    "fallback": "/images/decorations/lattice-bl.png",
+    "width": 627,
+    "height": 610,
+    "transparent": true,
+    "description": "개별 창살 모서리 bl"
+  },
+  "lattice-br": {
+    "src": "/images/decorations/lattice-br.webp",
+    "fallback": "/images/decorations/lattice-br.png",
+    "width": 627,
+    "height": 627,
+    "transparent": true,
+    "description": "개별 창살 모서리 br"
+  },
+  "maedeup-knot": {
+    "src": "/images/decorations/maedeup-knot.webp",
+    "fallback": "/images/decorations/maedeup-knot.png",
+    "width": 1086,
+    "height": 1448,
+    "transparent": true,
+    "description": "전통 매듭"
+  },
+  "lanterns": {
+    "src": "/images/decorations/lanterns.webp",
+    "fallback": "/images/decorations/lanterns.png",
+    "width": 1122,
+    "height": 1402,
+    "transparent": true,
+    "description": "등불"
+  },
+  "ink-footer": {
+    "src": "/images/decorations/ink-footer.webp",
+    "fallback": "/images/decorations/ink-footer.png",
+    "width": 2172,
+    "height": 724,
+    "transparent": true,
+    "description": "산수화"
+  },
+  "gold-frame": {
+    "src": "/images/decorations/gold-frame.webp",
+    "fallback": "/images/decorations/gold-frame.png",
+    "width": 941,
+    "height": 1672,
+    "transparent": true,
+    "description": "금빛 프레임"
+  },
+  "hanji-bg": {
+    "src": "/images/decorations/hanji-bg.webp",
+    "fallback": "/images/decorations/hanji-bg.png",
+    "width": 1086,
+    "height": 1448,
+    "transparent": false,
+    "description": "한지 배경"
+  }
+}

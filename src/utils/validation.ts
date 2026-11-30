@@ -1,0 +1,53 @@
+/** 사용자 입력 정리: 제어문자 제거 + 앞뒤 공백 제거 + 길이 제한 */
+export function sanitizeText(input: string, maxLength: number): string {
+  // eslint-disable-next-line no-control-regex
+  return input.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, maxLength);
+}
+
+export const LIMITS = {
+  name: 20,
+  rsvpMessage: 200,
+  guestbookMessage: 300,
+} as const;
+
+export interface RsvpFormValues {
+  side: 'groom' | 'bride' | null;
+  name: string;
+  attending: boolean | null;
+  companions: number;
+  meal: 'yes' | 'no' | 'undecided' | null;
+  message: string;
+}
+
+export type RsvpErrors = Partial<Record<'side' | 'name' | 'attending' | 'meal' | 'companions', string>>;
+
+export function validateRsvp(v: RsvpFormValues, maxCompanions: number): RsvpErrors {
+  const errors: RsvpErrors = {};
+  if (!v.side) errors.side = '신랑 측 / 신부 측을 선택해 주세요.';
+  const name = v.name.trim();
+  if (!name) errors.name = '성함을 입력해 주세요.';
+  else if (name.length > LIMITS.name) errors.name = `성함은 ${LIMITS.name}자 이내로 입력해 주세요.`;
+  if (v.attending === null) errors.attending = '참석 여부를 선택해 주세요.';
+  if (v.attending) {
+    if (!v.meal) errors.meal = '식사 여부를 선택해 주세요.';
+    if (v.companions < 0 || v.companions > maxCompanions || !Number.isInteger(v.companions))
+      errors.companions = `동반 인원은 0~${maxCompanions}명까지 가능합니다.`;
+  }
+  return errors;
+}
+
+export interface GuestbookFormValues {
+  name: string;
+  message: string;
+}
+
+export function validateGuestbook(v: GuestbookFormValues): Partial<Record<keyof GuestbookFormValues, string>> {
+  const errors: Partial<Record<keyof GuestbookFormValues, string>> = {};
+  const name = v.name.trim();
+  const message = v.message.trim();
+  if (!name) errors.name = '이름을 입력해 주세요.';
+  else if (name.length > LIMITS.name) errors.name = `이름은 ${LIMITS.name}자 이내로 입력해 주세요.`;
+  if (!message) errors.message = '축하 메시지를 입력해 주세요.';
+  else if (message.length > LIMITS.guestbookMessage) errors.message = `메시지는 ${LIMITS.guestbookMessage}자 이내로 입력해 주세요.`;
+  return errors;
+}
