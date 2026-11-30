@@ -3,13 +3,13 @@ import { AccordionItem } from '../common/Accordion';
 import { Reveal } from '../common/Reveal';
 import { Section, SectionHeading } from '../common/Section';
 
-/** SECTION 14. 자주 묻는 질문 */
+/** SECTION 14. Q&A */
 export function FAQSection() {
   const { faq } = weddingConfig;
   if (faq.length === 0) return null;
   return (
     <Section id="faq">
-      <SectionHeading eyebrow="Q & A" title="자주 묻는 질문" />
+      <SectionHeading eyebrow="Questions & Answers" title="Q&A" />
       <Reveal className="divide-y divide-hanji-deep border-y border-hanji-deep">
         {faq.map((item) => (
           <AccordionItem
