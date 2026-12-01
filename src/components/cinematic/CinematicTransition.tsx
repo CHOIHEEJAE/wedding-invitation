@@ -16,8 +16,8 @@ export function CinematicTransition({ caption }: Props) {
   return (
     <div
       aria-hidden={caption ? undefined : true}
-      className="relative isolate flex h-[44svh] min-h-[260px] max-h-[400px] items-end justify-center overflow-hidden pb-[12%]"
-      style={{ background: `linear-gradient(to bottom, ${DUSK_START} 0%, #d9b6a8 18%, #b48f94 36%, #7b6a82 54%, #424a66 74%, #1f2c3f 100%)` }}
+      className="relative isolate flex h-[70svh] min-h-[420px] max-h-[620px] items-end justify-center overflow-hidden pb-[12%]"
+      style={{ background: `linear-gradient(to bottom, ${DUSK_START} 0%, #c7a3a2 16%, #a58893 34%, #7a6e86 52%, #4f5671 70%, #2c3850 86%, #1f2c3f 100%)` }}
     >
       {caption && caption.length > 0 && (
         <motion.div
