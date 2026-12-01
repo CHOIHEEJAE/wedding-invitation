@@ -5,7 +5,6 @@ import { loadKakaoMaps } from '../../hooks/useKakaoSdk';
 import { useInViewOnce } from '../../hooks/useInViewOnce';
 import type { Venue } from '../../types/wedding';
 import { cn } from '../../utils/cn';
-import { DecorImage } from '../decorations/DecorImage';
 
 /** 예식장 외에 함께 표시할 장소 (관광지/음식 탭) */
 export interface MapPlace {
@@ -207,7 +206,6 @@ export function KakaoMap({ venue, places = [], selected = null, onSelect }: Kaka
 
         {(status === 'no-key' || status === 'error') && (
           <div className="bg-paper-light absolute inset-0 isolate flex flex-col items-center justify-center px-6 text-center">
-            <DecorImage name="ink-footer" className="-bottom-[2%] left-0 w-full opacity-70" />
             <MapPin size={28} strokeWidth={1.3} className="relative text-crimson" />
             <p className="relative mt-3 font-serif text-[16px] text-ink">{venue.name}</p>
             <p className="relative mt-1 text-[12px] leading-relaxed text-ink-soft">

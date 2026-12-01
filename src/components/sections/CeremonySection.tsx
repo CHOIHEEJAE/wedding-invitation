@@ -1,15 +1,12 @@
 import { ChevronDown } from 'lucide-react';
 import { weddingConfig } from '../../config/wedding.config';
 import { Section, SectionHeading } from '../common/Section';
-import { DecorImage } from '../decorations/DecorImage';
 
 /** SECTION 11. 예식 순서 — 한지 위 세로 타임라인. 식순이 비어 있으면 '추후 안내' 문구를 보여 준다. */
 export function CeremonySection() {
   const { ceremony } = weddingConfig;
   return (
     <Section id="ceremony">
-      <DecorImage name="lattice-tl" className="left-2 top-2 w-[clamp(48px,15vw,68px)] opacity-80" />
-      <DecorImage name="lattice-br" className="bottom-2 right-2 w-[clamp(48px,15vw,68px)] opacity-80" />
       <div className="relative">
         <SectionHeading eyebrow="Ceremony" title="예식 순서" />
         <details className="group mx-auto max-w-[340px] text-center">

@@ -9,8 +9,6 @@ import { Reveal } from '../common/Reveal';
 import { Section, SectionHeading } from '../common/Section';
 import { SmartImage } from '../common/SmartImage';
 import { ParentContactModal } from '../modals/ParentContactModal';
-import { DecorativeLayer } from '../cinematic/DecorativeLayer';
-import { DecorImage } from '../decorations/DecorImage';
 
 function parentsLine(person: Person, fallback: string) {
   const names = [person.father, person.mother]
@@ -67,9 +65,6 @@ export function CoupleProfileSection() {
   return (
     <Section id="profile">
       <div aria-hidden="true" className="sun-shafts pointer-events-none absolute inset-0 -z-10" />
-      <DecorativeLayer className="-left-[12%] -top-2 w-[34%] opacity-90" parallax={16}>
-        <DecorImage name="plum-corner" flip="x" behind={false} className="inset-x-0 top-0 w-full" style={{ position: 'relative' }} />
-      </DecorativeLayer>
       <SectionHeading eyebrow="Groom & Bride" title="신랑 · 신부" />
       <div className="space-y-16">
         <Profile person={groom} label="신랑" latin="GROOM" accent="text-pine" fallback="아들" />

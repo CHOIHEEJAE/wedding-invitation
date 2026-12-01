@@ -13,7 +13,6 @@ import { Modal } from '../common/Modal';
 import { Reveal } from '../common/Reveal';
 import { Section, SectionHeading } from '../common/Section';
 import { useToast } from '../common/Toast';
-import { LatticeCorners } from '../decorations/DecorImage';
 
 const INITIAL: RsvpFormValues = { side: null, name: '', attending: null, companions: 0, meal: null, message: '' };
 
@@ -262,7 +261,6 @@ export function RSVPSection() {
       </Reveal>
 
       <div id={panelId} hidden={!expanded} className="bg-paper gold-frame isolate mt-5 px-5 py-8 min-[380px]:px-7">
-        <LatticeCorners />
         <AnimatePresence mode="wait" initial={false}>
           {showForm ? (
             <motion.form

@@ -11,8 +11,6 @@ import { Button, LinkButton } from '../common/Button';
 import { Reveal } from '../common/Reveal';
 import { Section, SectionHeading } from '../common/Section';
 import { SmartImage } from '../common/SmartImage';
-import { PlumFlower } from '../decorations/PlumBranch';
-import { LatticeCorners } from '../decorations/DecorImage';
 
 const MONTHS_EN = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
 
@@ -57,8 +55,6 @@ export function WeddingScheduleSection() {
 
   return (
     <Section id="schedule">
-      {/* 창호 살 그림자가 비스듬히 드리운 벽 */}
-      <div aria-hidden="true" className="changho-shadow pointer-events-none absolute -inset-x-24 -top-10 -z-10 h-[620px]" />
       <SectionHeading eyebrow="Wedding Day" title="예식 안내" description="저희의 혼례는 이렇게 진행됩니다" />
 
       <Reveal className="text-center">
@@ -81,7 +77,6 @@ export function WeddingScheduleSection() {
 
       {/* 달력 */}
       <Reveal className="bg-paper-light gold-frame isolate mt-10 px-5 pb-6 pt-7">
-        <LatticeCorners />
         <div className="text-center">
           <p className="font-latin text-[13px] tracking-[0.4em] text-gold">{MONTHS_EN[weddingParts.month - 1]}</p>
           <p className="mt-1 font-serif text-[20px] text-ink">
@@ -115,7 +110,6 @@ export function WeddingScheduleSection() {
                           aria-label={isWedding ? `${day}일 예식일` : undefined}
                         >
                           {day}
-                          {isWedding && <PlumFlower size={12} className="absolute -right-1 -top-1" />}
                         </span>
                       )}
                     </td>

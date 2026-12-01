@@ -6,7 +6,6 @@ import { AccordionItem } from '../common/Accordion';
 import { Reveal } from '../common/Reveal';
 import { Section, SectionHeading } from '../common/Section';
 import { useToast } from '../common/Toast';
-import { DecorImage } from '../decorations/DecorImage';
 
 function AccountRow({ account }: { account: BankAccount }) {
   const toast = useToast();
@@ -51,7 +50,6 @@ export function AccountSection() {
 
   return (
     <Section id="account">
-      <DecorImage name="plum-corner" flip="x" className="-left-[6%] -top-1 w-[40%]" />
       <SectionHeading
         eyebrow="With Heart"
         title="마음 전하실 곳"
