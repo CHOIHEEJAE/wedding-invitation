@@ -383,9 +383,10 @@ export function RSVPSection() {
                       />
                     )}
                   </div>
-                  <p className="mt-2 break-keep text-[12px] leading-relaxed text-ink-soft">
-                    원활한 셔틀 대여를 위해 체크해주시면 감사하겠습니다. 10인 이하 인원 시 셔틀 이용은 제한될 수 있음을 양해 부탁드립니다
-                  </p>
+                  <ol className="mt-2 list-decimal space-y-1 pl-4 break-keep text-[12px] leading-relaxed text-ink-soft">
+                    <li>원활한 셔틀 대여를 위해 체크해주시면 감사하겠습니다. 10인 이하 인원 시 셔틀 이용은 제한될 수 있음을 양해 부탁드립니다</li>
+                    <li>개별로 오시거나 먼 곳에서 와주시는 귀한 걸음에 감사의 마음을 담아 소정의 답례품을 준비하였습니다.</li>
+                  </ol>
                 </Field>
               </div>
 
