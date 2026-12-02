@@ -59,7 +59,7 @@ export function WeddingInvitation() {
       {/* 한지 배경: 스크롤과 무관하게 고정된 한 장 → 섹션 색은 이 위에 반투명으로 얹힌다 */}
       <div aria-hidden="true" className="bg-paper paper-backdrop pointer-events-none fixed left-1/2 top-0 z-0 w-full max-w-[480px] -translate-x-1/2" />
       <main ref={mainRef} tabIndex={-1} inert={!revealed} className="relative focus:outline-none z-[1] mx-auto w-full max-w-[480px] overflow-x-clip shadow-[0_0_80px_-24px_rgba(48,36,26,0.45)]">
-        <HeroSection ready={revealed} />
+        <HeroSection ready />
         {flow.map(([key, Comp], i) => (
           <SceneToneProvider key={key} tone={{ from: i / flow.length, to: (i + 1) / flow.length }}>
             <Comp />
