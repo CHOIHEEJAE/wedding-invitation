@@ -1,9 +1,9 @@
 import { MotionConfig } from 'framer-motion';
-import { useCallback, useState, type ComponentType } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
 import { weddingConfig } from '../config/wedding.config';
 import type { SectionToggles } from '../types/wedding';
 import { CinematicTransition } from '../components/cinematic/CinematicTransition';
-import { OpeningGate } from '../components/cinematic/OpeningGate';
+import { OpeningLetter } from '../components/cinematic/OpeningLetter';
 import { SceneToneProvider } from '../components/cinematic/sceneTone';
 import { FloatingMenu } from '../components/common/FloatingMenu';
 import { AccountSection } from '../components/sections/AccountSection';
@@ -21,7 +21,7 @@ import { RSVPSection } from '../components/sections/RSVPSection';
 import { TransportSection } from '../components/sections/TransportSection';
 import { WeddingScheduleSection } from '../components/sections/WeddingScheduleSection';
 
-/** 대문과 커버 사이, 커버와 엔딩 사이에 놓이는 본문 섹션 (이야기 순서 = 낮 → 해 질 녘) */
+/** 커버와 엔딩 사이에 놓이는 본문 섹션 (이야기 순서 = 낮 → 해 질 녘) */
 const STORY_FLOW: [keyof SectionToggles, ComponentType][] = [
   ['invitation', InvitationSection],
   ['profile', CoupleProfileSection],
@@ -39,7 +39,7 @@ const STORY_FLOW: [keyof SectionToggles, ComponentType][] = [
 
 /**
  * 청첩장 전체 구성 — 한 편의 세로 스크롤 영화
- *  대문(오프닝) → 햇살 드는 마당 → 메인 커버 → 창호 빛의 초대 글 → … → 황혼 → 달빛 엔딩
+ *  편지지 오프닝 → 메인 커버 → 초대의 글 → … → 황혼 → 달빛 엔딩
  * 각 섹션 노출 여부는 wedding.config.ts 의 sections 에서 제어한다.
  * 켜진 섹션 수에 맞춰 낮→황혼 색 램프를 균등 분배하므로, 섹션을 꺼도 색 흐름이 끊기지 않는다.
  */
@@ -47,14 +47,18 @@ export function WeddingInvitation() {
   const s = weddingConfig.sections;
   const [revealed, setRevealed] = useState(!s.opening);
   const handleReveal = useCallback(() => setRevealed(true), []);
+  const mainRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (revealed && s.opening) mainRef.current?.focus({ preventScroll: true });
+  }, [revealed, s.opening]);
   const flow = STORY_FLOW.filter(([key]) => s[key]);
 
   return (
     <MotionConfig reducedMotion="user">
-      {s.opening && <OpeningGate onReveal={handleReveal} />}
+      {s.opening && <OpeningLetter onReveal={handleReveal} />}
       {/* 한지 배경: 스크롤과 무관하게 고정된 한 장 → 섹션 색은 이 위에 반투명으로 얹힌다 */}
       <div aria-hidden="true" className="bg-paper paper-backdrop pointer-events-none fixed left-1/2 top-0 z-0 w-full max-w-[480px] -translate-x-1/2" />
-      <main className="relative z-[1] mx-auto w-full max-w-[480px] overflow-x-clip shadow-[0_0_80px_-24px_rgba(48,36,26,0.45)]">
+      <main ref={mainRef} tabIndex={-1} inert={!revealed} className="relative focus:outline-none z-[1] mx-auto w-full max-w-[480px] overflow-x-clip shadow-[0_0_80px_-24px_rgba(48,36,26,0.45)]">
         <HeroSection ready={revealed} />
         {flow.map(([key, Comp], i) => (
           <SceneToneProvider key={key} tone={{ from: i / flow.length, to: (i + 1) / flow.length }}>
@@ -68,7 +72,7 @@ export function WeddingInvitation() {
           </>
         )}
       </main>
-      <FloatingMenu />
+      {revealed && <FloatingMenu />}
     </MotionConfig>
   );
 }
