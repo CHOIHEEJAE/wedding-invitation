@@ -124,8 +124,6 @@ export interface CeremonyStep {
   title: string;
   /** 설명 문구. 한 줄씩 그대로 줄바꿈해서 보여 준다 */
   lines?: string[];
-  /** 세부 식순. 있으면 제목 오른쪽에 화살표가 생기고, 누르면 펼쳐진다 */
-  steps?: string[];
 }
 
 export interface BankAccount {

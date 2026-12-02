@@ -1,46 +1,17 @@
-import { ChevronDown } from 'lucide-react';
-import { useId, useState } from 'react';
 import { weddingConfig } from '../../config/wedding.config';
 import type { CeremonyStep } from '../../types/wedding';
 import { Reveal } from '../common/Reveal';
 import { Section, SectionHeading } from '../common/Section';
 
-/** 순서지 한 항목. steps(세부 식순)가 있으면 제목 줄 전체가 펼치기 버튼이 된다. */
+/** 순서지 한 항목: 시간 | 제목, 그 아래 설명 */
 function ProgramItem({ item }: { item: CeremonyStep }) {
-  const [open, setOpen] = useState(false);
-  const panelId = useId();
-  const hasSteps = !!item.steps?.length;
-
-  const titleRow = (
-    <>
-      <span className="font-latin text-[15px] tracking-wider text-gold tabular-nums">{item.time}</span>
-      <span className="mx-2.5 h-3.5 w-px bg-gold/50" aria-hidden="true" />
-      <span className="font-serif text-[17px] font-medium text-ink">{item.title}</span>
-    </>
-  );
-
   return (
     <li className="py-7 first:pt-0 last:pb-0">
-      {hasSteps ? (
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={panelId}
-          onClick={() => setOpen((v) => !v)}
-          className="mx-auto flex min-h-11 items-center justify-center rounded-full px-3 hover:bg-hanji-light/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold"
-        >
-          {titleRow}
-          <ChevronDown
-            size={18}
-            aria-hidden="true"
-            className={`ml-2 text-gold transition-transform duration-300 ${open ? 'rotate-180' : 'rotate-0'}`}
-          />
-          <span className="sr-only">{open ? ' 세부 식순 접기' : ' 세부 식순 펼치기'}</span>
-        </button>
-      ) : (
-        <p className="flex min-h-11 items-center justify-center">{titleRow}</p>
-      )}
-
+      <p className="flex min-h-11 items-center justify-center">
+        <span className="font-latin text-[15px] tracking-wider text-gold tabular-nums">{item.time}</span>
+        <span className="mx-2.5 h-3.5 w-px bg-gold/50" aria-hidden="true" />
+        <span className="font-serif text-[17px] font-medium text-ink">{item.title}</span>
+      </p>
       {item.lines && item.lines.length > 0 && (
         <div className="mt-3 font-serif text-[14.5px] leading-[2] text-ink-soft">
           {item.lines.map((line, i) => (
@@ -48,31 +19,11 @@ function ProgramItem({ item }: { item: CeremonyStep }) {
           ))}
         </div>
       )}
-
-      {hasSteps && (
-        // 높이 애니메이션은 CSS grid(0fr → 1fr)로 처리: 매 프레임 JS 높이 측정이 없어 모바일에서 화면이 덜컹이지 않는다
-        <div
-          id={panelId}
-          className={`grid [overflow-anchor:none] transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
-          inert={!open}
-        >
-          <div className="min-h-0 overflow-hidden">
-            <ol className="mx-auto mt-5 max-w-[260px] rounded-sm border border-gold/40 bg-hanji-light/60 px-5 py-4 text-left">
-              {item.steps!.map((step, i) => (
-                <li key={i} className="flex items-baseline gap-3 py-1.5 font-serif text-[15px] text-ink">
-                  <span className="w-5 shrink-0 text-right font-latin text-[13px] text-gold tabular-nums">{i + 1}</span>
-                  <span>{step}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-      )}
     </li>
   );
 }
 
-/** 미니 순서지 — 예식 장소 및 시간 안내 바로 아래. 혼례식 항목의 화살표를 누르면 세부 식순이 펼쳐진다. */
+/** 미니 순서지 — 예식 장소 및 시간 안내 바로 아래. */
 export function CeremonySection() {
   const { ceremony } = weddingConfig;
   return (
