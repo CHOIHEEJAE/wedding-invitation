@@ -114,6 +114,16 @@ export const weddingConfig: WeddingConfig = {
           lines: ['수로왕릉역 하차 후 2번 출구로 나와서', '김해도서관 방면으로 도보 10분'],
         },
       ],
+      // 버튼을 누르면 카카오맵 대중교통 길찾기(출발지 → 한옥체험관)가 바로 열립니다. 빼려면 routeSearch 를 지우세요.
+      // 좌표는 카카오맵에서 경로가 정상으로 나오는 것을 확인한 값 (김해공항은 국제선 청사·공항역 부근)
+      routeSearch: {
+        destination: { name: '김해한옥체험관', lat: 35.2343644, lng: 128.8766858 },
+        origins: [
+          { label: '김해공항', name: '김해공항', lat: 35.1733, lng: 128.9467 },
+          { label: '부산역', name: '부산역', lat: 35.1151, lng: 129.0422 },
+          { label: '사상역', name: '사상역', lat: 35.1626, lng: 128.9857 },
+        ],
+      },
     },
     car: {
       enabled: true,

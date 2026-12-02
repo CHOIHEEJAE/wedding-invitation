@@ -29,6 +29,9 @@ export interface PageResponse<T> {
 // ── RSVP ────────────────────────────────────
 export type RsvpSide = 'groom' | 'bride';
 export type MealOption = 'yes' | 'no' | 'undecided';
+/** 셔틀버스 탑승 지역. null 이면 미이용 */
+export type ShuttleRegion = 'iksan' | 'yeouido' | 'giheung';
+export const SHUTTLE_REGION_LABEL: Record<ShuttleRegion, string> = { iksan: '익산', yeouido: '여의도', giheung: '기흥' };
 
 /** POST /api/v1/wedding/rsvp , PUT /api/v1/wedding/rsvp/{id} */
 export interface RsvpRequest {
@@ -40,6 +43,8 @@ export interface RsvpRequest {
   /** 본인 포함 총 인원. 불참이면 0 (서버에서 재계산 권장) */
   totalCount: number;
   meal: MealOption | null;
+  /** 셔틀버스 탑승 지역. null(또는 생략)이면 미이용. 불참이면 null */
+  shuttle?: ShuttleRegion | null;
   message?: string;
   /** 스팸 방지용 허니팟 — 사람은 비워두는 숨김 필드. 값이 있으면 서버에서 거부 */
   website?: string;

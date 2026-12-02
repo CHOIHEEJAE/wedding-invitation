@@ -35,6 +35,15 @@ export function kakaoMapLinks(t: MapTarget) {
   };
 }
 
+/**
+ * 카카오맵 대중교통 길찾기 결과를 바로 연다. (공식 URL 패턴: /link/by/traffic/출발지,위도,경도/도착지,위도,경도)
+ * 모바일 브라우저에서도 카카오맵 웹 길찾기가 열리고, 앱이 있으면 화면에서 앱으로 이어 볼 수 있다.
+ */
+export function kakaoTransitLink(from: Required<MapTarget>, to: Required<MapTarget>) {
+  const p = (t: Required<MapTarget>) => `${encodeURIComponent(t.name)},${t.lat},${t.lng}`;
+  return `https://map.kakao.com/link/by/traffic/${p(from)}/${p(to)}`;
+}
+
 export function naverMapLinks(t: MapTarget, appName: string) {
   const name = encodeURIComponent(t.name);
   if (!hasCoords(t)) {

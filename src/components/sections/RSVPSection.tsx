@@ -4,7 +4,7 @@ import { useId, useRef, useState, type ReactNode } from 'react';
 import { ApiError } from '../../api/apiClient';
 import { rsvpApi } from '../../api/rsvpApi';
 import { weddingConfig } from '../../config/wedding.config';
-import type { MealOption, RsvpRequest, RsvpResponse } from '../../types/api';
+import { SHUTTLE_REGION_LABEL, type MealOption, type RsvpRequest, type RsvpResponse, type ShuttleRegion } from '../../types/api';
 import { cn } from '../../utils/cn';
 import { LIMITS, sanitizeText, validateRsvp, type RsvpErrors, type RsvpFormValues } from '../../utils/validation';
 import { Button } from '../common/Button';
@@ -14,7 +14,11 @@ import { Reveal } from '../common/Reveal';
 import { Section, SectionHeading } from '../common/Section';
 import { useToast } from '../common/Toast';
 
-const INITIAL: RsvpFormValues = { side: null, name: '', attending: null, companions: 0, meal: null, message: '' };
+const INITIAL: RsvpFormValues = { side: null, name: '', attending: null, companions: 0, meal: null, shuttleUse: false, shuttleRegion: null, message: '' };
+
+const SHUTTLE_REGIONS = Object.keys(SHUTTLE_REGION_LABEL) as ShuttleRegion[];
+
+const shuttleText = (s: ShuttleRegion | null | undefined) => (s ? `이용 (${SHUTTLE_REGION_LABEL[s]})` : '미이용');
 
 const MEAL_LABEL: Record<MealOption, string> = { yes: '식사 예정', no: '식사 안 함', undecided: '미정' };
 
@@ -27,12 +31,13 @@ function toRequest(v: RsvpFormValues): RsvpRequest {
     companionCount: attending ? v.companions : 0,
     totalCount: attending ? v.companions + 1 : 0,
     meal: attending ? v.meal : null,
+    shuttle: attending && v.shuttleUse ? v.shuttleRegion : null,
     message: sanitizeText(v.message, LIMITS.rsvpMessage) || undefined,
   };
 }
 
 function fromResponse(r: RsvpResponse): RsvpFormValues {
-  return { side: r.side, name: r.name, attending: r.attending, companions: r.companionCount, meal: r.meal, message: r.message ?? '' };
+  return { side: r.side, name: r.name, attending: r.attending, companions: r.companionCount, meal: r.meal, shuttleUse: Boolean(r.shuttle), shuttleRegion: r.shuttle ?? null, message: r.message ?? '' };
 }
 
 // ── 작은 입력 컴포넌트 ─────────────────────
@@ -152,6 +157,7 @@ function Summary({ req }: { req: RsvpRequest }) {
             }
           />
           <SummaryRow label="식사" value={req.meal ? MEAL_LABEL[req.meal] : '-'} />
+          <SummaryRow label="셔틀버스" value={shuttleText(req.shuttle)} />
         </>
       )}
       {req.message && <SummaryRow label="메시지" value={<span className="whitespace-pre-line break-all">{req.message}</span>} />}
@@ -185,10 +191,15 @@ export function RSVPSection() {
       if (key === 'attending' && v === false) {
         next.companions = 0;
         next.meal = null;
+        next.shuttleUse = false;
+        next.shuttleRegion = null;
       }
+      // 미이용으로 돌리면 고른 지역도 비운다
+      if (key === 'shuttleUse' && v === false) next.shuttleRegion = null;
       return next;
     });
     if (errors[key as keyof RsvpErrors]) setErrors((e) => ({ ...e, [key]: undefined }));
+    if (key === 'shuttleUse' && errors.shuttleRegion) setErrors((e) => ({ ...e, shuttleRegion: undefined }));
   };
 
   const onSubmit = (e: React.FormEvent) => {
@@ -346,6 +357,32 @@ export function RSVPSection() {
                     { value: 'undecided', label: '미정' },
                   ]}
                 />
+              </Field>
+
+              <Field label="셔틀버스 이용 여부" error={errors.shuttleRegion}>
+                <div className="space-y-2">
+                  <Choice
+                    name="셔틀버스 이용 여부"
+                    value={values.shuttleUse}
+                    onChange={(v) => set('shuttleUse', v)}
+                    disabled={attendingDisabled}
+                    options={[
+                      { value: false, label: '미이용' },
+                      { value: true, label: '이용' },
+                    ]}
+                  />
+                  {values.shuttleUse && !attendingDisabled && (
+                    <Choice
+                      name="셔틀버스 탑승 지역"
+                      value={values.shuttleRegion}
+                      onChange={(v) => set('shuttleRegion', v)}
+                      options={SHUTTLE_REGIONS.map((r) => ({ value: r, label: SHUTTLE_REGION_LABEL[r] }))}
+                    />
+                  )}
+                </div>
+                <p className="mt-2 break-keep text-[12px] leading-relaxed text-ink-soft">
+                  원활한 셔틀 대여를 위해 체크해주시면 감사하겠습니다. 10인 이하 인원 시 셔틀 이용은 제한될 수 있음을 양해 부탁드립니다
+                </p>
               </Field>
 
               <Field label="전하고 싶은 말 (선택)" hint={<span className="text-[12px] tabular-nums text-ink-soft">{values.message.length}/{LIMITS.rsvpMessage}</span>}>

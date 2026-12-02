@@ -17,6 +17,8 @@ const RATE_LIMIT = { windowMinutes: 10, max: 5 } as const;
 
 type Side = 'groom' | 'bride';
 type Meal = 'yes' | 'no' | 'undecided';
+type Shuttle = 'iksan' | 'yeouido' | 'giheung';
+const SHUTTLES: readonly Shuttle[] = ['iksan', 'yeouido', 'giheung'];
 
 interface RsvpInput {
   side: Side;
@@ -25,6 +27,7 @@ interface RsvpInput {
   companionCount: number;
   totalCount: number;
   meal: Meal | null;
+  shuttle: Shuttle | null;
   message: string | null;
 }
 
@@ -36,6 +39,7 @@ interface RsvpRow {
   companion_count: number;
   total_count: number;
   meal: Meal | null;
+  shuttle: Shuttle | null;
   message: string | null;
   edit_token_hash: string;
   created_at: string;
@@ -50,6 +54,7 @@ export const toDto = (r: RsvpRow) => ({
   companionCount: r.companion_count,
   totalCount: r.total_count,
   meal: r.meal,
+  shuttle: r.shuttle ?? null,
   message: r.message ?? undefined,
   createdAt: r.created_at,
   updatedAt: r.updated_at,
@@ -80,7 +85,13 @@ function validate(body: unknown): RsvpInput {
 
   let companionCount = 0;
   let meal: Meal | null = null;
+  let shuttle: Shuttle | null = null;
   if (attending) {
+    // 생략·null = 미이용
+    if (b.shuttle != null) {
+      if (!SHUTTLES.includes(b.shuttle as Shuttle)) errors.push({ field: 'shuttleRegion', message: '셔틀버스 탑승 지역을 다시 선택해 주세요.' });
+      else shuttle = b.shuttle as Shuttle;
+    }
     const c = b.companionCount;
     if (typeof c !== 'number' || !Number.isInteger(c) || c < 0 || c > LIMITS.maxCompanions) {
       errors.push({ field: 'companions', message: `동반 인원은 0~${LIMITS.maxCompanions}명까지 가능합니다.` });
@@ -104,6 +115,7 @@ function validate(body: unknown): RsvpInput {
     // 총 인원은 클라이언트 값을 믿지 않고 서버에서 다시 계산
     totalCount: attending ? companionCount + 1 : 0,
     meal,
+    shuttle,
     message: message || null,
   };
 }
@@ -132,10 +144,10 @@ export async function createRsvp(req: Request, env: Env) {
   // 토큰 원문은 응답으로 한 번만 내려주고, DB 에는 해시만 저장 (비밀번호 저장과 같은 원리)
   const row = await db
     .prepare(
-      `INSERT INTO rsvp (id, side, name, attending, companion_count, total_count, meal, message, edit_token_hash, ip_hash, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *`,
+      `INSERT INTO rsvp (id, side, name, attending, companion_count, total_count, meal, shuttle, message, edit_token_hash, ip_hash, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *`,
     )
-    .bind(id, input.side, input.name, input.attending ? 1 : 0, input.companionCount, input.totalCount, input.meal, input.message, await sha256Hex(editToken), ip, now, now)
+    .bind(id, input.side, input.name, input.attending ? 1 : 0, input.companionCount, input.totalCount, input.meal, input.shuttle, input.message, await sha256Hex(editToken), ip, now, now)
     .first<RsvpRow>();
 
   return ok({ ...toDto(row!), editToken }, 201);
@@ -154,10 +166,10 @@ export async function updateRsvp(req: Request, env: Env, id: string) {
 
   const row = await db
     .prepare(
-      `UPDATE rsvp SET side = ?, name = ?, attending = ?, companion_count = ?, total_count = ?, meal = ?, message = ?, updated_at = ?
+      `UPDATE rsvp SET side = ?, name = ?, attending = ?, companion_count = ?, total_count = ?, meal = ?, shuttle = ?, message = ?, updated_at = ?
        WHERE id = ? RETURNING *`,
     )
-    .bind(input.side, input.name, input.attending ? 1 : 0, input.companionCount, input.totalCount, input.meal, input.message, new Date().toISOString(), id)
+    .bind(input.side, input.name, input.attending ? 1 : 0, input.companionCount, input.totalCount, input.meal, input.shuttle, input.message, new Date().toISOString(), id)
     .first<RsvpRow>();
 
   return ok(toDto(row!));

@@ -18,10 +18,13 @@ export interface RsvpFormValues {
   attending: boolean | null;
   companions: number;
   meal: 'yes' | 'no' | 'undecided' | null;
+  /** 셔틀버스 이용 여부 (기본 미이용) */
+  shuttleUse: boolean;
+  shuttleRegion: 'iksan' | 'yeouido' | 'giheung' | null;
   message: string;
 }
 
-export type RsvpErrors = Partial<Record<'side' | 'name' | 'attending' | 'meal' | 'companions', string>>;
+export type RsvpErrors = Partial<Record<'side' | 'name' | 'attending' | 'meal' | 'companions' | 'shuttleRegion', string>>;
 
 export function validateRsvp(v: RsvpFormValues, maxCompanions: number): RsvpErrors {
   const errors: RsvpErrors = {};
@@ -34,6 +37,7 @@ export function validateRsvp(v: RsvpFormValues, maxCompanions: number): RsvpErro
     if (!v.meal) errors.meal = '식사 여부를 선택해 주세요.';
     if (v.companions < 0 || v.companions > maxCompanions || !Number.isInteger(v.companions))
       errors.companions = `동반 인원은 0~${maxCompanions}명까지 가능합니다.`;
+    if (v.shuttleUse && !v.shuttleRegion) errors.shuttleRegion = '셔틀버스 탑승 지역을 선택해 주세요.';
   }
   return errors;
 }

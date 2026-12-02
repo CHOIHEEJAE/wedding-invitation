@@ -56,7 +56,7 @@
       <span><button class="ghost" id="reload" type="button">새로고침</button> <button id="csv" type="button">CSV 다운로드</button></span>
     </div>
     <div class="wrap"><table>
-      <thead><tr><th>구분</th><th>성함</th><th>참석</th><th>총인원</th><th>식사</th><th>메시지</th><th>제출</th></tr></thead>
+      <thead><tr><th>구분</th><th>성함</th><th>참석</th><th>총인원</th><th>식사</th><th>셔틀</th><th>메시지</th><th>제출</th></tr></thead>
       <tbody id="rows"></tbody>
     </table></div>
 
@@ -82,6 +82,7 @@
     set(v) { try { v ? sessionStorage.setItem(KEY, v) : sessionStorage.removeItem(KEY); } catch {} },
   };
   const MEAL = { yes: '예정', no: '안 함', undecided: '미정' };
+  const SHUTTLE = { iksan: '익산', yeouido: '여의도', giheung: '기흥' };
   const fmt = (iso) => new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 
   function el(tag, text, cls) { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
@@ -108,6 +109,11 @@
       card(label, s.totalGuests + '명', '참석 ' + s.attending + ' · 불참 ' + s.notAttending + '건');
     }
     card('식사 인원', summary.total.mealYes + '명', '미정 ' + summary.total.mealUndecided + '명');
+    if (summary.shuttle) {
+      const sh = summary.shuttle;
+      const total = Object.values(sh).reduce((n, s) => n + s.guests, 0);
+      card('셔틀 이용 인원', total + '명', Object.entries(SHUTTLE).map(([k, l]) => l + ' ' + sh[k].guests).join(' · '));
+    }
 
     $('count').textContent = '응답 ' + items.length + '건 (최신순)';
     const tbody = $('rows'); tbody.replaceChildren();
@@ -119,6 +125,7 @@
         el('td', i.attending ? '참석' : '불참', i.attending ? '' : 'no'),
         el('td', i.attending ? i.totalCount + '명' : '-'),
         el('td', i.meal ? MEAL[i.meal] : '-'),
+        el('td', i.attending ? (i.shuttle ? SHUTTLE[i.shuttle] : '미이용') : '-', i.shuttle ? '' : 'no'),
         el('td', i.message || '', 'msg'),
         el('td', fmt(i.createdAt) + (i.updatedAt !== i.createdAt ? ' (수정)' : '')),
       );

@@ -35,11 +35,20 @@ function summarize(items: Dto[]) {
       mealUndecided: going.filter((i) => i.meal === 'undecided').reduce((n, i) => n + i.totalCount, 0),
     };
   };
+  // 셔틀은 지역별 탑승 인원(본인+동반) 합계
+  const going = items.filter((i) => i.attending);
+  const shuttle = Object.fromEntries(
+    (['iksan', 'yeouido', 'giheung'] as const).map((r) => {
+      const list = going.filter((i) => i.shuttle === r);
+      return [r, { responses: list.length, guests: list.reduce((n, i) => n + i.totalCount, 0) }];
+    }),
+  ) as Record<'iksan' | 'yeouido' | 'giheung', { responses: number; guests: number }>;
   const groom = side('groom');
   const bride = side('bride');
   return {
     groom,
     bride,
+    shuttle,
     total: {
       responses: groom.responses + bride.responses,
       totalGuests: groom.totalGuests + bride.totalGuests,
@@ -57,9 +66,10 @@ const csvCell = (v: unknown) => {
 };
 
 const MEAL: Record<string, string> = { yes: '예정', no: '안 함', undecided: '미정' };
+const SHUTTLE: Record<string, string> = { iksan: '익산', yeouido: '여의도', giheung: '기흥' };
 
 function toCsv(items: Dto[]) {
-  const header = ['구분', '성함', '참석', '동반', '총인원', '식사', '메시지', '제출시각', '수정시각'];
+  const header = ['구분', '성함', '참석', '동반', '총인원', '식사', '셔틀버스', '메시지', '제출시각', '수정시각'];
   const rows = items.map((i) => [
     i.side === 'groom' ? '신랑측' : '신부측',
     i.name,
@@ -67,6 +77,7 @@ function toCsv(items: Dto[]) {
     i.companionCount,
     i.totalCount,
     i.meal ? MEAL[i.meal] : '',
+    i.attending ? (i.shuttle ? `이용(${SHUTTLE[i.shuttle]})` : '미이용') : '',
     i.message ?? '',
     i.createdAt,
     i.updatedAt,

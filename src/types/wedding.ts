@@ -102,8 +102,15 @@ export interface TransportBlock {
   badges?: { label: string; color: string }[];
 }
 
+/** 대중교통 탭의 '출발지별 길찾기' 버튼 */
+export interface TransitRouteSearch {
+  /** 도착지(예식장). 좌표 필수 */
+  destination: { name: string; lat: number; lng: number };
+  origins: { label: string; name: string; lat: number; lng: number }[];
+}
+
 export interface TransportInfo {
-  publicTransport: { enabled: boolean; blocks: TransportBlock[] };
+  publicTransport: { enabled: boolean; blocks: TransportBlock[]; routeSearch?: TransitRouteSearch };
   car: { enabled: boolean; blocks: TransportBlock[] };
   shuttle: { enabled: boolean; blocks: TransportBlock[] };
 }

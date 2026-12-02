@@ -1,9 +1,10 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { BusFront, CarFront, TrainFront, type LucideIcon } from 'lucide-react';
+import { BusFront, CarFront, ExternalLink, TrainFront, type LucideIcon } from 'lucide-react';
 import { useId, useState, type KeyboardEvent } from 'react';
 import { weddingConfig } from '../../config/wedding.config';
-import type { TransportBlock, TransportInfo } from '../../types/wedding';
+import type { TransitRouteSearch, TransportBlock, TransportInfo } from '../../types/wedding';
 import { cn } from '../../utils/cn';
+import { kakaoTransitLink } from '../../utils/mapLinks';
 import { Reveal } from '../common/Reveal';
 import { Section, SectionHeading } from '../common/Section';
 
@@ -32,6 +33,36 @@ function Block({ block }: { block: TransportBlock }) {
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+/** 출발지별 대중교통 길찾기 버튼 — 카카오맵 대중교통 경로 결과를 새 창으로 연다 */
+function RouteSearch({ search }: { search: TransitRouteSearch }) {
+  return (
+    <div className="py-5 first:pt-0 last:pb-0">
+      <div className="mb-3 flex items-center gap-2">
+        <span className="h-1.5 w-1.5 rotate-45 bg-crimson" aria-hidden="true" />
+        <h3 className="font-serif text-[16px] text-ink">출발지별 길찾기</h3>
+      </div>
+      <div className="grid grid-cols-3 gap-2">
+        {search.origins.map((o) => (
+          <a
+            key={o.label}
+            href={kakaoTransitLink(o, search.destination)}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${o.label}에서 ${search.destination.name}까지 대중교통 길찾기 (카카오맵, 새 창)`}
+            className="flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl border border-hanji-deep bg-white/60 px-1 text-ink transition hover:border-gold/70 active:scale-[0.97]"
+          >
+            <span className="text-[14px] font-medium">{o.label}</span>
+            <span className="flex items-center gap-0.5 text-[11px] text-ink-soft">
+              출발 <ExternalLink size={10} strokeWidth={1.5} aria-hidden="true" />
+            </span>
+          </a>
+        ))}
+      </div>
+      <p className="mt-2 pl-0.5 text-[12px] text-ink-soft">누르면 카카오맵에서 {search.destination.name}까지 대중교통 경로가 열립니다.</p>
     </div>
   );
 }
@@ -90,6 +121,7 @@ export function TransportSection() {
               ) : (
                 transport[active].blocks.map((b) => <Block key={b.title} block={b} />)
               )}
+              {active === 'publicTransport' && transport.publicTransport.routeSearch && <RouteSearch search={transport.publicTransport.routeSearch} />}
             </motion.div>
           </AnimatePresence>
         </div>

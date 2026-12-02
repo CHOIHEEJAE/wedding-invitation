@@ -1,11 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { detectPlatform, kakaoMapLinks, naverMapLinks, tmapLinks } from './mapLinks';
+import { detectPlatform, kakaoMapLinks, kakaoTransitLink, naverMapLinks, tmapLinks } from './mapLinks';
 
 const t = { name: '예원당 웨딩홀', lat: 37.5759, lng: 126.9768 };
 
 describe('map links', () => {
   it('카카오맵 길찾기 링크', () => {
     expect(kakaoMapLinks(t).route).toBe(`https://map.kakao.com/link/to/${encodeURIComponent(t.name)},37.5759,126.9768`);
+  });
+  it('카카오맵 대중교통 길찾기 링크: 출발지 → 도착지', () => {
+    const from = { name: '부산역', lat: 35.1151, lng: 129.0422 };
+    expect(kakaoTransitLink(from, t)).toBe(
+      `https://map.kakao.com/link/by/traffic/${encodeURIComponent('부산역')},35.1151,129.0422/${encodeURIComponent(t.name)},37.5759,126.9768`,
+    );
   });
   it('네이버지도 앱 스킴은 목적지 좌표 포함', () => {
     const { app } = naverMapLinks(t, 'test');
