@@ -251,7 +251,7 @@ export function RSVPSection() {
   return (
     <Section id="rsvp" tone="paper-light">
       <SectionHeading
-        eyebrow="R.S.V.P"
+        eyebrow="참석 여부"
         title="참석 여부 전달"
         description={
           <>
@@ -384,7 +384,10 @@ export function RSVPSection() {
                     )}
                   </div>
                   <ol className="mt-2 list-decimal space-y-1 pl-4 break-keep text-[12px] leading-relaxed text-ink-soft">
-                    <li>원활한 셔틀 대여를 위해 체크해주시면 감사하겠습니다. 다만 신청 인원이 10인 이하일 경우 셔틀 운행이 어려울 수 있는 점, 너그러운 양해 부탁드립니다.</li>
+                    <li>
+                      원활한 셔틀 대여를 위해 체크해주시면 감사하겠습니다.
+                      <br />
+                      다만 신청 인원이 10인 이하일 경우 셔틀 운행이 어려울 수 있는 점, 너그러운 양해 부탁드립니다.</li>
                     <li>개별로 오시거나 먼 곳에서 와주시는 귀한 걸음에 감사의 마음을 담아 소정의 답례품을 준비하였습니다.</li>
                     <li>자세한 셔틀버스 정보는 교통편을 참고 부탁드립니다.</li>
                   </ol>

@@ -5,6 +5,7 @@ import { useShare } from '../../hooks/useShare';
 import { Button } from '../common/Button';
 import { Reveal } from '../common/Reveal';
 import { SmartImage } from '../common/SmartImage';
+import { BowingCouple } from '../cinematic/BowingCouple';
 
 /** SECTION 15. 엔딩 — 달빛 남색 위에서 전하는 감사 인사 (배경 그림 없이 단색 톤) */
 export function EndingSection() {
@@ -14,7 +15,7 @@ export function EndingSection() {
   return (
     <section id="ending" className="relative isolate overflow-hidden bg-[linear-gradient(to_bottom,#1f2c3f_0%,#1f2c3f_65%,#131b28_100%)] pb-[calc(76px+env(safe-area-inset-bottom))] pt-16 text-hanji-light" aria-label="감사 인사">
       <Reveal className="px-6 text-center">
-        <p className="font-latin text-[12px] tracking-[0.5em] text-gold-soft/90">THANK YOU</p>
+        <p className="font-serif text-[13px] tracking-[0.4em] text-gold-soft/90">마음을 담아</p>
         <h2 className="mt-4 font-serif text-[32px] font-medium tracking-[0.2em] text-moon">{ending.title}</h2>
         <div className="mx-auto mt-5 flex items-center justify-center gap-2.5" aria-hidden="true">
           <span className="h-px w-10 bg-gradient-to-r from-transparent to-gold/80" />
@@ -61,7 +62,11 @@ export function EndingSection() {
         </Reveal>
       </div>
 
-      <p className="relative mt-14 text-center font-latin text-[11px] tracking-[0.3em] text-hanji/35">WITH LOVE · {weddingText.dotDate}</p>
+      <Reveal className="mx-auto mt-14 w-[min(62%,240px)]">
+        <BowingCouple className="h-auto w-full" />
+      </Reveal>
+
+      <p className="relative mt-6 text-center font-latin text-[11px] tracking-[0.3em] text-hanji/35">사랑을 담아 · {weddingText.dotDate}</p>
     </section>
   );
 }

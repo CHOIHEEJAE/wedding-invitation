@@ -200,10 +200,10 @@ export function LocationSection() {
 
   return (
     <Section id="location">
-      <SectionHeading eyebrow="Location" title="오시는 길" />
+      <SectionHeading eyebrow="위치 안내" title="오시는 길" />
       <Reveal className="mb-8 text-center">
         <p className="font-serif text-[19px] text-ink">{venue.name}</p>
-        <p className="mt-1 text-[14px] text-ink-soft">{[venue.floor, venue.hall].filter(Boolean).join(' ')}</p>
+        {(venue.floor || venue.hall) && <p className="mt-1 text-[14px] text-ink-soft">{[venue.floor, venue.hall].filter(Boolean).join(' ')}</p>}
       </Reveal>
 
       {tabs.length > 1 && (

@@ -15,7 +15,7 @@ export function GallerySection() {
 
   return (
     <Section id="gallery">
-      <SectionHeading eyebrow="Gallery" title="우리의 계절" />
+      <SectionHeading eyebrow="사진첩" title="우리의 계절" />
 
       <Reveal className="mx-auto max-w-[340px] text-center">
         <div className="flex justify-center gap-2.5">
@@ -33,7 +33,7 @@ export function GallerySection() {
         </div>
         {gallery.length > PREVIEW_COUNT && (
           <Button className="mt-5" onClick={() => setIndex(0)}>
-            사진 {gallery.length}장 모두 보기
+            사진 더 보기
           </Button>
         )}
       </Reveal>

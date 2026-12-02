@@ -10,7 +10,7 @@ export function OurStorySection() {
   if (story.length === 0) return null;
   return (
     <Section id="story">
-      <SectionHeading eyebrow="Our Story" title="우리의 이야기" />
+      <SectionHeading eyebrow="우리 이야기" title="우리의 이야기" />
       <ol className="relative ml-3 border-l border-gold/40 pl-8">
         {story.map((item, i) => (
           <Reveal as="li" key={i} delay={i * 0.05} className="relative pb-14 last:pb-0">

@@ -36,7 +36,7 @@ export function InvitationSection() {
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{ background: `linear-gradient(to bottom, transparent 70%, ${endColor} 100%)` }} />
 
       <Reveal className="text-center">
-        <p className="eyebrow">Invitation</p>
+        <p className="eyebrow">초대합니다</p>
         <h2 className="mt-4 font-serif text-[28px] font-medium tracking-[0.14em]">{invitation.title}</h2>
         <div className="mx-auto mt-5 flex items-center justify-center gap-2.5" aria-hidden="true">
           <span className="h-px w-10 bg-gradient-to-r from-transparent to-gold/70" />

@@ -5,6 +5,7 @@ import { weddingConfig } from '../../config/wedding.config';
 import type { TransitRouteSearch, TransportBlock, TransportInfo } from '../../types/wedding';
 import { cn } from '../../utils/cn';
 import { kakaoTransitLink } from '../../utils/mapLinks';
+import { splitSentences } from '../../utils/sentences';
 import { Reveal } from '../common/Reveal';
 import { Section, SectionHeading } from '../common/Section';
 
@@ -27,8 +28,8 @@ function Block({ block }: { block: TransportBlock }) {
         ))}
       </div>
       <ul className="space-y-1 pl-3.5">
-        {block.lines.map((line, i) => (
-          <li key={i} className="text-[14px] leading-[1.8] text-ink-soft">
+        {block.lines.flatMap(splitSentences).map((line, i) => (
+          <li key={i} className="break-keep text-[14px] leading-[1.8] text-ink-soft">
             {line}
           </li>
         ))}
@@ -100,7 +101,7 @@ export function TransportSection() {
 
   return (
     <Section id="transport">
-      <SectionHeading eyebrow="Transportation" title="교통편 안내" />
+      <SectionHeading eyebrow="오시는 방법" title="교통편 안내" />
       <Reveal>
         <div role="tablist" aria-label="교통수단" onKeyDown={onKeyDown} className="relative flex border-b border-hanji-deep">
           {tabs.map((t) => {

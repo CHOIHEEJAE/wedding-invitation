@@ -47,8 +47,8 @@ export function HeroSection({ ready }: { ready: boolean }) {
       <div aria-hidden="true" className="sun-shafts pointer-events-none absolute inset-0 opacity-60 mix-blend-soft-light" />
 
       <motion.div className="absolute inset-x-0 top-[max(48px,calc(env(safe-area-inset-top)+30px))] text-center text-[#fbf3e2]" style={reduce ? undefined : { opacity: textO }}>
-        <motion.p {...fade(0.15)} className="font-latin text-[12px] tracking-[0.5em] text-[#fbf3e2]/80">
-          THE WEDDING DAY
+        <motion.p {...fade(0.15)} className="font-serif text-[13px] tracking-[0.4em] text-[#fbf3e2]/85">
+          혼례 소식
         </motion.p>
         <motion.h1 {...fade(0.3)} className="mt-5 font-serif text-[clamp(32px,9.4vw,40px)] font-medium leading-[1.35] tracking-[0.1em] [text-shadow:0_2px_18px_rgba(0,0,0,0.45)]">
           {headline.map((part, i) => (
@@ -78,7 +78,7 @@ export function HeroSection({ ready }: { ready: boolean }) {
 
       {/* 스크롤 유도 */}
       <a href="#invitation" className="absolute inset-x-0 bottom-5 mx-auto flex w-24 flex-col items-center gap-1.5 text-[#fbf3e2]/80" aria-label="아래로 스크롤">
-        <span className="font-latin text-[10.5px] tracking-[0.4em]">SCROLL</span>
+        <span className="font-serif text-[11px] tracking-[0.3em]">아래로</span>
         <span className="relative h-7 w-px overflow-hidden bg-[#fbf3e2]/25">
           <span className="absolute left-0 top-0 h-2.5 w-px bg-[#fbf3e2]" style={{ animation: 'scroll-hint 2s ease-in-out infinite' }} />
         </span>

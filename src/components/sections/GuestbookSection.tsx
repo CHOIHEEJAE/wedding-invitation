@@ -92,7 +92,7 @@ export function GuestbookSection() {
 
   return (
     <Section id="guestbook">
-      <SectionHeading eyebrow="Guestbook" title="축하 메시지" description="따뜻한 축하의 한마디를 남겨 주세요" />
+      <SectionHeading eyebrow="방명록" title="축하 메시지" description="따뜻한 축하의 한마디를 남겨 주세요" />
       <div ref={ref}>
         <Reveal className="mb-6 flex items-center justify-between">
           <p className="text-[13px] text-ink-soft">

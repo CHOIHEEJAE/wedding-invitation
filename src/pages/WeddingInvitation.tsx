@@ -24,17 +24,17 @@ import { WeddingScheduleSection } from '../components/sections/WeddingScheduleSe
 /** 커버와 엔딩 사이에 놓이는 본문 섹션 (이야기 순서 = 낮 → 해 질 녘) */
 const STORY_FLOW: [keyof SectionToggles, ComponentType][] = [
   ['invitation', InvitationSection],
-  ['ceremony', CeremonySection],
   ['profile', CoupleProfileSection],
   ['story', OurStorySection],
   ['gallery', GallerySection],
-  ['schedule', WeddingScheduleSection],
-  ['rsvp', RSVPSection],
+  ['schedule', WeddingScheduleSection], // 예식 장소 및 시간 안내
+  ['ceremony', CeremonySection], // 미니 순서지
   ['location', LocationSection],
   ['transport', TransportSection],
-  ['account', AccountSection],
+  ['rsvp', RSVPSection],
   ['guestbook', GuestbookSection],
   ['faq', FAQSection],
+  ['account', AccountSection], // 마음 전하실 곳 (맨 아래)
 ];
 
 /**

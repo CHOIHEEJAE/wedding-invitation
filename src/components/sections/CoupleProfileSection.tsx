@@ -22,7 +22,7 @@ function parentsLine(person: Person, fallback: string) {
  * 매거진식 비대칭 프로필: 큰 사진 + 옆으로 비켜 선 이름 블록.
  * 신랑은 사진 왼쪽, 신부는 오른쪽 — 사진 뒤 금선 프레임이 서로 반대 방향으로 어긋난다.
  */
-function Profile({ person, label, latin, accent, reverse, fallback }: { person: Person; label: string; latin: string; accent: string; reverse?: boolean; fallback: string }) {
+function Profile({ person, label, accent, reverse, fallback }: { person: Person; label: string; accent: string; reverse?: boolean; fallback: string }) {
   return (
     <div className={cn('relative flex items-end gap-4 min-[360px]:gap-5', reverse && 'flex-row-reverse')}>
       <Reveal className="relative w-[50%] shrink-0 min-[360px]:w-[54%]">
@@ -31,15 +31,14 @@ function Profile({ person, label, latin, accent, reverse, fallback }: { person: 
         <div className="relative aspect-[3/4] overflow-hidden bg-hanji-deep shadow-[0_24px_40px_-24px_rgba(60,40,20,0.55)]">
           <SmartImage src={person.photo} alt={`${label} ${person.name}`} className="h-full w-full object-cover" width={336} height={448} />
         </div>
-        <span className={cn('vertical-label absolute top-3 font-latin text-[10px] text-[#fbf3e2]/90 [text-shadow:0_1px_4px_rgba(0,0,0,0.4)]', reverse ? 'left-2' : 'right-2')} aria-hidden="true">
-          {latin}
+        <span className={cn('vertical-label absolute top-3 font-serif text-[11px] text-[#fbf3e2]/90 [text-shadow:0_1px_4px_rgba(0,0,0,0.4)]', reverse ? 'left-2' : 'right-2')} aria-hidden="true">
+          {label}
         </span>
       </Reveal>
 
       <Reveal delay={0.12} className={cn('min-w-0 flex-1 pb-1', reverse ? 'text-right' : 'text-left')}>
         <p className={cn('text-[12px] tracking-[0.35em]', accent)}>{label}</p>
         <p className="mt-2 font-serif text-[24px] leading-tight tracking-[0.08em] text-ink">{person.name}</p>
-        {person.englishName && <p className="mt-1 font-latin text-[14px] italic text-ink-soft">{person.englishName}</p>}
         <div className={cn('my-4 h-px w-8 bg-gold/70', reverse && 'ml-auto')} aria-hidden="true" />
         <p className="whitespace-pre-line text-[13px] leading-[1.8] text-ink-soft">{person.introduction}</p>
         <p className="mt-3 text-[12px] leading-relaxed text-ink-soft">{parentsLine(person, fallback)}</p>
@@ -65,10 +64,10 @@ export function CoupleProfileSection() {
   return (
     <Section id="profile">
       <div aria-hidden="true" className="sun-shafts pointer-events-none absolute inset-0 -z-10" />
-      <SectionHeading eyebrow="Groom & Bride" title="신랑 · 신부" />
+      <SectionHeading eyebrow="두 사람을 소개합니다" title="신랑 · 신부" />
       <div className="space-y-16">
-        <Profile person={groom} label="신랑" latin="GROOM" accent="text-pine" fallback="아들" />
-        <Profile person={bride} label="신부" latin="BRIDE" accent="text-crimson" fallback="딸" reverse />
+        <Profile person={groom} label="신랑" accent="text-pine" fallback="아들" />
+        <Profile person={bride} label="신부" accent="text-crimson" fallback="딸" reverse />
       </div>
       <Reveal className="mt-16 flex justify-center">
         <Button icon={<Users size={16} strokeWidth={1.5} />} onClick={() => setOpen(true)}>

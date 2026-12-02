@@ -51,7 +51,7 @@ export function AccountSection() {
   return (
     <Section id="account">
       <SectionHeading
-        eyebrow="With Heart"
+        eyebrow="축하의 마음"
         title="마음 전하실 곳"
         description={
           <>

@@ -7,6 +7,8 @@ import './opening-letter.css';
 
 const STORAGE_KEY = 'wedding:opening-seen';
 const OPEN_DURATION = 1.12;
+/** 버튼을 누르지 않아도 이 시간(ms)이 지나면 자동으로 열린다 */
+const AUTO_OPEN_DELAY = 1500;
 const PANEL_TRANSITION = {
   duration: OPEN_DURATION,
   times: [0, 0.22, 1],
@@ -55,7 +57,7 @@ export function OpeningLetter({ onReveal }: { onReveal: () => void }) {
     return () => window.clearTimeout(timer);
   }, [phase, reduce, onReveal]);
 
-  const open = () => {
+  function open() {
     markSeen();
     if (reduce) {
       setPhase('done');
@@ -63,7 +65,15 @@ export function OpeningLetter({ onReveal }: { onReveal: () => void }) {
     }
     dialogRef.current?.focus({ preventScroll: true });
     setPhase('opening');
-  };
+  }
+
+  // 1.5초 뒤 자동으로 열기 (그 전에 누르면 바로 열림)
+  useEffect(() => {
+    if (phase !== 'closed') return;
+    const timer = window.setTimeout(open, AUTO_OPEN_DELAY);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
 
   if (phase === 'done') return null;
 

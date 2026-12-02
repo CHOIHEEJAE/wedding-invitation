@@ -78,12 +78,12 @@ function ProgramItem({ item }: { item: CeremonyStep }) {
   );
 }
 
-/** 미니 순서지 — 모시는 말씀 바로 아래. 혼례식 항목의 화살표를 누르면 세부 식순이 펼쳐진다. */
+/** 미니 순서지 — 예식 장소 및 시간 안내 바로 아래. 혼례식 항목의 화살표를 누르면 세부 식순이 펼쳐진다. */
 export function CeremonySection() {
   const { ceremony } = weddingConfig;
   return (
     <Section id="ceremony">
-      <SectionHeading eyebrow="Program" title="미니 순서지" />
+      <SectionHeading eyebrow="혼례 순서" title="미니 순서지" />
       {ceremony.length === 0 ? (
         <p className="text-center font-serif text-[16px] leading-relaxed text-ink-soft">순서는 확정되는 대로 안내드리겠습니다.</p>
       ) : (

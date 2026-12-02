@@ -36,15 +36,17 @@ interface HeadingProps {
   title: string;
   description?: ReactNode;
   className?: string;
+  /** 제목이 길 때 글자 크기 등을 덮어쓴다 */
+  titleClassName?: string;
   light?: boolean;
 }
 
 /** 섹션 제목: 영문 라벨 + 명조 제목 + 금빛 마름모 구분선 */
-export function SectionHeading({ eyebrow, title, description, className, light }: HeadingProps) {
+export function SectionHeading({ eyebrow, title, description, className, titleClassName, light }: HeadingProps) {
   return (
     <Reveal className={cn('mb-8 text-center', className)}>
       <p className="eyebrow">{eyebrow}</p>
-      <h2 className={cn('mt-4 font-serif text-[28px] font-medium tracking-[0.1em]', light ? 'text-hanji-light' : 'text-ink')}>{title}</h2>
+      <h2 className={cn('mt-4 font-serif text-[28px] font-medium tracking-[0.1em] [word-break:keep-all]', light ? 'text-hanji-light' : 'text-ink', titleClassName)}>{title}</h2>
       <div className="mx-auto mt-5 flex items-center justify-center gap-2.5" aria-hidden="true">
         <span className="h-px w-10 bg-gradient-to-r from-transparent to-gold/70" />
         <span className="h-[5px] w-[5px] rotate-45 bg-gold/80" />

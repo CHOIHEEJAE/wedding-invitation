@@ -5,25 +5,25 @@ import { getSiteUrl, givenName, weddingDate, weddingParts, weddingText } from '.
 import { useCountdown } from '../../hooks/useCountdown';
 import { useDday } from '../../hooks/useDday';
 import { downloadIcs, googleCalendarUrl, type CalendarEvent } from '../../utils/calendar';
-import { buildMonthGrid, formatDday, WEEKDAYS_EN } from '../../utils/date';
+import { buildMonthGrid } from '../../utils/date';
 import { cn } from '../../utils/cn';
 import { Button, LinkButton } from '../common/Button';
 import { Reveal } from '../common/Reveal';
 import { Section, SectionHeading } from '../common/Section';
 import { SmartImage } from '../common/SmartImage';
 
-const MONTHS_EN = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
+const WEEKDAYS_KO = ['일', '월', '화', '수', '목', '금', '토'];
 
 function CountBox({ value, label }: { value: number; label: string }) {
   return (
     <div className="flex flex-col items-center">
-      <span className="font-latin text-[30px] leading-none text-ink tabular-nums">{String(value).padStart(2, '0')}</span>
-      <span className="mt-2 font-latin text-[10px] tracking-[0.25em] text-ink-soft">{label}</span>
+      <span className="font-latin text-[18px] leading-none text-ink tabular-nums">{String(value).padStart(2, '0')}</span>
+      <span className="mt-1 text-[10px] text-ink-soft">{label}</span>
     </div>
   );
 }
 
-/** SECTION 07. 예식 안내 — 일시/장소, 월간 달력, D-Day, 캘린더 저장 */
+/** 예식 장소 및 시간 안내 — 일시/장소, 작은 달력, 남은 날, 캘린더 저장 */
 export function WeddingScheduleSection() {
   const { venue, groom, bride, timeZone, durationMinutes } = weddingConfig;
   const weeks = useMemo(() => buildMonthGrid(weddingParts.year, weddingParts.month), []);
@@ -35,7 +35,7 @@ export function WeddingScheduleSection() {
       title: `${groom.name} ♥ ${bride.name} 결혼식`,
       start: weddingDate,
       durationMinutes,
-      location: `${venue.name} ${venue.floor ?? ''} ${venue.hall} (${venue.roadAddress})`.replace(/\s+/g, ' '),
+      location: `${[venue.name, venue.floor, venue.hall].filter(Boolean).join(' ')} (${venue.roadAddress})`,
       description: `${groom.name} ♥ ${bride.name}의 결혼식에 초대합니다.`,
       url: getSiteUrl(),
     }),
@@ -55,7 +55,7 @@ export function WeddingScheduleSection() {
 
   return (
     <Section id="schedule">
-      <SectionHeading eyebrow="Wedding Day" title="예식 안내" description="저희의 혼례는 이렇게 진행됩니다" />
+      <SectionHeading eyebrow="언제, 어디서" title="예식 장소 및 시간 안내" titleClassName="!text-[clamp(19px,5.6vw,26px)] !tracking-[0.06em]" description="저희의 혼례는 이렇게 진행됩니다" />
 
       <Reveal className="text-center">
         <p className="font-latin text-[38px] font-medium leading-none tracking-[0.12em] text-ink">{weddingText.dotDate}</p>
@@ -63,7 +63,7 @@ export function WeddingScheduleSection() {
           {weddingText.weekday} {weddingText.time}
         </p>
         <p className="mt-1 text-[14px] text-ink-soft">
-          {venue.name} · {[venue.floor, venue.hall].filter(Boolean).join(' ')}
+          {[venue.name, venue.floor, venue.hall].filter(Boolean).join(' · ')}
         </p>
       </Reveal>
 
@@ -75,20 +75,17 @@ export function WeddingScheduleSection() {
         </Reveal>
       )}
 
-      {/* 달력 */}
-      <Reveal className="bg-paper-light gold-frame isolate mt-10 px-5 pb-6 pt-7">
-        <div className="text-center">
-          <p className="font-latin text-[13px] tracking-[0.4em] text-gold">{MONTHS_EN[weddingParts.month - 1]}</p>
-          <p className="mt-1 font-serif text-[20px] text-ink">
-            {weddingParts.year}년 {weddingParts.month}월
-          </p>
-        </div>
-        <div className="hairline my-5" />
+      {/* 달력 (작은 크기) — 날짜 위치와 남은 날을 한눈에 */}
+      <Reveal className="bg-paper-light gold-frame isolate mx-auto mt-8 max-w-[300px] px-4 pb-4 pt-5">
+        <p className="text-center font-serif text-[15px] text-ink">
+          {weddingParts.year}년 {weddingParts.month}월
+        </p>
+        <div className="hairline my-3" />
         <table className="w-full table-fixed text-center" aria-label={`${weddingParts.year}년 ${weddingParts.month}월 달력`}>
           <thead>
             <tr>
-              {WEEKDAYS_EN.map((d, i) => (
-                <th key={d} scope="col" className={cn('pb-3 font-latin text-[11px] font-medium tracking-wider', i === 0 ? 'text-crimson' : i === 6 ? 'text-pine' : 'text-ink-soft')}>
+              {WEEKDAYS_KO.map((d, i) => (
+                <th key={d} scope="col" className={cn('pb-1.5 text-[11px] font-medium', i === 0 ? 'text-crimson' : i === 6 ? 'text-pine' : 'text-ink-soft')}>
                   {d}
                 </th>
               ))}
@@ -100,12 +97,12 @@ export function WeddingScheduleSection() {
                 {week.map((day, di) => {
                   const isWedding = day === weddingParts.day;
                   return (
-                    <td key={di} className="py-1">
+                    <td key={di} className="py-0.5">
                       {day && (
                         <span
                           className={cn(
-                            'relative mx-auto flex h-9 w-9 items-center justify-center rounded-full text-[14px] tabular-nums',
-                            isWedding ? 'bg-crimson font-semibold text-hanji-light shadow-[0_4px_12px_-4px_rgba(145,61,64,0.8)]' : di === 0 ? 'text-crimson/80' : 'text-ink',
+                            'relative mx-auto flex h-7 w-7 items-center justify-center rounded-full text-[12px] tabular-nums',
+                            isWedding ? 'bg-crimson font-semibold text-hanji-light shadow-[0_3px_10px_-4px_rgba(145,61,64,0.8)]' : di === 0 ? 'text-crimson/80' : 'text-ink',
                           )}
                           aria-label={isWedding ? `${day}일 예식일` : undefined}
                         >
@@ -119,32 +116,29 @@ export function WeddingScheduleSection() {
             ))}
           </tbody>
         </table>
-        <div className="hairline my-5" />
+        <div className="hairline my-3" />
 
-        {/* D-Day */}
+        {/* 남은 시간 */}
         {dday >= 0 && !countdown.isPast && (
-          <div className="flex items-start justify-center gap-4" aria-hidden="true">
-            <CountBox value={countdown.days} label="DAYS" />
-            <span className="pt-1 font-latin text-[22px] text-gold">:</span>
-            <CountBox value={countdown.hours} label="HOUR" />
-            <span className="pt-1 font-latin text-[22px] text-gold">:</span>
-            <CountBox value={countdown.minutes} label="MIN" />
-            <span className="pt-1 font-latin text-[22px] text-gold">:</span>
-            <CountBox value={countdown.seconds} label="SEC" />
+          <div className="flex items-start justify-center gap-2.5" aria-hidden="true">
+            <CountBox value={countdown.days} label="일" />
+            <span className="text-[15px] leading-none text-gold">:</span>
+            <CountBox value={countdown.hours} label="시간" />
+            <span className="text-[15px] leading-none text-gold">:</span>
+            <CountBox value={countdown.minutes} label="분" />
+            <span className="text-[15px] leading-none text-gold">:</span>
+            <CountBox value={countdown.seconds} label="초" />
           </div>
         )}
-        <p className="mt-5 text-center text-[14px] text-ink">
-          <span className="mr-2 inline-block rounded-full border border-crimson/40 px-2.5 py-0.5 font-latin text-[13px] tracking-wider text-crimson">{formatDday(dday)}</span>
-          {ddayMessage}
-        </p>
+        <p className="mt-3 text-center text-[13px] text-ink">{ddayMessage}</p>
       </Reveal>
 
-      <Reveal className="mt-8 grid grid-cols-2 gap-3">
+      <Reveal className="mx-auto mt-6 grid max-w-[340px] grid-cols-2 gap-3">
         <Button icon={<CalendarPlus size={16} strokeWidth={1.5} />} onClick={() => downloadIcs(event)} className="px-3">
           캘린더 저장
         </Button>
         <LinkButton href={googleCalendarUrl(event)} external icon={<ExternalLink size={15} strokeWidth={1.5} />} className="px-3">
-          Google 캘린더
+          구글 캘린더
         </LinkButton>
       </Reveal>
     </Section>

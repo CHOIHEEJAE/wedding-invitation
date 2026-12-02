@@ -15,7 +15,7 @@ function contactsOf(person: Person, side: '신랑' | '신부'): Contact[] {
 function ContactGroup({ title, contacts, accent }: { title: string; contacts: Contact[]; accent: string }) {
   return (
     <div>
-      <p className={`mb-2 text-center font-latin text-[12px] tracking-[0.3em] ${accent}`}>{title}</p>
+      <p className={`mb-2 text-center font-serif text-[13px] tracking-[0.2em] ${accent}`}>{title}</p>
       <ul className="divide-y divide-hanji-deep border-y border-hanji-deep">
         {contacts.map((c) => (
           <li key={c.relation} className="flex items-center gap-3 py-3">
@@ -55,8 +55,8 @@ export function ParentContactModal({ open, onClose }: { open: boolean; onClose: 
   return (
     <Modal open={open} onClose={onClose} title="연락하기">
       <div className="space-y-7">
-        <ContactGroup title="GROOM" contacts={contactsOf(groom, '신랑')} accent="text-pine" />
-        <ContactGroup title="BRIDE" contacts={contactsOf(bride, '신부')} accent="text-crimson" />
+        <ContactGroup title="신랑 측" contacts={contactsOf(groom, '신랑')} accent="text-pine" />
+        <ContactGroup title="신부 측" contacts={contactsOf(bride, '신부')} accent="text-crimson" />
       </div>
     </Modal>
   );

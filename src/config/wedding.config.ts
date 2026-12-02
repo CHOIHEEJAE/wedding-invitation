@@ -33,7 +33,6 @@ const CEREMONY_MINUTES = 30;
 export const weddingConfig: WeddingConfig = {
   groom: {
     name: '최희재',
-    englishName: 'Heejae',
     birthOrder: '장남',
     phone: '010-4312-3218',
     introduction: '묵묵히 곁을 지키는 사람.\n당신의 하루가 편안하도록 늘 곁에 있겠습니다.',
@@ -43,7 +42,6 @@ export const weddingConfig: WeddingConfig = {
   },
   bride: {
     name: '이혜진',
-    englishName: 'Hyejin',
     birthOrder: '장녀',
     phone: '010-5649-8801',
     introduction: '작은 일에도 웃음이 많은 사람.\n함께하는 모든 계절을 따뜻하게 채우겠습니다.',
@@ -59,7 +57,7 @@ export const weddingConfig: WeddingConfig = {
 
   venue: {
     name: '김해 한옥 체험관',
-    hall: '단독 (혜희당)',
+    hall: '',
     roadAddress: '경남 김해시 왕릉길 40 김해한옥체험관',
     jibunAddress: '경남 김해시 봉황동 425-13',
     tel: '055-322-4735',
@@ -135,9 +133,6 @@ export const weddingConfig: WeddingConfig = {
     car: {
       enabled: true,
       blocks: [
-        { title: '내비게이션', lines: ['"김해 한옥체험관" 또는 도로명 주소로 검색'] },
-        { title: '동김해 IC', lines: ['김해시청 → 김해경찰서 → 다리 직전 우회전 → 김해도서관 → 김해한옥체험관'] },
-        { title: '서김해 IC', lines: ['좌회전 후 직진 → 외동사거리 우회전 → 직진 후 봉황교 지나 우회전 → 대성동 고분박물관 → 김해한옥체험관'] },
         {
           title: '주차 안내',
           lines: [
@@ -147,6 +142,8 @@ export const weddingConfig: WeddingConfig = {
           // 카카오맵 '김해한옥체험관 주변 주차장' 검색 결과 (수릉원·대성동고분박물관 공영주차장 등)
           link: { label: '근처 주차장 확인하기', url: 'https://map.kakao.com/link/search/김해한옥체험관 주차장' },
         },
+        { title: '동김해 IC', lines: ['김해시청 → 김해경찰서 → 다리 직전 우회전 → 김해도서관 → 김해한옥체험관'] },
+        { title: '서김해 IC', lines: ['좌회전 후 직진 → 외동사거리 우회전 → 직진 후 봉황교 지나 우회전 → 대성동 고분박물관 → 김해한옥체험관'] },
       ],
     },
     // 셔틀 미정: 탭은 유지하고 내용만 비워 둠
@@ -218,7 +215,7 @@ export const weddingConfig: WeddingConfig = {
       steps: ['거례선언', '전안례+서부모례', '교배례', '서천지례', '서배우례', '근배례', '성혼서약례', '성혼선포 전체 건배', '대하객인사', '끝인사'],
     },
     {
-      time: '12:10 ~ 14:30',
+      time: '12:10 ~ 14:00',
       title: '잔치마당 한식 뷔페',
       lines: ['갓 부쳐낸 전과 따뜻한 수육,', '오래도록 화목하라는 의미를 담은 전통적 국수도', '준비 되어있습니다'],
     },
