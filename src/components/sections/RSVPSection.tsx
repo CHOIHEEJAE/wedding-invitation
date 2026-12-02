@@ -245,6 +245,8 @@ export function RSVPSection() {
 
   const showForm = !saved || editing;
   const attendingDisabled = values.attending !== true;
+  // 셔틀은 식사·동반 인원과 별개. '참석이 어려워요'를 고른 경우에만 막는다
+  const shuttleDisabled = values.attending === false;
 
   return (
     <Section id="rsvp" tone="paper-light">
@@ -359,31 +361,33 @@ export function RSVPSection() {
                 />
               </Field>
 
-              <Field label="셔틀버스 이용 여부" error={errors.shuttleRegion}>
-                <div className="space-y-2">
-                  <Choice
-                    name="셔틀버스 이용 여부"
-                    value={values.shuttleUse}
-                    onChange={(v) => set('shuttleUse', v)}
-                    disabled={attendingDisabled}
-                    options={[
-                      { value: false, label: '미이용' },
-                      { value: true, label: '이용' },
-                    ]}
-                  />
-                  {values.shuttleUse && !attendingDisabled && (
+              <div className="rounded-xl border border-hanji-deep bg-white/40 p-4">
+                <Field label="셔틀버스 이용 여부" error={errors.shuttleRegion}>
+                  <div className="space-y-2">
                     <Choice
-                      name="셔틀버스 탑승 지역"
-                      value={values.shuttleRegion}
-                      onChange={(v) => set('shuttleRegion', v)}
-                      options={SHUTTLE_REGIONS.map((r) => ({ value: r, label: SHUTTLE_REGION_LABEL[r] }))}
+                      name="셔틀버스 이용 여부"
+                      value={values.shuttleUse}
+                      onChange={(v) => set('shuttleUse', v)}
+                      disabled={shuttleDisabled}
+                      options={[
+                        { value: false, label: '미이용' },
+                        { value: true, label: '이용' },
+                      ]}
                     />
-                  )}
-                </div>
-                <p className="mt-2 break-keep text-[12px] leading-relaxed text-ink-soft">
-                  원활한 셔틀 대여를 위해 체크해주시면 감사하겠습니다. 10인 이하 인원 시 셔틀 이용은 제한될 수 있음을 양해 부탁드립니다
-                </p>
-              </Field>
+                    {values.shuttleUse && !shuttleDisabled && (
+                      <Choice
+                        name="셔틀버스 탑승 지역"
+                        value={values.shuttleRegion}
+                        onChange={(v) => set('shuttleRegion', v)}
+                        options={SHUTTLE_REGIONS.map((r) => ({ value: r, label: SHUTTLE_REGION_LABEL[r] }))}
+                      />
+                    )}
+                  </div>
+                  <p className="mt-2 break-keep text-[12px] leading-relaxed text-ink-soft">
+                    원활한 셔틀 대여를 위해 체크해주시면 감사하겠습니다. 10인 이하 인원 시 셔틀 이용은 제한될 수 있음을 양해 부탁드립니다
+                  </p>
+                </Field>
+              </div>
 
               <Field label="전하고 싶은 말 (선택)" hint={<span className="text-[12px] tabular-nums text-ink-soft">{values.message.length}/{LIMITS.rsvpMessage}</span>}>
                 <textarea

@@ -17,6 +17,8 @@ describe('validation', () => {
     expect(validateRsvp(base, 5).shuttleRegion).toBeUndefined();
     expect(validateRsvp({ ...base, shuttleUse: true }, 5).shuttleRegion).toBeDefined();
     expect(validateRsvp({ ...base, shuttleUse: true, shuttleRegion: 'yeouido' }, 5)).toEqual({});
+    // 식사와 별개: 식사를 안 해도 셔틀 이용 가능
+    expect(validateRsvp({ ...base, meal: 'no', shuttleUse: true, shuttleRegion: 'iksan' }, 5)).toEqual({});
   });
   it('동반 인원 범위', () => {
     expect(validateRsvp({ ...base, companions: 6 }, 5).companions).toBeDefined();
