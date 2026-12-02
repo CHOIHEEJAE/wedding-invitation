@@ -10,6 +10,15 @@ import type { WeddingConfig } from '../types/wedding';
  *
  *  사진 경로는 public/ 폴더 기준입니다. (예: images/wedding/hero.webp → public/images/wedding/hero.webp)
  *  같은 이름의 파일로 덮어쓰기만 하면 소스 수정 없이 실제 사진이 적용됩니다.
+ *
+ *  📷 사진칸 이름표 (사진을 주고받을 때 쓰는 이름 ↔ 파일)
+ *     커버        → images/wedding/hero.webp        맨 위 첫 화면 (세로 2:3)
+ *     신랑        → images/wedding/groom.webp       신랑·신부 소개 (세로 3:4)
+ *     신부        → images/wedding/bride.webp       신랑·신부 소개 (세로 3:4)
+ *     갤러리-1~10 → images/wedding/gallery-01~10.webp  '우리의 계절' (1~3은 미리보기에도 노출)
+ *     감사합니다  → images/wedding/ending.webp      맨 아래 감사 인사 (세로 3:4, 위가 둥근 아치)
+ *     공유썸네일  → og-image.jpg                    카카오톡·링크 공유 미리보기 (1200×630)
+ *     예식장      → images/venue/venue.webp         예식 안내 (현재 실제 김해한옥체험관 사진)
  * ─────────────────────────────────────────────────────────────
  */
 
