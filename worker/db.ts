@@ -5,22 +5,25 @@ import { HttpError } from './http';
  * 스키마. 첫 요청 때 한 번 CREATE TABLE IF NOT EXISTS 로 만들어
  * 별도의 마이그레이션 명령 없이도 동작하게 한다. (컬럼을 바꿀 일이 생기면 그때 wrangler d1 migrations 로 전환)
  */
-const SCHEMA = [
-  `CREATE TABLE IF NOT EXISTS rsvp (
+// RSVP 값은 D1 콘솔에서 바로 읽히도록 한글로 저장한다. (API 는 영어 코드 그대로, 변환은 worker/rsvp.ts)
+const RSVP_COLUMNS = `
     id               TEXT PRIMARY KEY,
-    side             TEXT    NOT NULL CHECK (side IN ('groom', 'bride')),
+    side             TEXT    NOT NULL CHECK (side IN ('신랑측', '신부측')),
     name             TEXT    NOT NULL,
-    attending        INTEGER NOT NULL CHECK (attending IN (0, 1)),
+    attending        TEXT    NOT NULL CHECK (attending IN ('참석', '불참')),
     companion_count  INTEGER NOT NULL DEFAULT 0,
     total_count      INTEGER NOT NULL DEFAULT 0,
-    meal             TEXT    CHECK (meal IN ('yes', 'no', 'undecided')),
-    shuttle          TEXT    CHECK (shuttle IN ('iksan', 'yeouido', 'giheung')),
+    meal             TEXT    CHECK (meal IN ('예정', '안 함', '미정')),
+    shuttle          TEXT    NOT NULL DEFAULT '미이용' CHECK (shuttle IN ('미이용', '익산', '여의도', '기흥')),
     message          TEXT,
     edit_token_hash  TEXT    NOT NULL,
     ip_hash          TEXT,
     created_at       TEXT    NOT NULL,
     updated_at       TEXT    NOT NULL
-  )`,
+`;
+
+const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS rsvp (${RSVP_COLUMNS})`,
   `CREATE INDEX IF NOT EXISTS idx_rsvp_ip_created ON rsvp (ip_hash, created_at)`,
   `CREATE INDEX IF NOT EXISTS idx_rsvp_created ON rsvp (created_at)`,
 
@@ -50,8 +53,31 @@ const SCHEMA = [
  * (새 DB 는 위 CREATE TABLE 에 이미 컬럼이 있어 건너뛴다)
  */
 const COLUMN_MIGRATIONS: { table: string; column: string; ddl: string }[] = [
-  // 2026-12-02 셔틀버스 탑승 지역 (NULL = 미이용)
+  // 2026-12-02 셔틀버스 탑승 지역. 영어 코드 시절 테이블에만 해당하고, 아래 한글 변환에서 '미이용' 등으로 바뀐다
   { table: 'rsvp', column: 'shuttle', ddl: `ALTER TABLE rsvp ADD COLUMN shuttle TEXT CHECK (shuttle IN ('iksan', 'yeouido', 'giheung'))` },
+];
+
+/**
+ * 2026-12-02 RSVP 값을 영어 코드 → 한글로 변환.
+ * SQLite 는 CHECK 제약을 바꿀 수 없어 새 테이블에 변환해 복사한 뒤 바꿔 끼운다. D1 batch 는 하나의 트랜잭션이라 중간에 실패하면 전부 되돌아간다.
+ */
+const RSVP_TO_KOREAN = [
+  `DROP TABLE IF EXISTS rsvp_ko`,
+  `CREATE TABLE rsvp_ko (${RSVP_COLUMNS})`,
+  `INSERT INTO rsvp_ko (id, side, name, attending, companion_count, total_count, meal, shuttle, message, edit_token_hash, ip_hash, created_at, updated_at)
+   SELECT id,
+          CASE side WHEN 'groom' THEN '신랑측' ELSE '신부측' END,
+          name,
+          CASE attending WHEN 1 THEN '참석' ELSE '불참' END,
+          companion_count, total_count,
+          CASE meal WHEN 'yes' THEN '예정' WHEN 'no' THEN '안 함' WHEN 'undecided' THEN '미정' END,
+          CASE shuttle WHEN 'iksan' THEN '익산' WHEN 'yeouido' THEN '여의도' WHEN 'giheung' THEN '기흥' ELSE '미이용' END,
+          message, edit_token_hash, ip_hash, created_at, updated_at
+   FROM rsvp`,
+  `DROP TABLE rsvp`,
+  `ALTER TABLE rsvp_ko RENAME TO rsvp`,
+  `CREATE INDEX IF NOT EXISTS idx_rsvp_ip_created ON rsvp (ip_hash, created_at)`,
+  `CREATE INDEX IF NOT EXISTS idx_rsvp_created ON rsvp (created_at)`,
 ];
 
 async function migrate(db: D1Database) {
@@ -65,6 +91,11 @@ async function migrate(db: D1Database) {
       // 동시에 다른 isolate 가 먼저 추가한 경우(duplicate column)는 성공으로 본다
       if (!String(e).includes('duplicate column')) throw e;
     }
+  }
+  // 예전(영어 코드) 스키마로 만들어진 테이블이면 한글로 변환
+  const rsvp = await db.prepare(`SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'rsvp'`).first<{ sql: string }>();
+  if (rsvp?.sql.includes("'groom'")) {
+    await db.batch(RSVP_TO_KOREAN.map((sql) => db.prepare(sql)));
   }
 }
 

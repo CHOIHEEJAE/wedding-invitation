@@ -31,15 +31,38 @@ interface RsvpInput {
   message: string | null;
 }
 
+// ── DB 저장값(한글) ↔ API 코드(영어) 변환. API·프론트·관리자 화면은 영어 코드 그대로 쓴다 ──
+const SIDE_KO = { groom: '신랑측', bride: '신부측' } as const satisfies Record<Side, string>;
+const MEAL_KO = { yes: '예정', no: '안 함', undecided: '미정' } as const satisfies Record<Meal, string>;
+const SHUTTLE_KO = { iksan: '익산', yeouido: '여의도', giheung: '기흥' } as const satisfies Record<Shuttle, string>;
+const SHUTTLE_NONE_KO = '미이용';
+const ATTEND_KO = { yes: '참석', no: '불참' } as const;
+
+type SideKo = (typeof SIDE_KO)[Side];
+type MealKo = (typeof MEAL_KO)[Meal];
+type ShuttleKo = (typeof SHUTTLE_KO)[Shuttle] | typeof SHUTTLE_NONE_KO;
+
+const fromKo = <K extends string, V extends string>(map: Record<K, V>, v: V) => (Object.keys(map) as K[]).find((k) => map[k] === v)!;
+
+/** 입력값을 DB 저장용 한글 값으로 */
+function toDbValues(i: RsvpInput) {
+  return {
+    side: SIDE_KO[i.side],
+    attending: i.attending ? ATTEND_KO.yes : ATTEND_KO.no,
+    meal: i.meal ? MEAL_KO[i.meal] : null,
+    shuttle: i.shuttle ? SHUTTLE_KO[i.shuttle] : SHUTTLE_NONE_KO,
+  };
+}
+
 interface RsvpRow {
   id: string;
-  side: Side;
+  side: SideKo;
   name: string;
-  attending: number;
+  attending: typeof ATTEND_KO.yes | typeof ATTEND_KO.no;
   companion_count: number;
   total_count: number;
-  meal: Meal | null;
-  shuttle: Shuttle | null;
+  meal: MealKo | null;
+  shuttle: ShuttleKo;
   message: string | null;
   edit_token_hash: string;
   created_at: string;
@@ -48,13 +71,13 @@ interface RsvpRow {
 
 export const toDto = (r: RsvpRow) => ({
   id: r.id,
-  side: r.side,
+  side: fromKo(SIDE_KO, r.side),
   name: r.name,
-  attending: r.attending === 1,
+  attending: r.attending === ATTEND_KO.yes,
   companionCount: r.companion_count,
   totalCount: r.total_count,
-  meal: r.meal,
-  shuttle: r.shuttle ?? null,
+  meal: r.meal ? fromKo(MEAL_KO, r.meal) : null,
+  shuttle: r.shuttle && r.shuttle !== SHUTTLE_NONE_KO ? fromKo(SHUTTLE_KO, r.shuttle) : null,
   message: r.message ?? undefined,
   createdAt: r.created_at,
   updatedAt: r.updated_at,
@@ -141,13 +164,14 @@ export async function createRsvp(req: Request, env: Env) {
   const id = crypto.randomUUID();
   const editToken = randomToken();
   const now = new Date().toISOString();
+  const v = toDbValues(input);
   // 토큰 원문은 응답으로 한 번만 내려주고, DB 에는 해시만 저장 (비밀번호 저장과 같은 원리)
   const row = await db
     .prepare(
       `INSERT INTO rsvp (id, side, name, attending, companion_count, total_count, meal, shuttle, message, edit_token_hash, ip_hash, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *`,
     )
-    .bind(id, input.side, input.name, input.attending ? 1 : 0, input.companionCount, input.totalCount, input.meal, input.shuttle, input.message, await sha256Hex(editToken), ip, now, now)
+    .bind(id, v.side, input.name, v.attending, input.companionCount, input.totalCount, v.meal, v.shuttle, input.message, await sha256Hex(editToken), ip, now, now)
     .first<RsvpRow>();
 
   return ok({ ...toDto(row!), editToken }, 201);
@@ -164,12 +188,13 @@ export async function updateRsvp(req: Request, env: Env, id: string) {
     throw new HttpError(403, { code: 'FORBIDDEN', message: '수정 권한이 없습니다. 새로고침했다면 새로 응답해 주세요.' });
   }
 
+  const v = toDbValues(input);
   const row = await db
     .prepare(
       `UPDATE rsvp SET side = ?, name = ?, attending = ?, companion_count = ?, total_count = ?, meal = ?, shuttle = ?, message = ?, updated_at = ?
        WHERE id = ? RETURNING *`,
     )
-    .bind(input.side, input.name, input.attending ? 1 : 0, input.companionCount, input.totalCount, input.meal, input.shuttle, input.message, new Date().toISOString(), id)
+    .bind(v.side, input.name, v.attending, input.companionCount, input.totalCount, v.meal, v.shuttle, input.message, new Date().toISOString(), id)
     .first<RsvpRow>();
 
   return ok(toDto(row!));
