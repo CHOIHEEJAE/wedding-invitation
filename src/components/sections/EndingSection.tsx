@@ -5,7 +5,6 @@ import { useShare } from '../../hooks/useShare';
 import { Button } from '../common/Button';
 import { Reveal } from '../common/Reveal';
 import { SmartImage } from '../common/SmartImage';
-import { BowingCouple } from '../cinematic/BowingCouple';
 
 /** SECTION 15. 엔딩 — 달빛 남색 위에서 전하는 감사 인사 (배경 그림 없이 단색 톤) */
 export function EndingSection() {
@@ -62,11 +61,7 @@ export function EndingSection() {
         </Reveal>
       </div>
 
-      <Reveal className="mx-auto mt-14 w-[min(62%,240px)]">
-        <BowingCouple className="h-auto w-full" />
-      </Reveal>
-
-      <p className="relative mt-6 text-center font-latin text-[11px] tracking-[0.3em] text-hanji/35">사랑을 담아 · {weddingText.dotDate}</p>
+      <p className="relative mt-14 text-center font-latin text-[11px] tracking-[0.3em] text-hanji/35">사랑을 담아 · {weddingText.dotDate}</p>
     </section>
   );
 }

@@ -57,3 +57,16 @@
 .opening-prompt {
   top: calc(50% + clamp(28px, 4.5vmin, 39px) + 18px);
 }
+
+/* 아래 편지지 안, 매듭·'청첩장 열기' 문구 아래에 놓이는 인형 그림 */
+.opening-dolls {
+  position: absolute;
+  left: 50%;
+  top: calc(clamp(28px, 4.5vmin, 39px) + 64px);
+  height: min(19svh, calc(100% - clamp(28px, 4.5vmin, 39px) - 96px), 160px);
+  width: auto;
+  transform: translateX(-50%);
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 10px 12px #4a3a2a26);
+}

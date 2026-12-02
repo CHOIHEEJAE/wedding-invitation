@@ -16,14 +16,10 @@ export function FAQSection() {
           <AccordionItem
             key={item.question}
             header={
-              <span className="flex gap-3 py-1 text-[15px] text-ink">
-                <span className="shrink-0 font-serif text-[15px] leading-snug text-crimson">문</span>
-                <span className="leading-snug">{item.question}</span>
-              </span>
+              <span className="block py-1 text-[15px] leading-snug text-ink">{item.question}</span>
             }
           >
-            <div className="flex gap-3 pb-5 pr-6">
-              <span className="shrink-0 font-serif text-[15px] leading-[1.8] text-gold">답</span>
+            <div className="pb-5 pr-6">
               <div className="break-keep text-[14px] leading-[1.8] text-ink-soft">
                 {splitSentences(item.answer).map((line, i) => (
                   <p key={i}>{line}</p>

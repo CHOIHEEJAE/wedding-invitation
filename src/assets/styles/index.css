@@ -315,20 +315,3 @@
   }
 }
 
-/* 하단 신랑·신부 인사 일러스트: 번갈아 고개를 숙였다 든다 */
-@keyframes bow-head {
-  0%, 55%, 100% { transform: rotate(0deg) translateY(0); }
-  20%, 35% { transform: rotate(0deg) translateY(4px) scaleY(0.94); }
-}
-@keyframes bow-body {
-  0%, 55%, 100% { transform: scaleY(1); }
-  20%, 35% { transform: scaleY(0.975); }
-}
-.bow-figure { animation: bow-body 4.8s ease-in-out infinite; }
-.bow-figure .bow-head { animation: bow-head 4.8s ease-in-out infinite; }
-.bow-figure--late,
-.bow-figure--late .bow-head { animation-delay: 0.35s; }
-@media (prefers-reduced-motion: reduce) {
-  .bow-figure,
-  .bow-figure .bow-head { animation: none; }
-}
