@@ -1,40 +1,100 @@
 import { ChevronDown } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useId, useState } from 'react';
 import { weddingConfig } from '../../config/wedding.config';
+import type { CeremonyStep } from '../../types/wedding';
+import { Reveal } from '../common/Reveal';
 import { Section, SectionHeading } from '../common/Section';
 
-/** SECTION 11. 예식 순서 — 한지 위 세로 타임라인. 식순이 비어 있으면 '추후 안내' 문구를 보여 준다. */
+/** 순서지 한 항목. steps(세부 식순)가 있으면 제목 줄 전체가 펼치기 버튼이 된다. */
+function ProgramItem({ item }: { item: CeremonyStep }) {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const hasSteps = !!item.steps?.length;
+
+  const titleRow = (
+    <>
+      <span className="font-latin text-[15px] tracking-wider text-gold tabular-nums">{item.time}</span>
+      <span className="mx-2.5 h-3.5 w-px bg-gold/50" aria-hidden="true" />
+      <span className="font-serif text-[17px] font-medium text-ink">{item.title}</span>
+    </>
+  );
+
+  return (
+    <li className="py-7 first:pt-0 last:pb-0">
+      {hasSteps ? (
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={() => setOpen((v) => !v)}
+          className="mx-auto flex min-h-11 items-center justify-center rounded-full px-3 hover:bg-hanji-light/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold"
+        >
+          {titleRow}
+          <ChevronDown
+            size={18}
+            aria-hidden="true"
+            className={`ml-2 text-gold transition-transform duration-300 ${open ? 'rotate-180' : '-rotate-90'}`}
+          />
+          <span className="sr-only">{open ? ' 세부 식순 접기' : ' 세부 식순 펼치기'}</span>
+        </button>
+      ) : (
+        <p className="flex min-h-11 items-center justify-center">{titleRow}</p>
+      )}
+
+      {item.lines && item.lines.length > 0 && (
+        <div className="mt-3 font-serif text-[14.5px] leading-[2] text-ink-soft">
+          {item.lines.map((line, i) => (
+            <p key={i}>{line}</p>
+          ))}
+        </div>
+      )}
+
+      {hasSteps && (
+        <AnimatePresence initial={false}>
+          {open && (
+            <motion.div
+              id={panelId}
+              key="steps"
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.3, ease: 'easeOut' }}
+              className="overflow-hidden"
+            >
+              <ol className="mx-auto mt-5 max-w-[260px] rounded-sm border border-gold/40 bg-hanji-light/60 px-5 py-4 text-left">
+                {item.steps!.map((step, i) => (
+                  <li key={i} className="flex items-baseline gap-3 py-1.5 font-serif text-[15px] text-ink">
+                    <span className="w-5 shrink-0 text-right font-latin text-[13px] text-gold tabular-nums">{i + 1}</span>
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ol>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      )}
+    </li>
+  );
+}
+
+/** 미니 순서지 — 모시는 말씀 바로 아래. 혼례식 항목의 화살표를 누르면 세부 식순이 펼쳐진다. */
 export function CeremonySection() {
   const { ceremony } = weddingConfig;
   return (
     <Section id="ceremony">
-      <div className="relative">
-        <SectionHeading eyebrow="Ceremony" title="예식 순서" />
-        <details className="group mx-auto max-w-[340px] text-center">
-          <summary className="mx-auto inline-flex min-h-12 cursor-pointer list-none items-center justify-center gap-2 rounded-full border border-gold/70 bg-hanji-light/70 px-5 text-[14px] font-medium text-ink hover:bg-hanji-light [&::-webkit-details-marker]:hidden">
-            <span className="group-open:hidden">예식 순서 보기</span>
-            <span className="hidden group-open:inline">예식 순서 접기</span>
-            <ChevronDown size={16} aria-hidden="true" className="transition-transform group-open:rotate-180" />
-          </summary>
-          {ceremony.length === 0 ? (
-            <p className="mt-6 font-serif text-[16px] leading-relaxed text-ink-soft">
-              식순은 확정되는 대로 안내드리겠습니다.
-            </p>
-          ) : (
-            <ol className="relative mt-6 text-left before:absolute before:bottom-3 before:left-[76.5px] before:top-3 before:w-px before:bg-gold/40">
-              {ceremony.map((step, i) => (
-                <li key={i} className="relative flex gap-6 pb-6 last:pb-0">
-                  <span className="w-12 shrink-0 pt-0.5 text-right font-latin text-[17px] tracking-wider text-gold tabular-nums">{step.time}</span>
-                  <span className="relative z-10 mt-2 h-2.5 w-2.5 shrink-0 rotate-45 border border-gold bg-hanji" aria-hidden="true" />
-                  <div className="min-w-0">
-                    <p className="font-serif text-[17px] text-ink">{step.title}</p>
-                    {step.description && <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">{step.description}</p>}
-                  </div>
-                </li>
-              ))}
-            </ol>
-          )}
-        </details>
-      </div>
+      <SectionHeading eyebrow="Program" title="미니 순서지" />
+      {ceremony.length === 0 ? (
+        <p className="text-center font-serif text-[16px] leading-relaxed text-ink-soft">순서는 확정되는 대로 안내드리겠습니다.</p>
+      ) : (
+        <Reveal delay={0.1}>
+          <ol className="mx-auto max-w-[340px] divide-y divide-gold/25 text-center">
+            {ceremony.map((item, i) => (
+              <ProgramItem key={i} item={item} />
+            ))}
+          </ol>
+        </Reveal>
+      )}
     </Section>
   );
 }

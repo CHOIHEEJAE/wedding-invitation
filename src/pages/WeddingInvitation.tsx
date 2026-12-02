@@ -24,6 +24,7 @@ import { WeddingScheduleSection } from '../components/sections/WeddingScheduleSe
 /** 커버와 엔딩 사이에 놓이는 본문 섹션 (이야기 순서 = 낮 → 해 질 녘) */
 const STORY_FLOW: [keyof SectionToggles, ComponentType][] = [
   ['invitation', InvitationSection],
+  ['ceremony', CeremonySection],
   ['profile', CoupleProfileSection],
   ['story', OurStorySection],
   ['gallery', GallerySection],
@@ -31,7 +32,6 @@ const STORY_FLOW: [keyof SectionToggles, ComponentType][] = [
   ['rsvp', RSVPSection],
   ['location', LocationSection],
   ['transport', TransportSection],
-  ['ceremony', CeremonySection],
   ['account', AccountSection],
   ['guestbook', GuestbookSection],
   ['faq', FAQSection],

@@ -117,11 +117,15 @@ export interface TransportInfo {
   shuttle: { enabled: boolean; blocks: TransportBlock[] };
 }
 
+/** 미니 순서지 한 항목 */
 export interface CeremonyStep {
-  /** 'HH:MM'. 미정이면 빈 문자열 */
+  /** '12:00' 또는 '12:10 ~ 14:30' 같은 시간 표기 */
   time?: string;
   title: string;
-  description?: string;
+  /** 설명 문구. 한 줄씩 그대로 줄바꿈해서 보여 준다 */
+  lines?: string[];
+  /** 세부 식순. 있으면 제목 오른쪽에 화살표가 생기고, 누르면 펼쳐진다 */
+  steps?: string[];
 }
 
 export interface BankAccount {

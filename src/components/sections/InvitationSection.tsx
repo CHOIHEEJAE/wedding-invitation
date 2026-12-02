@@ -45,7 +45,7 @@ export function InvitationSection() {
         </div>
       </Reveal>
 
-      <Reveal delay={0.1} className="mx-auto mt-12 max-w-[320px] text-center font-serif text-[15.5px] leading-[2.15] tracking-[0.02em] text-ink">
+      <Reveal delay={0.1} className="mx-auto mt-12 max-w-[400px] text-center font-serif text-[clamp(13px,3.5vw,15.5px)] leading-[2.15] [word-break:keep-all] text-ink">
         {invitation.lines.map((line, i) => (line ? <p key={i}>{line}</p> : <div key={i} className="h-6" aria-hidden="true" />))}
       </Reveal>
 
