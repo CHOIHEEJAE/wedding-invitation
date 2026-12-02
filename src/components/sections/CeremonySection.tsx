@@ -1,5 +1,4 @@
 import { ChevronDown } from 'lucide-react';
-import { AnimatePresence, motion } from 'framer-motion';
 import { useId, useState } from 'react';
 import { weddingConfig } from '../../config/wedding.config';
 import type { CeremonyStep } from '../../types/wedding';
@@ -34,7 +33,7 @@ function ProgramItem({ item }: { item: CeremonyStep }) {
           <ChevronDown
             size={18}
             aria-hidden="true"
-            className={`ml-2 text-gold transition-transform duration-300 ${open ? 'rotate-180' : '-rotate-90'}`}
+            className={`ml-2 text-gold transition-transform duration-300 ${open ? 'rotate-180' : 'rotate-0'}`}
           />
           <span className="sr-only">{open ? ' 세부 식순 접기' : ' 세부 식순 펼치기'}</span>
         </button>
@@ -51,28 +50,23 @@ function ProgramItem({ item }: { item: CeremonyStep }) {
       )}
 
       {hasSteps && (
-        <AnimatePresence initial={false}>
-          {open && (
-            <motion.div
-              id={panelId}
-              key="steps"
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.3, ease: 'easeOut' }}
-              className="overflow-hidden"
-            >
-              <ol className="mx-auto mt-5 max-w-[260px] rounded-sm border border-gold/40 bg-hanji-light/60 px-5 py-4 text-left">
-                {item.steps!.map((step, i) => (
-                  <li key={i} className="flex items-baseline gap-3 py-1.5 font-serif text-[15px] text-ink">
-                    <span className="w-5 shrink-0 text-right font-latin text-[13px] text-gold tabular-nums">{i + 1}</span>
-                    <span>{step}</span>
-                  </li>
-                ))}
-              </ol>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        // 높이 애니메이션은 CSS grid(0fr → 1fr)로 처리: 매 프레임 JS 높이 측정이 없어 모바일에서 화면이 덜컹이지 않는다
+        <div
+          id={panelId}
+          className={`grid [overflow-anchor:none] transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
+          inert={!open}
+        >
+          <div className="min-h-0 overflow-hidden">
+            <ol className="mx-auto mt-5 max-w-[260px] rounded-sm border border-gold/40 bg-hanji-light/60 px-5 py-4 text-left">
+              {item.steps!.map((step, i) => (
+                <li key={i} className="flex items-baseline gap-3 py-1.5 font-serif text-[15px] text-ink">
+                  <span className="w-5 shrink-0 text-right font-latin text-[13px] text-gold tabular-nums">{i + 1}</span>
+                  <span>{step}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
       )}
     </li>
   );
