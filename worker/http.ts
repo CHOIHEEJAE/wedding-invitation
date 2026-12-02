@@ -33,12 +33,12 @@ export class HttpError extends Error {
 const MAX_BODY_BYTES = 4 * 1024;
 
 /** JSON 본문 읽기: Content-Type·크기 제한을 먼저 확인한다. */
-export async function readJson(req: Request): Promise<unknown> {
+export async function readJson(req: Request, maxBytes = MAX_BODY_BYTES): Promise<unknown> {
   if (!(req.headers.get('Content-Type') ?? '').includes('application/json')) {
     throw new HttpError(415, { code: 'UNSUPPORTED_MEDIA_TYPE', message: 'JSON 형식으로 보내 주세요.' });
   }
   const text = await req.text();
-  if (new TextEncoder().encode(text).byteLength > MAX_BODY_BYTES) {
+  if (new TextEncoder().encode(text).byteLength > maxBytes) {
     throw new HttpError(413, { code: 'PAYLOAD_TOO_LARGE', message: '요청 내용이 너무 깁니다.' });
   }
   try {

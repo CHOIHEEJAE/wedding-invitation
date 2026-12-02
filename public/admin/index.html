@@ -36,6 +36,18 @@
   button.del { white-space:nowrap; height:30px; padding:0 10px; font-size:13px; }
   button:disabled { opacity:.5; cursor:default; }
   [hidden] { display:none !important; }
+  form.edit { display:block; }
+  .edit { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:4px 14px 14px; }
+  .edit h3 { font-size:14px; margin:16px 0 6px; color:var(--soft); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:8px 12px; }
+  .row { display:grid; grid-template-columns:110px repeat(3, minmax(0,1fr)); gap:6px; align-items:center; margin:6px 0; }
+  .row > span, .grid label > span { color:var(--soft); font-size:13px; }
+  .grid label { display:flex; flex-direction:column; gap:2px; }
+  .edit input { flex:none; width:100%; height:38px; }
+  .edit input.bad { border-color:var(--accent); }
+  @media (max-width: 560px) { .row { grid-template-columns:1fr 1fr; } .row > span { grid-column:1 / -1; margin-top:6px; } }
+  .save { display:flex; gap:10px; align-items:center; justify-content:flex-end; margin-top:14px; flex-wrap:wrap; }
+  .okmsg { color:var(--soft); }
 </style>
 </head>
 <body>
@@ -49,6 +61,22 @@
   <p class="err" id="err" hidden></p>
 
   <section id="result" hidden>
+    <h2>청첩장 내용 수정</h2>
+    <p class="no" style="margin:0 0 8px">저장하면 재배포 없이 청첩장에 바로 반영됩니다. 모르는 칸은 비워 두면 이름만 보이고 버튼은 꺼집니다.</p>
+    <form class="edit" id="contentForm" novalidate>
+      <h3>연락처</h3>
+      <div class="grid" id="contacts"></div>
+      <h3>마음 전하실 곳 (계좌)</h3>
+      <div id="accounts"></div>
+      <h3>셔틀버스 (모두 비우면 "확정되는 대로 안내드리겠습니다." 표시)</h3>
+      <div id="shuttle"></div>
+      <div class="save">
+        <span id="saveMsg" class="okmsg"></span>
+        <button type="submit" id="saveBtn">저장</button>
+      </div>
+      <p class="err" id="saveErr" hidden></p>
+    </form>
+
     <h2>참석 응답</h2>
     <div class="cards" id="cards"></div>
     <div class="bar">
@@ -162,11 +190,98 @@
     catch (e) { $('gbErr').textContent = e.message; $('gbErr').hidden = false; }
   }
 
+  // ── 청첩장 내용(연락처·계좌·셔틀) ──
+  const SIDES = [['groom', '신랑'], ['bride', '신부']];
+  const PHONES = [['self', ''], ['father', ' 아버지'], ['mother', ' 어머니']];
+  // 서버 CONTENT_LIMITS(src/config/siteContent.ts)와 맞춘다
+  const LIM = { holder: 20, bank: 20, number: 30, time: 40, place: 60, note: 120 };
+  let content = null;
+
+  function input(field, value, placeholder, max, type = 'text') {
+    const i = el('input'); i.type = type; i.value = value || ''; i.placeholder = placeholder; i.dataset.field = field;
+    if (max) i.maxLength = max;
+    i.setAttribute('aria-label', placeholder);
+    return i;
+  }
+
+  function renderContent(data) {
+    content = data.content;
+    const contacts = $('contacts'); contacts.replaceChildren();
+    for (const [side, label] of SIDES) {
+      for (const [k, suffix] of PHONES) {
+        const l = el('label'); l.append(el('span', label + suffix), input('contacts.' + side + '.' + k, content.contacts[side][k], '010-0000-0000', 20, 'tel'));
+        contacts.append(l);
+      }
+    }
+    const accounts = $('accounts'); accounts.replaceChildren();
+    for (const [side] of SIDES) {
+      content.accounts[side].forEach((a, i) => {
+        const f = 'accounts.' + side + '.' + i + '.';
+        const row = el('div', undefined, 'row');
+        row.append(el('span', a.relation), input(f + 'holder', a.holder, '예금주', LIM.holder), input(f + 'bank', a.bank, '은행', LIM.bank), input(f + 'number', a.number, '계좌번호', LIM.number));
+        accounts.append(row);
+      });
+    }
+    const shuttle = $('shuttle'); shuttle.replaceChildren();
+    content.shuttle.forEach((st, i) => {
+      const f = 'shuttle.' + i + '.';
+      const row = el('div', undefined, 'row');
+      row.append(el('span', st.region + ' 출발'), input(f + 'time', st.time, '출발 시간 (예: 오전 8시 30분)', LIM.time), input(f + 'place', st.place, '출발 장소', LIM.place), input(f + 'note', st.note, '비고 (선택)', LIM.note));
+      shuttle.append(row);
+    });
+    $('saveMsg').textContent = data.updatedAt ? '마지막 저장: ' + fmt(data.updatedAt) : '아직 저장한 적 없음 (설정 파일 값 표시 중)';
+  }
+
+  function collect() {
+    const c = JSON.parse(JSON.stringify(content));
+    for (const i of $('contentForm').querySelectorAll('input[data-field]')) {
+      const path = i.dataset.field.split('.');
+      let o = c; for (const k of path.slice(0, -1)) o = o[k];
+      o[path[path.length - 1]] = i.value.trim();
+    }
+    return c;
+  }
+
+  async function loadContent() {
+    try { renderContent((await (await fetch('/api/v1/wedding/content', { cache: 'no-store' })).json()).data); }
+    catch { $('saveErr').textContent = '청첩장 내용을 불러오지 못했습니다.'; $('saveErr').hidden = false; }
+  }
+
+  $('contentForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!content) return;
+    $('saveErr').hidden = true;
+    for (const i of $('contentForm').querySelectorAll('input.bad')) i.classList.remove('bad');
+    $('saveBtn').disabled = true;
+    try {
+      const res = await fetch('/api/v1/admin/content', {
+        method: 'PUT', cache: 'no-store',
+        headers: { Authorization: 'Bearer ' + store.get(), 'Content-Type': 'application/json' },
+        body: JSON.stringify(collect()),
+      });
+      const body = await res.json().catch(() => null);
+      if (!res.ok || !body || !body.success) {
+        const err = (body && body.error) || {};
+        for (const fe of err.fieldErrors || []) {
+          const i = $('contentForm').querySelector('input[data-field="' + fe.field + '"]');
+          if (i) i.classList.add('bad');
+        }
+        const first = $('contentForm').querySelector('input.bad'); if (first) first.focus();
+        if (res.status === 401) store.set('');
+        throw new Error(err.message || '저장에 실패했습니다 (' + res.status + ')');
+      }
+      renderContent(body.data);
+      $('saveMsg').textContent = '저장했습니다. ' + $('saveMsg').textContent;
+    } catch (e) { $('saveErr').textContent = e.message; $('saveErr').hidden = false; }
+    finally { $('saveBtn').disabled = false; }
+  });
+
   async function load() {
     showError('');
     try { render((await (await call()).json()).data); }
     catch (e) { $('result').hidden = true; showError(e.message); return; }
     loadGuestbook();
+    loadContent();
   }
 
   $('login').addEventListener('submit', (e) => { e.preventDefault(); store.set($('token').value.trim()); $('token').value = ''; load(); });

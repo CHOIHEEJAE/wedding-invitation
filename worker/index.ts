@@ -4,6 +4,7 @@
  * 나머지(HTML·JS·이미지)는 Worker 를 거치지 않고 정적 에셋으로 바로 응답된다.
  */
 import { listRsvp } from './admin';
+import { getContent, putContent } from './content';
 import type { Env } from './env';
 import { adminDeleteGuestbook, adminListGuestbook, createGuestbook, deleteGuestbook, listGuestbook } from './guestbook';
 import { assertSameOrigin, fail, HttpError, ok } from './http';
@@ -22,6 +23,10 @@ const routes: Route[] = [
   { method: 'POST', pattern: /^\/api\/v1\/wedding\/rsvp$/, handler: (req, env) => createRsvp(req, env) },
   { method: 'PUT', pattern: /^\/api\/v1\/wedding\/rsvp\/([0-9a-f-]{36})$/, handler: (req, env, _q, [id]) => updateRsvp(req, env, id) },
   { method: 'GET', pattern: /^\/api\/v1\/admin\/rsvp$/, handler: (req, env, q) => listRsvp(req, env, q) },
+
+  // 연락처·계좌·셔틀 (관리자 입력값, 없으면 설정 파일 값)
+  { method: 'GET', pattern: /^\/api\/v1\/wedding\/content$/, handler: (_req, env) => getContent(env) },
+  { method: 'PUT', pattern: /^\/api\/v1\/admin\/content$/, handler: (req, env) => putContent(req, env) },
 
   { method: 'GET', pattern: /^\/api\/v1\/wedding\/guestbook$/, handler: (_req, env, q) => listGuestbook(env, q) },
   { method: 'POST', pattern: /^\/api\/v1\/wedding\/guestbook$/, handler: (req, env) => createGuestbook(req, env) },

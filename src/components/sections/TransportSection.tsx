@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { BusFront, CarFront, ExternalLink, MapPin, TrainFront, type LucideIcon } from 'lucide-react';
 import { useId, useState, type KeyboardEvent } from 'react';
-import { weddingConfig } from '../../config/wedding.config';
+import { useWeddingConfig } from '../../hooks/useWeddingConfig';
 import type { TransitRouteSearch, TransportBlock, TransportInfo } from '../../types/wedding';
 import { cn } from '../../utils/cn';
 import { kakaoTransitLink } from '../../utils/mapLinks';
@@ -82,7 +82,7 @@ function RouteSearch({ search }: { search: TransitRouteSearch }) {
 
 /** SECTION 10. 교통편 안내 — 탭 (비활성화된 탭은 숨김, 내용이 빈 탭은 '추후 안내' 문구) */
 export function TransportSection() {
-  const { transport } = weddingConfig;
+  const { transport } = useWeddingConfig();
   const tabs = TABS.filter((t) => transport[t.key].enabled);
   const [active, setActive] = useState(tabs[0]?.key);
   const baseId = useId();

@@ -1,5 +1,5 @@
 import { MessageSquare, Phone } from 'lucide-react';
-import { weddingConfig } from '../../config/wedding.config';
+import { useWeddingConfig } from '../../hooks/useWeddingConfig';
 import type { Contact, Person } from '../../types/wedding';
 import { smsHref, telHref } from '../../utils/phone';
 import { Modal } from '../common/Modal';
@@ -51,7 +51,7 @@ function ContactGroup({ title, contacts, accent }: { title: string; contacts: Co
 
 /** 양가 혼주(및 신랑·신부) 연락처 */
 export function ParentContactModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { groom, bride } = weddingConfig;
+  const { groom, bride } = useWeddingConfig();
   return (
     <Modal open={open} onClose={onClose} title="연락하기">
       <div className="space-y-7">

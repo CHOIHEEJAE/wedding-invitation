@@ -1,6 +1,6 @@
 import { MessageSquare, Phone, Users } from 'lucide-react';
 import { useState } from 'react';
-import { weddingConfig } from '../../config/wedding.config';
+import { useWeddingConfig } from '../../hooks/useWeddingConfig';
 import type { Person } from '../../types/wedding';
 import { cn } from '../../utils/cn';
 import { smsHref, telHref } from '../../utils/phone';
@@ -59,7 +59,7 @@ function Profile({ person, label, accent, reverse, fallback }: { person: Person;
 
 /** SECTION 04. 신랑·신부 소개 — 오후 햇살이 비스듬히 드는 마루 */
 export function CoupleProfileSection() {
-  const { groom, bride } = weddingConfig;
+  const { groom, bride } = useWeddingConfig();
   const [open, setOpen] = useState(false);
   return (
     <Section id="profile">

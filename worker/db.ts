@@ -45,6 +45,13 @@ const SCHEMA = [
     created_at  TEXT NOT NULL
   )`,
   `CREATE INDEX IF NOT EXISTS idx_auth_failure_ip_created ON auth_failure (ip_hash, created_at)`,
+
+  // 관리자 페이지에서 고치는 청첩장 내용(연락처·계좌·셔틀). key 'main' 한 행에 JSON 으로 저장 (worker/content.ts)
+  `CREATE TABLE IF NOT EXISTS site_content (
+    key         TEXT PRIMARY KEY,
+    value       TEXT NOT NULL,
+    updated_at  TEXT NOT NULL
+  )`,
 ];
 
 /**

@@ -1,5 +1,5 @@
 import { Copy } from 'lucide-react';
-import { weddingConfig } from '../../config/wedding.config';
+import { useWeddingConfig } from '../../hooks/useWeddingConfig';
 import type { BankAccount } from '../../types/wedding';
 import { copyText } from '../../utils/clipboard';
 import { AccordionItem } from '../common/Accordion';
@@ -42,7 +42,7 @@ function AccountRow({ account }: { account: BankAccount }) {
 
 /** SECTION 12. 마음 전하실 곳 */
 export function AccountSection() {
-  const { accounts } = weddingConfig;
+  const { accounts } = useWeddingConfig();
   const groups = [
     { key: 'groom' as const, label: '신랑 측 계좌번호', dot: 'bg-pine' },
     { key: 'bride' as const, label: '신부 측 계좌번호', dot: 'bg-crimson' },
