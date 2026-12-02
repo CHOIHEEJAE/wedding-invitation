@@ -6,7 +6,7 @@ import { rsvpApi } from '../../api/rsvpApi';
 import { weddingConfig } from '../../config/wedding.config';
 import { SHUTTLE_REGION_LABEL, type MealOption, type RsvpRequest, type RsvpResponse, type ShuttleRegion } from '../../types/api';
 import { cn } from '../../utils/cn';
-import { LIMITS, sanitizeText, validateRsvp, type RsvpErrors, type RsvpFormValues } from '../../utils/validation';
+import { charLength, clipChars, LIMITS, sanitizeText, validateRsvp, type RsvpErrors, type RsvpFormValues } from '../../utils/validation';
 import { Button } from '../common/Button';
 import { MockNotice } from '../common/MockNotice';
 import { Modal } from '../common/Modal';
@@ -313,8 +313,7 @@ export function RSVPSection() {
                   inputMode="text"
                   autoComplete="name"
                   value={values.name}
-                  maxLength={LIMITS.name}
-                  onChange={(e) => set('name', e.target.value)}
+                  onChange={(e) => set('name', clipChars(e.target.value, LIMITS.name))}
                   placeholder="성함을 입력해 주세요"
                   aria-invalid={Boolean(errors.name)}
                   className="h-12 w-full rounded-xl border border-hanji-deep bg-white/70 px-4 text-[16px] text-ink outline-none transition placeholder:text-ink-soft/60 focus:border-gold"
@@ -394,11 +393,10 @@ export function RSVPSection() {
                 </Field>
               </div>
 
-              <Field label="전하고 싶은 말 (선택)" hint={<span className="text-[12px] tabular-nums text-ink-soft">{values.message.length}/{LIMITS.rsvpMessage}</span>}>
+              <Field label="전하고 싶은 말 (선택)" hint={<span className="text-[12px] tabular-nums text-ink-soft">{charLength(values.message)}/{LIMITS.rsvpMessage}</span>}>
                 <textarea
                   value={values.message}
-                  maxLength={LIMITS.rsvpMessage}
-                  onChange={(e) => set('message', e.target.value)}
+                  onChange={(e) => set('message', clipChars(e.target.value, LIMITS.rsvpMessage))}
                   rows={3}
                   placeholder="신랑·신부에게 전할 말을 남겨 주세요"
                   className="w-full resize-none rounded-xl border border-hanji-deep bg-white/70 px-4 py-3 text-[16px] leading-relaxed text-ink outline-none transition placeholder:text-ink-soft/60 focus:border-gold"

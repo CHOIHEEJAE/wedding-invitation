@@ -35,3 +35,15 @@ describe('validation', () => {
     expect(sanitizeText('가나다라', 2)).toBe('가나');
   });
 });
+
+describe('이모지 글자 수', () => {
+  it('이모지를 한 글자로 센다 (서버 [...s].length 와 같은 기준)', async () => {
+    const { charLength, clipChars, sanitizeText, validateGuestbook } = await import('./validation');
+    expect(charLength('축하해요😊🎉❤️')).toBe(8);
+    expect(clipChars('가😊나', 2)).toBe('가😊');
+    // 반쪽 이모지(깨진 글자)가 생기지 않는다
+    expect(sanitizeText('😊'.repeat(5), 3)).toBe('😊😊😊');
+    expect(validateGuestbook({ name: '하객👨‍👩‍👧', message: '😊'.repeat(300), password: '1234' })).toEqual({});
+    expect(validateGuestbook({ name: '하객', message: '😊'.repeat(301), password: '1234' }).message).toBeTruthy();
+  });
+});

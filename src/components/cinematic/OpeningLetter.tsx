@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'react';
 import { weddingConfig } from '../../config/wedding.config';
 import { useScrollLock } from '../../hooks/useScrollLock';
 import wovenKnot from './woven-knot.webp';
-import coupleDolls from './couple-dolls.webp';
 import './opening-letter.css';
 
 const STORAGE_KEY = 'wedding:opening-seen';
@@ -110,10 +109,7 @@ export function OpeningLetter({ onReveal }: { onReveal: () => void }) {
         initial={false}
         animate={{ y: opening ? ['0%', '1.2%', '108%'] : '0%' }}
         transition={PANEL_TRANSITION}
-      >
-        {/* 매듭 아래 빈 자리: 혼례복 신랑·신부 인형 (아래 편지지와 함께 열린다) */}
-        <img src={coupleDolls} width={526} height={560} alt="" draggable={false} decoding="async" className="opening-dolls" />
-      </motion.div>
+      />
       <img
         src={wovenKnot}
         width={287}

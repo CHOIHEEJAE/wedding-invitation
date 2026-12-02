@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { ApiError } from '../../api/apiClient';
 import { guestbookApi } from '../../api/guestbookApi';
 import type { GuestbookEntry } from '../../types/api';
-import { LIMITS, sanitizeText, validateGuestbook } from '../../utils/validation';
+import { charLength, clipChars, LIMITS, sanitizeText, validateGuestbook } from '../../utils/validation';
 import { Button } from '../common/Button';
 import { Modal } from '../common/Modal';
 
@@ -86,8 +86,7 @@ export function GuestbookWriteModal({ open, onClose, onCreated }: Props) {
             id="gb-name"
             data-autofocus
             value={name}
-            maxLength={LIMITS.name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) => setName(clipChars(e.target.value, LIMITS.name))}
             autoComplete="name"
             aria-invalid={Boolean(errors.name)}
             className="h-12 w-full rounded-xl border border-hanji-deep bg-white/70 px-4 text-[16px] outline-none focus:border-gold"
@@ -101,14 +100,13 @@ export function GuestbookWriteModal({ open, onClose, onCreated }: Props) {
               축하 메시지 <span className="text-crimson">*</span>
             </label>
             <span className="text-[12px] tabular-nums text-ink-soft">
-              {message.length}/{LIMITS.guestbookMessage}
+              {charLength(message)}/{LIMITS.guestbookMessage}
             </span>
           </div>
           <textarea
             id="gb-message"
             value={message}
-            maxLength={LIMITS.guestbookMessage}
-            onChange={(e) => setMessage(e.target.value)}
+            onChange={(e) => setMessage(clipChars(e.target.value, LIMITS.guestbookMessage))}
             rows={5}
             aria-invalid={Boolean(errors.message)}
             className="w-full resize-none rounded-xl border border-hanji-deep bg-white/70 px-4 py-3 text-[16px] leading-relaxed outline-none focus:border-gold"
