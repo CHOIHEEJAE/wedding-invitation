@@ -100,6 +100,8 @@ export interface TransportBlock {
   lines: string[];
   /** 지하철 호선 색상 배지 등에 사용 (선택) */
   badges?: { label: string; color: string }[];
+  /** 안내 아래에 붙는 외부 링크 버튼 (선택). 예: 근처 주차장 지도 */
+  link?: { label: string; url: string };
 }
 
 /** 대중교통 탭의 '출발지별 길찾기' 버튼 */

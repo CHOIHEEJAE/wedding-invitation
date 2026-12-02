@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { BusFront, CarFront, ExternalLink, TrainFront, type LucideIcon } from 'lucide-react';
+import { BusFront, CarFront, ExternalLink, MapPin, TrainFront, type LucideIcon } from 'lucide-react';
 import { useId, useState, type KeyboardEvent } from 'react';
 import { weddingConfig } from '../../config/wedding.config';
 import type { TransitRouteSearch, TransportBlock, TransportInfo } from '../../types/wedding';
@@ -33,6 +33,18 @@ function Block({ block }: { block: TransportBlock }) {
           </li>
         ))}
       </ul>
+      {block.link && (
+        <a
+          href={encodeURI(block.link.url)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="ml-3.5 mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-crimson/60 px-4 text-[13px] text-crimson transition hover:bg-crimson/5 active:scale-[0.97]"
+        >
+          <MapPin size={14} strokeWidth={1.5} aria-hidden="true" />
+          {block.link.label}
+          <ExternalLink size={12} strokeWidth={1.5} aria-hidden="true" />
+        </a>
+      )}
     </div>
   );
 }
