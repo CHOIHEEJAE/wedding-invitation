@@ -256,6 +256,7 @@ export function RSVPSection() {
         description={
           <>
             자리 준비를 위해 참석 여부를 알려주세요.
+            <strong className="mt-3 block font-semibold text-ink [word-break:keep-all]">쾌적한 피로연을 위해<br />참석 여부를 ‘꼭’ 체크해 주시길 부탁드립니다.</strong>
             {rsvp.deadlineText && <span className="mt-2 block text-[13px] text-gold">{rsvp.deadlineText}</span>}
           </>
         }
