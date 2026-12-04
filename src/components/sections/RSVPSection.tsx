@@ -3,8 +3,10 @@ import { Check, ChevronDown, Minus, PencilLine, Plus } from 'lucide-react';
 import { useId, useRef, useState, type ReactNode } from 'react';
 import { ApiError } from '../../api/apiClient';
 import { rsvpApi } from '../../api/rsvpApi';
+import { DEFAULT_SHUTTLE_REGIONS } from '../../config/siteContent';
 import { weddingConfig } from '../../config/wedding.config';
-import { SHUTTLE_REGION_LABEL, type MealOption, type RsvpRequest, type RsvpResponse, type ShuttleRegion } from '../../types/api';
+import { useWeddingConfig } from '../../hooks/useWeddingConfig';
+import type { MealOption, RsvpRequest, RsvpResponse, ShuttleRegion } from '../../types/api';
 import { cn } from '../../utils/cn';
 import { charLength, clipChars, LIMITS, sanitizeText, validateRsvp, type RsvpErrors, type RsvpFormValues } from '../../utils/validation';
 import { Button } from '../common/Button';
@@ -16,9 +18,7 @@ import { useToast } from '../common/Toast';
 
 const INITIAL: RsvpFormValues = { side: null, name: '', attending: null, companions: 0, meal: null, shuttleUse: false, shuttleRegion: null, message: '' };
 
-const SHUTTLE_REGIONS = Object.keys(SHUTTLE_REGION_LABEL) as ShuttleRegion[];
-
-const shuttleText = (s: ShuttleRegion | null | undefined) => (s ? `이용 (${SHUTTLE_REGION_LABEL[s]})` : '미이용');
+const shuttleText = (s: ShuttleRegion | null | undefined) => (s ? `이용 (${s})` : '미이용');
 
 const MEAL_LABEL: Record<MealOption, string> = { yes: '식사 예정', no: '식사 안 함', undecided: '미정' };
 
@@ -168,6 +168,8 @@ function Summary({ req }: { req: RsvpRequest }) {
 /** SECTION 08. 참석 여부 전달 (RSVP) */
 export function RSVPSection() {
   const { rsvp, groom, bride } = weddingConfig;
+  // 셔틀 탑승 지역은 관리자에서 추가·삭제한다. 하나도 없으면 셔틀 칸을 숨긴다
+  const shuttleRegions = useWeddingConfig().transport.shuttle.regions ?? [...DEFAULT_SHUTTLE_REGIONS];
   const toast = useToast();
   const formId = useId();
   const panelId = useId();
@@ -361,38 +363,40 @@ export function RSVPSection() {
                 />
               </Field>
 
-              <div className="rounded-xl border border-hanji-deep bg-white/40 p-4">
-                <Field label="셔틀버스 이용 여부" error={errors.shuttleRegion}>
-                  <div className="space-y-2">
-                    <Choice
-                      name="셔틀버스 이용 여부"
-                      value={values.shuttleUse}
-                      onChange={(v) => set('shuttleUse', v)}
-                      disabled={shuttleDisabled}
-                      options={[
-                        { value: false, label: '미이용' },
-                        { value: true, label: '이용' },
-                      ]}
-                    />
-                    {values.shuttleUse && !shuttleDisabled && (
+              {shuttleRegions.length > 0 && (
+                <div className="rounded-xl border border-hanji-deep bg-white/40 p-4">
+                  <Field label="셔틀버스 이용 여부" error={errors.shuttleRegion}>
+                    <div className="space-y-2">
                       <Choice
-                        name="셔틀버스 탑승 지역"
-                        value={values.shuttleRegion}
-                        onChange={(v) => set('shuttleRegion', v)}
-                        options={SHUTTLE_REGIONS.map((r) => ({ value: r, label: SHUTTLE_REGION_LABEL[r] }))}
+                        name="셔틀버스 이용 여부"
+                        value={values.shuttleUse}
+                        onChange={(v) => set('shuttleUse', v)}
+                        disabled={shuttleDisabled}
+                        options={[
+                          { value: false, label: '미이용' },
+                          { value: true, label: '이용' },
+                        ]}
                       />
-                    )}
-                  </div>
-                  <ol className="mt-2 list-decimal space-y-1 pl-4 break-keep text-[12px] leading-relaxed text-ink-soft">
-                    <li>
-                      원활한 셔틀 대여를 위해 체크해주시면 감사하겠습니다.
-                      <br />
-                      다만 신청 인원이 10인 이하일 경우 셔틀 운행이 어려울 수 있는 점, 너그러운 양해 부탁드립니다.</li>
-                    <li>개별로 오시거나 먼 곳에서 와주시는 귀한 걸음에 감사의 마음을 담아 소정의 답례품을 준비하였습니다.</li>
-                    <li>자세한 셔틀버스 정보는 교통편을 참고 부탁드립니다.</li>
-                  </ol>
-                </Field>
-              </div>
+                      {values.shuttleUse && !shuttleDisabled && (
+                        <Choice
+                          name="셔틀버스 탑승 지역"
+                          value={values.shuttleRegion}
+                          onChange={(v) => set('shuttleRegion', v)}
+                          options={shuttleRegions.map((r) => ({ value: r, label: r }))}
+                        />
+                      )}
+                    </div>
+                    <ol className="mt-2 list-decimal space-y-1 pl-4 break-keep text-[12px] leading-relaxed text-ink-soft">
+                      <li>
+                        원활한 셔틀 대여를 위해 체크해주시면 감사하겠습니다.
+                        <br />
+                        다만 신청 인원이 10인 이하일 경우 셔틀 운행이 어려울 수 있는 점, 너그러운 양해 부탁드립니다.</li>
+                      <li>개별로 오시거나 먼 곳에서 와주시는 귀한 걸음에 감사의 마음을 담아 소정의 답례품을 준비하였습니다.</li>
+                      <li>자세한 셔틀버스 정보는 교통편을 참고 부탁드립니다.</li>
+                    </ol>
+                  </Field>
+                </div>
+              )}
 
               <Field label="전하고 싶은 말 (선택)" hint={<span className="text-[12px] tabular-nums text-ink-soft">{charLength(values.message)}/{LIMITS.rsvpMessage}</span>}>
                 <textarea

@@ -48,6 +48,26 @@
   @media (max-width: 560px) { .row { grid-template-columns:1fr 1fr; } .row > span { grid-column:1 / -1; margin-top:6px; } }
   .save { display:flex; gap:10px; align-items:center; justify-content:flex-end; margin-top:14px; flex-wrap:wrap; }
   .okmsg { color:var(--soft); }
+  .srow { display:grid; grid-template-columns:120px minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.4fr) auto; gap:6px; align-items:center; margin:6px 0; }
+  .srow .icons { display:flex; gap:4px; }
+  .srow .icons button { height:38px; width:34px; padding:0; }
+  @media (max-width: 560px) { .srow { grid-template-columns:1fr 1fr; padding:8px 0; border-top:1px dashed var(--line); } .srow .icons { grid-column:1 / -1; justify-content:flex-end; } }
+  button.add { margin-top:6px; }
+  .photos { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); gap:10px; }
+  .ph { background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; display:flex; flex-direction:column; }
+  .ph .thumb { aspect-ratio:1 / 1; background:var(--bg); position:relative; }
+  .ph .thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+  .ph .tag { position:absolute; left:6px; top:6px; font-size:11px; padding:1px 7px; border-radius:99px; background:rgba(0,0,0,.55); color:#fff; }
+  .ph .tag.on { background:var(--accent); }
+  .ph .body { padding:8px 10px 10px; display:flex; flex-direction:column; gap:4px; flex:1; }
+  .ph .body b { font-size:14px; }
+  .ph .body small { color:var(--soft); font-size:12px; line-height:1.4; }
+  .ph .acts { display:flex; gap:6px; margin-top:auto; padding-top:6px; }
+  .ph .acts button, .ph .acts label { height:32px; font-size:13px; padding:0 10px; flex:1; }
+  .ph .acts label { display:inline-flex; align-items:center; justify-content:center; border-radius:8px; background:var(--accent); color:#fff; cursor:pointer; }
+  .ph .acts label input { display:none; }
+  .ph.busy { opacity:.6; pointer-events:none; }
+  .ph .perr { color:var(--accent); font-size:12px; }
 </style>
 </head>
 <body>
@@ -68,14 +88,20 @@
       <div class="grid" id="contacts"></div>
       <h3>마음 전하실 곳 (계좌)</h3>
       <div id="accounts"></div>
-      <h3>셔틀버스 (모두 비우면 "확정되는 대로 안내드리겠습니다." 표시)</h3>
+      <h3>셔틀버스 출발 지역 (참석 여부의 탑승 지역 선택지가 됩니다. 시간·장소·비고를 모두 비우면 교통편에는 "확정되는 대로 안내드리겠습니다." 표시)</h3>
       <div id="shuttle"></div>
+      <button type="button" class="ghost add" id="addShuttle">+ 출발 지역 추가</button>
       <div class="save">
         <span id="saveMsg" class="okmsg"></span>
         <button type="submit" id="saveBtn">저장</button>
       </div>
       <p class="err" id="saveErr" hidden></p>
     </form>
+
+    <h2>사진</h2>
+    <p class="no" style="margin:0 0 8px">사진을 올리면 1분 안에 청첩장에 반영됩니다. 올린 사진은 긴 변 1600px로 줄여 저장합니다. ‘기본으로’를 누르면 원래 사진으로 돌아갑니다.</p>
+    <p class="err" id="phErr" hidden></p>
+    <div class="photos" id="photos"></div>
 
     <h2>참석 응답</h2>
     <div class="cards" id="cards"></div>
@@ -110,7 +136,6 @@
     set(v) { try { v ? sessionStorage.setItem(KEY, v) : sessionStorage.removeItem(KEY); } catch {} },
   };
   const MEAL = { yes: '예정', no: '안 함', undecided: '미정' };
-  const SHUTTLE = { iksan: '익산', yeouido: '여의도', giheung: '기흥' };
   const fmt = (iso) => new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 
   function el(tag, text, cls) { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
@@ -139,8 +164,8 @@
     card('식사 인원', summary.total.mealYes + '명', '미정 ' + summary.total.mealUndecided + '명');
     if (summary.shuttle) {
       const sh = summary.shuttle;
-      const total = Object.values(sh).reduce((n, s) => n + s.guests, 0);
-      card('셔틀 이용 인원', total + '명', Object.entries(SHUTTLE).map(([k, l]) => l + ' ' + sh[k].guests).join(' · '));
+      const total = sh.reduce((n, s) => n + s.guests, 0);
+      card('셔틀 이용 인원', total + '명', sh.length ? sh.map((s) => s.region + (s.current ? '' : '(삭제됨)') + ' ' + s.guests).join(' · ') : '등록된 지역 없음');
     }
 
     $('count').textContent = '응답 ' + items.length + '건 (최신순)';
@@ -153,7 +178,7 @@
         el('td', i.attending ? '참석' : '불참', i.attending ? '' : 'no'),
         el('td', i.attending ? i.totalCount + '명' : '-'),
         el('td', i.meal ? MEAL[i.meal] : '-'),
-        el('td', i.attending ? (i.shuttle ? SHUTTLE[i.shuttle] : '미이용') : '-', i.shuttle ? '' : 'no'),
+        el('td', i.attending ? (i.shuttle || '미이용') : '-', i.shuttle ? '' : 'no'),
         el('td', i.message || '', 'msg'),
         el('td', fmt(i.createdAt) + (i.updatedAt !== i.createdAt ? ' (수정)' : '')),
       );
@@ -194,7 +219,8 @@
   const SIDES = [['groom', '신랑'], ['bride', '신부']];
   const PHONES = [['self', ''], ['father', ' 아버지'], ['mother', ' 어머니']];
   // 서버 CONTENT_LIMITS(src/config/siteContent.ts)와 맞춘다
-  const LIM = { holder: 20, bank: 20, number: 30, time: 40, place: 60, note: 120 };
+  const LIM = { holder: 20, bank: 20, number: 30, region: 20, time: 40, place: 60, note: 120 };
+  const MAX_SHUTTLE = 10;
   let content = null;
 
   function input(field, value, placeholder, max, type = 'text') {
@@ -222,19 +248,45 @@
         accounts.append(row);
       });
     }
-    const shuttle = $('shuttle'); shuttle.replaceChildren();
-    content.shuttle.forEach((st, i) => {
-      const f = 'shuttle.' + i + '.';
-      const row = el('div', undefined, 'row');
-      row.append(el('span', st.region + ' 출발'), input(f + 'time', st.time, '출발 시간 (예: 오전 8시 30분)', LIM.time), input(f + 'place', st.place, '출발 장소', LIM.place), input(f + 'note', st.note, '비고 (선택)', LIM.note));
-      shuttle.append(row);
-    });
+    renderShuttle(content.shuttle);
     $('saveMsg').textContent = data.updatedAt ? '마지막 저장: ' + fmt(data.updatedAt) : '아직 저장한 적 없음 (설정 파일 값 표시 중)';
   }
 
+  // 셔틀 행은 화면에서 추가·삭제·순서 변경. 저장할 때 화면 순서대로 모은다
+  function shuttleRow(st) {
+    const row = el('div', undefined, 'srow');
+    const btn = (text, label, fn) => { const b = el('button', text, 'ghost'); b.type = 'button'; b.title = label; b.setAttribute('aria-label', label); b.addEventListener('click', fn); return b; };
+    const icons = el('div', undefined, 'icons');
+    icons.append(
+      btn('↑', '위로', () => { if (row.previousElementSibling) row.parentNode.insertBefore(row, row.previousElementSibling); renumber(); }),
+      btn('↓', '아래로', () => { if (row.nextElementSibling) row.parentNode.insertBefore(row.nextElementSibling, row); renumber(); }),
+      btn('✕', '이 지역 삭제', () => { const r = row.querySelector('[data-k=region]').value.trim(); if ((r || row.querySelector('[data-k=place]').value) && !confirm((r || '이') + ' 출발 셔틀을 목록에서 뺄까요? (저장해야 반영됩니다)')) return; row.remove(); renumber(); }),
+    );
+    const f = (k, v, ph, max) => { const i = input('', v, ph, max); i.dataset.k = k; return i; };
+    row.append(f('region', st.region, '출발 지역 (예: 익산)', LIM.region), f('time', st.time, '출발 시간 (예: 오전 8시 30분)', LIM.time), f('place', st.place, '출발 장소', LIM.place), f('note', st.note, '비고 (선택)', LIM.note), icons);
+    return row;
+  }
+  function renumber() {
+    [...$('shuttle').children].forEach((row, i) => { for (const inp of row.querySelectorAll('input')) inp.dataset.field = 'shuttle.' + i + '.' + inp.dataset.k; });
+    $('addShuttle').disabled = $('shuttle').children.length >= MAX_SHUTTLE;
+    if (!$('shuttle').children.length) $('shuttle').append(el('p', '등록된 출발 지역이 없습니다. 참석 여부에서 셔틀 칸이 숨겨집니다.', 'no'));
+    else for (const p of $('shuttle').querySelectorAll('p')) p.remove();
+  }
+  function renderShuttle(list) {
+    const box = $('shuttle'); box.replaceChildren(...list.map(shuttleRow)); renumber();
+  }
+  $('addShuttle').addEventListener('click', () => {
+    for (const p of $('shuttle').querySelectorAll('p')) p.remove();
+    const row = shuttleRow({ region: '', time: '', place: '', note: '' });
+    $('shuttle').append(row); renumber(); row.querySelector('input').focus();
+  });
+
   function collect() {
     const c = JSON.parse(JSON.stringify(content));
-    for (const i of $('contentForm').querySelectorAll('input[data-field]')) {
+    c.shuttle = [...$('shuttle').querySelectorAll('.srow')].map((row) => {
+      const o = {}; for (const i of row.querySelectorAll('input')) o[i.dataset.k] = i.value.trim(); return o;
+    });
+    for (const i of $('contentForm').querySelectorAll('input[data-field]:not([data-k])')) {
       const path = i.dataset.field.split('.');
       let o = c; for (const k of path.slice(0, -1)) o = o[k];
       o[path[path.length - 1]] = i.value.trim();
@@ -282,6 +334,93 @@
     catch (e) { $('result').hidden = true; showError(e.message); return; }
     loadGuestbook();
     loadContent();
+    loadPhotos();
+  }
+
+  // ── 사진 ──
+  const MAX_EDGE = 1600;
+  let maxBytes = 6 * 1024 * 1024;
+
+  function canvasBlob(canvas, type, quality) { return new Promise((r) => canvas.toBlob(r, type, quality)); }
+
+  /** 브라우저에서 줄이고(긴 변 1600px, 공유썸네일은 1200×630 가운데 자르기) webp(안 되면 jpeg)로 바꾼다 */
+  async function prepare(file, slot) {
+    let bmp;
+    try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+    catch { throw new Error('이 사진 형식은 열 수 없습니다. JPG나 PNG로 올려 주세요.'); }
+    let sx = 0, sy = 0, sw = bmp.width, sh = bmp.height, w, h;
+    if (slot.crop) {
+      const ratio = slot.crop.width / slot.crop.height;
+      if (sw / sh > ratio) { sw = Math.round(sh * ratio); sx = Math.round((bmp.width - sw) / 2); }
+      else { sh = Math.round(sw / ratio); sy = Math.round((bmp.height - sh) / 2); }
+      w = slot.crop.width; h = slot.crop.height;
+    } else {
+      const scale = Math.min(1, MAX_EDGE / Math.max(sw, sh));
+      w = Math.round(sw * scale); h = Math.round(sh * scale);
+    }
+    const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext('2d'); ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(bmp, sx, sy, sw, sh, 0, 0, w, h);
+    bmp.close && bmp.close();
+    // 공유썸네일은 카카오톡 호환을 위해 jpeg, 나머지는 webp (Safari 처럼 webp 인코딩이 안 되면 jpeg)
+    let blob = slot.crop ? null : await canvasBlob(canvas, 'image/webp', 0.82);
+    if (!blob || blob.type !== 'image/webp') blob = await canvasBlob(canvas, 'image/jpeg', 0.85);
+    if (!blob) throw new Error('사진을 변환하지 못했습니다.');
+    if (blob.size > maxBytes) throw new Error('줄인 뒤에도 사진이 너무 큽니다.');
+    return { blob, w, h };
+  }
+
+  function photoCard(item) {
+    const card = el('div', undefined, 'ph');
+    const thumb = el('div', undefined, 'thumb');
+    const img = el('img'); img.alt = item.label; img.loading = 'lazy';
+    img.src = '/' + item.path + '?v=' + (item.uploaded ? item.uploaded.version : 'default');
+    thumb.append(img, el('span', item.uploaded ? '올린 사진' : '기본 사진', 'tag' + (item.uploaded ? ' on' : '')));
+    const body = el('div', undefined, 'body');
+    body.append(el('b', item.label), el('small', item.hint));
+    if (item.uploaded) body.append(el('small', fmt(item.uploaded.updatedAt) + ' · ' + Math.round(item.uploaded.size / 1024) + 'KB' + (item.uploaded.width ? ' · ' + item.uploaded.width + '×' + item.uploaded.height : '')));
+    const perr = el('small', '', 'perr'); perr.hidden = true;
+    const acts = el('div', undefined, 'acts');
+    const up = el('label', item.uploaded ? '바꾸기' : '사진 올리기');
+    const file = el('input'); file.type = 'file'; file.accept = 'image/*'; up.append(file);
+    file.addEventListener('change', async () => {
+      const f = file.files && file.files[0]; file.value = '';
+      if (!f) return;
+      perr.hidden = true; card.classList.add('busy');
+      try {
+        const { blob, w, h } = await prepare(f, item);
+        const res = await fetch('/api/v1/admin/photos/' + item.key, {
+          method: 'PUT', cache: 'no-store', body: blob,
+          headers: { Authorization: 'Bearer ' + store.get(), 'Content-Type': blob.type, 'X-Image-Width': String(w), 'X-Image-Height': String(h) },
+        });
+        const b = await res.json().catch(() => null);
+        if (!res.ok || !b || !b.success) { if (res.status === 401) store.set(''); throw new Error((b && b.error && b.error.message) || '올리지 못했습니다 (' + res.status + ')'); }
+        card.replaceWith(photoCard(b.data));
+      } catch (e) { perr.textContent = e.message; perr.hidden = false; card.classList.remove('busy'); }
+    });
+    acts.append(up);
+    if (item.uploaded) {
+      const reset = el('button', '기본으로', 'ghost'); reset.type = 'button';
+      reset.addEventListener('click', async () => {
+        if (!confirm(item.label + ' 사진을 기본 사진으로 되돌릴까요? 올린 사진은 지워집니다.')) return;
+        card.classList.add('busy');
+        try { const b = await (await call('', '/api/v1/admin/photos/' + item.key, 'DELETE')).json(); card.replaceWith(photoCard(b.data)); }
+        catch (e) { perr.textContent = e.message; perr.hidden = false; card.classList.remove('busy'); }
+      });
+      acts.append(reset);
+    }
+    body.append(perr, acts);
+    card.append(thumb, body);
+    return card;
+  }
+
+  async function loadPhotos() {
+    $('phErr').hidden = true;
+    try {
+      const data = (await (await call('', '/api/v1/admin/photos')).json()).data;
+      maxBytes = data.maxBytes || maxBytes;
+      $('photos').replaceChildren(...data.items.map(photoCard));
+    } catch (e) { $('phErr').textContent = e.message; $('phErr').hidden = false; }
   }
 
   $('login').addEventListener('submit', (e) => { e.preventDefault(); store.set($('token').value.trim()); $('token').value = ''; load(); });

@@ -8,6 +8,7 @@ import { getContent, putContent } from './content';
 import type { Env } from './env';
 import { adminDeleteGuestbook, adminListGuestbook, createGuestbook, deleteGuestbook, listGuestbook } from './guestbook';
 import { assertSameOrigin, fail, HttpError, ok } from './http';
+import { deletePhoto, isPhotoPath, listPhotos, putPhoto, servePhoto } from './photos';
 import { createRsvp, updateRsvp } from './rsvp';
 
 export type { Env };
@@ -28,6 +29,11 @@ const routes: Route[] = [
   { method: 'GET', pattern: /^\/api\/v1\/wedding\/content$/, handler: (_req, env) => getContent(env) },
   { method: 'PUT', pattern: /^\/api\/v1\/admin\/content$/, handler: (req, env) => putContent(req, env) },
 
+  // 청첩장 사진 (관리자 업로드). 사진 파일 주소 자체는 fetch 맨 앞에서 servePhoto 가 받는다
+  { method: 'GET', pattern: /^\/api\/v1\/admin\/photos$/, handler: (req, env) => listPhotos(req, env) },
+  { method: 'PUT', pattern: /^\/api\/v1\/admin\/photos\/([a-z0-9-]{1,20})$/, handler: (req, env, _q, [slot]) => putPhoto(req, env, slot) },
+  { method: 'DELETE', pattern: /^\/api\/v1\/admin\/photos\/([a-z0-9-]{1,20})$/, handler: (req, env, _q, [slot]) => deletePhoto(req, env, slot) },
+
   { method: 'GET', pattern: /^\/api\/v1\/wedding\/guestbook$/, handler: (_req, env, q) => listGuestbook(env, q) },
   { method: 'POST', pattern: /^\/api\/v1\/wedding\/guestbook$/, handler: (req, env) => createGuestbook(req, env) },
   { method: 'DELETE', pattern: /^\/api\/v1\/wedding\/guestbook\/([0-9a-f-]{36})$/, handler: (req, env, _q, [id]) => deleteGuestbook(req, env, id) },
@@ -38,6 +44,11 @@ const routes: Route[] = [
 export default {
   async fetch(request, env): Promise<Response> {
     const url = new URL(request.url);
+    // 사진 주소(wrangler.jsonc run_worker_first): 관리자에서 올린 사진이 있으면 그것, 없으면 정적 파일
+    if (isPhotoPath(url.pathname)) return servePhoto(request, env, url.pathname);
+    // run_worker_first 패턴에 걸렸지만 사진칸이 아닌 파일 (story-01.webp 등)
+    if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+
     const path = url.pathname.replace(/\/$/, '');
 
     let match: { route: Route; params: string[] } | null = null;

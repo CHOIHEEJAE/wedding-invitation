@@ -114,7 +114,8 @@ export interface TransitRouteSearch {
 export interface TransportInfo {
   publicTransport: { enabled: boolean; blocks: TransportBlock[]; routeSearch?: TransitRouteSearch };
   car: { enabled: boolean; blocks: TransportBlock[] };
-  shuttle: { enabled: boolean; blocks: TransportBlock[] };
+  /** regions: 참석 여부(RSVP)의 셔틀 탑승 지역 선택지. 관리자 입력값에서 채워진다 (없으면 기본 지역) */
+  shuttle: { enabled: boolean; blocks: TransportBlock[]; regions?: string[] };
 }
 
 /** 미니 순서지 한 항목 */

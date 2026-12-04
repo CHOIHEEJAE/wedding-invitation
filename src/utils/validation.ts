@@ -34,7 +34,8 @@ export interface RsvpFormValues {
   meal: 'yes' | 'no' | 'undecided' | null;
   /** 셔틀버스 이용 여부 (기본 미이용) */
   shuttleUse: boolean;
-  shuttleRegion: 'iksan' | 'yeouido' | 'giheung' | null;
+  /** 탑승 지역 이름 (관리자에서 정한 출발 지역) */
+  shuttleRegion: string | null;
   message: string;
 }
 

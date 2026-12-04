@@ -1,3 +1,4 @@
+import { loadContent } from './content';
 import { getDb } from './db';
 import type { Env } from './env';
 import { HttpError, ok, safeEqual } from './http';
@@ -22,7 +23,7 @@ export async function assertAdmin(req: Request, env: Env) {
 
 type Dto = ReturnType<typeof toDto>;
 
-function summarize(items: Dto[]) {
+function summarize(items: Dto[], regions: string[]) {
   const side = (s: 'groom' | 'bride') => {
     const list = items.filter((i) => i.side === s);
     const going = list.filter((i) => i.attending);
@@ -35,14 +36,13 @@ function summarize(items: Dto[]) {
       mealUndecided: going.filter((i) => i.meal === 'undecided').reduce((n, i) => n + i.totalCount, 0),
     };
   };
-  // 셔틀은 지역별 탑승 인원(본인+동반) 합계
+  // 셔틀은 지역별 탑승 인원(본인+동반) 합계. 지금 등록된 지역 순서대로, 그 뒤에 지금은 없어진 지역(예전 응답)
   const going = items.filter((i) => i.attending);
-  const shuttle = Object.fromEntries(
-    (['iksan', 'yeouido', 'giheung'] as const).map((r) => {
-      const list = going.filter((i) => i.shuttle === r);
-      return [r, { responses: list.length, guests: list.reduce((n, i) => n + i.totalCount, 0) }];
-    }),
-  ) as Record<'iksan' | 'yeouido' | 'giheung', { responses: number; guests: number }>;
+  const names = [...new Set([...regions, ...going.map((i) => i.shuttle).filter((r): r is string => Boolean(r))])];
+  const shuttle = names.map((region) => {
+    const list = going.filter((i) => i.shuttle === region);
+    return { region, current: regions.includes(region), responses: list.length, guests: list.reduce((n, i) => n + i.totalCount, 0) };
+  });
   const groom = side('groom');
   const bride = side('bride');
   return {
@@ -66,7 +66,6 @@ const csvCell = (v: unknown) => {
 };
 
 const MEAL: Record<string, string> = { yes: '예정', no: '안 함', undecided: '미정' };
-const SHUTTLE: Record<string, string> = { iksan: '익산', yeouido: '여의도', giheung: '기흥' };
 
 function toCsv(items: Dto[]) {
   const header = ['구분', '성함', '참석', '동반', '총인원', '식사', '셔틀버스', '메시지', '제출시각', '수정시각'];
@@ -77,7 +76,7 @@ function toCsv(items: Dto[]) {
     i.companionCount,
     i.totalCount,
     i.meal ? MEAL[i.meal] : '',
-    i.attending ? (i.shuttle ? `이용(${SHUTTLE[i.shuttle]})` : '미이용') : '',
+    i.attending ? (i.shuttle ? `이용(${i.shuttle})` : '미이용') : '',
     i.message ?? '',
     i.createdAt,
     i.updatedAt,
@@ -101,5 +100,6 @@ export async function listRsvp(req: Request, env: Env, params: URLSearchParams) 
       },
     });
   }
-  return ok({ summary: summarize(items), items });
+  const { content } = await loadContent(env);
+  return ok({ summary: summarize(items, content.shuttle.map((s) => s.region).filter(Boolean)), items });
 }

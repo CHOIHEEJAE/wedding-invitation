@@ -1,5 +1,5 @@
 import { weddingConfig } from '../src/config/wedding.config';
-import { CONTENT_LIMITS as L, normalizeContent, type SiteContent } from '../src/config/siteContent';
+import { CONTENT_LIMITS as L, MAX_SHUTTLE_STOPS, normalizeContent, SHUTTLE_NONE, type SiteContent } from '../src/config/siteContent';
 import type { Side } from '../src/types/wedding';
 import { assertAdmin } from './admin';
 import { getDb } from './db';
@@ -17,7 +17,7 @@ const KEY = 'main';
 const SIDE_LABEL: Record<Side, string> = { groom: '신랑', bride: '신부' };
 const PHONE_LABEL = { self: '', father: ' 아버지', mother: ' 어머니' } as const;
 
-async function load(env: Env) {
+export async function loadContent(env: Env) {
   const db = await getDb(env);
   const row = await db.prepare('SELECT value, updated_at FROM site_content WHERE key = ?').bind(KEY).first<{ value: string; updated_at: string }>();
   let stored: unknown = null;
@@ -30,7 +30,7 @@ async function load(env: Env) {
 }
 
 export async function getContent(env: Env) {
-  return ok(await load(env));
+  return ok(await loadContent(env));
 }
 
 /** 010-1234-5678 / 01012345678 / 02-123-4567 등. 하이픈이 없으면 붙여서 저장 */
@@ -48,7 +48,7 @@ const len = (s: string) => [...s].length;
 
 function validate(body: unknown): SiteContent {
   if (typeof body !== 'object' || body === null) throw new HttpError(400, { code: 'INVALID_REQUEST', message: '요청 형식이 올바르지 않습니다.' });
-  // 틀(관계·지역)은 설정 파일 기준으로 맞추고, 값만 검증한다
+  // 계좌 관계는 설정 파일 기준으로 맞추고, 값만 검증한다. 셔틀은 목록째 받는다
   const c = normalizeContent(weddingConfig, body);
   const errors: FieldError[] = [];
   const err = (field: string, message: string) => errors.push({ field, message });
@@ -74,14 +74,24 @@ function validate(body: unknown): SiteContent {
       return { relation: a.relation, holder, bank, number };
     });
   }
+  const rawShuttle = (body as { shuttle?: unknown }).shuttle;
+  if (Array.isArray(rawShuttle) && rawShuttle.length > MAX_SHUTTLE_STOPS) err('shuttle', `셔틀 출발 지역은 ${MAX_SHUTTLE_STOPS}곳까지 넣을 수 있습니다.`);
+  const seen = new Set<string>();
   c.shuttle = c.shuttle.map((s, i) => {
+    const region = clean(s.region).replace(/\s+/g, ' ');
     const time = clean(s.time);
     const place = clean(s.place);
     const note = clean(s.note).replace(/\s*\n\s*/g, ' ');
-    if (len(time) > L.time) err(`shuttle.${i}.time`, `${s.region} 출발 시간은 ${L.time}자 이내로 입력해 주세요.`);
-    if (len(place) > L.place) err(`shuttle.${i}.place`, `${s.region} 출발 장소는 ${L.place}자 이내로 입력해 주세요.`);
-    if (len(note) > L.note) err(`shuttle.${i}.note`, `${s.region} 비고는 ${L.note}자 이내로 입력해 주세요.`);
-    return { region: s.region, time, place, note };
+    const name = region || `${i + 1}번째 셔틀`;
+    if (!region) err(`shuttle.${i}.region`, `${i + 1}번째 셔틀의 출발 지역 이름을 입력해 주세요.`);
+    else if (len(region) > L.region) err(`shuttle.${i}.region`, `셔틀 출발 지역 이름은 ${L.region}자 이내로 입력해 주세요.`);
+    else if (region === SHUTTLE_NONE) err(`shuttle.${i}.region`, `'${SHUTTLE_NONE}'은 지역 이름으로 쓸 수 없습니다.`);
+    else if (seen.has(region)) err(`shuttle.${i}.region`, `셔틀 출발 지역 '${region}'이 두 번 들어 있습니다.`);
+    seen.add(region);
+    if (len(time) > L.time) err(`shuttle.${i}.time`, `${name} 출발 시간은 ${L.time}자 이내로 입력해 주세요.`);
+    if (len(place) > L.place) err(`shuttle.${i}.place`, `${name} 출발 장소는 ${L.place}자 이내로 입력해 주세요.`);
+    if (len(note) > L.note) err(`shuttle.${i}.note`, `${name} 비고는 ${L.note}자 이내로 입력해 주세요.`);
+    return { region, time, place, note };
   });
 
   if (errors.length > 0) throw new HttpError(400, { code: 'VALIDATION_FAILED', message: errors[0].message, fieldErrors: errors });
@@ -100,5 +110,5 @@ export async function putContent(req: Request, env: Env) {
     )
     .bind(KEY, JSON.stringify(content), now)
     .run();
-  return ok(await load(env));
+  return ok(await loadContent(env));
 }

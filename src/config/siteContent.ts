@@ -6,8 +6,12 @@ import type { BankAccount, Side, TransportBlock, WeddingConfig } from '../types/
  * 이 파일은 프론트와 Worker 가 함께 쓴다 (DOM·Workers 전용 API 사용 금지).
  */
 
-/** 셔틀 출발 지역. 참석 여부(RSVP)의 셔틀 지역과 같은 순서 */
-export const SHUTTLE_REGIONS = ['익산', '여의도', '기흥'] as const;
+/** 관리자에서 한 번도 저장하지 않았을 때의 셔틀 출발 지역 (관리자에서 추가·삭제 가능) */
+export const DEFAULT_SHUTTLE_REGIONS = ['익산', '여의도', '기흥'] as const;
+/** RSVP 에 '셔틀 미이용'으로 저장되는 값. 지역 이름으로 쓸 수 없다 */
+export const SHUTTLE_NONE = '미이용';
+/** 셔틀 출발 지역 최대 개수 */
+export const MAX_SHUTTLE_STOPS = 10;
 
 export interface ContactPhones {
   /** 신랑/신부 본인 */
@@ -17,6 +21,7 @@ export interface ContactPhones {
 }
 
 export interface ShuttleStop {
+  /** 출발 지역 이름 (예: 익산). 참석 여부(RSVP)의 탑승 지역 선택지가 된다 */
   region: string;
   /** 예: 오전 8시 30분 */
   time: string;
@@ -30,11 +35,12 @@ export interface SiteContent {
   contacts: Record<Side, ContactPhones>;
   /** 관계(relation)·순서는 설정 파일 기준으로 고정, 예금주·은행·계좌번호만 바뀐다 */
   accounts: Record<Side, BankAccount[]>;
+  /** 셔틀 출발 지역 목록. 관리자에서 추가·삭제·순서 변경 */
   shuttle: ShuttleStop[];
 }
 
 /** 관리자 입력 글자 수 제한 (Worker 검증·관리자 화면 maxlength 공용) */
-export const CONTENT_LIMITS = { holder: 20, bank: 20, number: 30, time: 40, place: 60, note: 120 } as const;
+export const CONTENT_LIMITS = { holder: 20, bank: 20, number: 30, region: 20, time: 40, place: 60, note: 120 } as const;
 
 const SIDES: Side[] = ['groom', 'bride'];
 
@@ -48,7 +54,7 @@ export function contentFromConfig(c: WeddingConfig): SiteContent {
   return {
     contacts: { groom: phones('groom'), bride: phones('bride') },
     accounts: { groom: c.accounts.groom.map((a) => ({ ...a })), bride: c.accounts.bride.map((a) => ({ ...a })) },
-    shuttle: SHUTTLE_REGIONS.map((region) => ({ region, time: '', place: '', note: '' })),
+    shuttle: DEFAULT_SHUTTLE_REGIONS.map((region) => ({ region, time: '', place: '', note: '' })),
   };
 }
 
@@ -56,7 +62,8 @@ const str = (v: unknown) => (typeof v === 'string' ? v : '');
 
 /**
  * 저장된 값(형식이 오래됐거나 일부만 있을 수 있음)을 설정 파일의 틀에 맞춰 채운다.
- * 계좌는 관계(relation)로 짝을 맞추고, 셔틀은 지역 이름으로 짝을 맞춘다. 저장값에 없는 칸은 설정값 그대로.
+ * 계좌는 관계(relation)로 짝을 맞추고, 저장값에 없는 칸은 설정값 그대로.
+ * 셔틀은 저장된 목록을 그대로 쓴다(관리자에서 추가·삭제). 저장값에 셔틀 목록이 아예 없을 때만 기본 지역.
  */
 export function normalizeContent(c: WeddingConfig, stored: unknown): SiteContent {
   const base = contentFromConfig(c);
@@ -65,7 +72,7 @@ export function normalizeContent(c: WeddingConfig, stored: unknown): SiteContent
 
   const contacts = (s.contacts ?? {}) as Record<string, Record<string, unknown> | undefined>;
   const accounts = (s.accounts ?? {}) as Record<string, unknown>;
-  const shuttle = Array.isArray(s.shuttle) ? (s.shuttle as Record<string, unknown>[]) : [];
+  const shuttle = Array.isArray(s.shuttle) ? (s.shuttle as Record<string, unknown>[]) : null;
 
   for (const side of SIDES) {
     const p = contacts[side];
@@ -78,10 +85,12 @@ export function normalizeContent(c: WeddingConfig, stored: unknown): SiteContent
       return hit ? { relation: a.relation, holder: str(hit.holder), bank: str(hit.bank), number: str(hit.number) } : a;
     });
   }
-  base.shuttle = base.shuttle.map((stop) => {
-    const hit = shuttle.find((x) => x && x.region === stop.region);
-    return hit ? { region: stop.region, time: str(hit.time), place: str(hit.place), note: str(hit.note) } : stop;
-  });
+  if (shuttle) {
+    base.shuttle = shuttle
+      .filter((x) => x && typeof x === 'object')
+      .slice(0, MAX_SHUTTLE_STOPS)
+      .map((x) => ({ region: str(x.region), time: str(x.time), place: str(x.place), note: str(x.note) }));
+  }
   return base;
 }
 
@@ -109,6 +118,7 @@ export function applyContent(c: WeddingConfig, content: SiteContent): WeddingCon
     };
   };
   const blocks = shuttleBlocks(content.shuttle);
+  const regions = content.shuttle.map((s) => s.region).filter(Boolean);
   return {
     ...c,
     groom: person('groom'),
@@ -117,7 +127,7 @@ export function applyContent(c: WeddingConfig, content: SiteContent): WeddingCon
     transport: {
       ...c.transport,
       // 셔틀을 하나도 입력하지 않았으면 설정 파일 내용(현재는 비어 있어 '확정되는 대로 안내' 문구) 유지
-      shuttle: { ...c.transport.shuttle, blocks: blocks.length > 0 ? blocks : c.transport.shuttle.blocks },
+      shuttle: { ...c.transport.shuttle, blocks: blocks.length > 0 ? blocks : c.transport.shuttle.blocks, regions },
     },
   };
 }

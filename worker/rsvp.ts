@@ -1,3 +1,5 @@
+import { SHUTTLE_NONE } from '../src/config/siteContent';
+import { loadContent } from './content';
 import { getDb } from './db';
 import type { Env } from './env';
 import { clean, HttpError, ipHash, ok, randomToken, readJson, safeEqual, sha256Hex, type FieldError } from './http';
@@ -17,8 +19,8 @@ const RATE_LIMIT = { windowMinutes: 10, max: 5 } as const;
 
 type Side = 'groom' | 'bride';
 type Meal = 'yes' | 'no' | 'undecided';
-type Shuttle = 'iksan' | 'yeouido' | 'giheung';
-const SHUTTLES: readonly Shuttle[] = ['iksan', 'yeouido', 'giheung'];
+/** 셔틀 탑승 지역 이름 (관리자에서 정한 출발 지역 중 하나). DB 에도 이름 그대로 저장 */
+type Shuttle = string;
 
 interface RsvpInput {
   side: Side;
@@ -34,13 +36,10 @@ interface RsvpInput {
 // ── DB 저장값(한글) ↔ API 코드(영어) 변환. API·프론트·관리자 화면은 영어 코드 그대로 쓴다 ──
 const SIDE_KO = { groom: '신랑측', bride: '신부측' } as const satisfies Record<Side, string>;
 const MEAL_KO = { yes: '예정', no: '안 함', undecided: '미정' } as const satisfies Record<Meal, string>;
-const SHUTTLE_KO = { iksan: '익산', yeouido: '여의도', giheung: '기흥' } as const satisfies Record<Shuttle, string>;
-const SHUTTLE_NONE_KO = '미이용';
 const ATTEND_KO = { yes: '참석', no: '불참' } as const;
 
 type SideKo = (typeof SIDE_KO)[Side];
 type MealKo = (typeof MEAL_KO)[Meal];
-type ShuttleKo = (typeof SHUTTLE_KO)[Shuttle] | typeof SHUTTLE_NONE_KO;
 
 const fromKo = <K extends string, V extends string>(map: Record<K, V>, v: V) => (Object.keys(map) as K[]).find((k) => map[k] === v)!;
 
@@ -50,7 +49,7 @@ function toDbValues(i: RsvpInput) {
     side: SIDE_KO[i.side],
     attending: i.attending ? ATTEND_KO.yes : ATTEND_KO.no,
     meal: i.meal ? MEAL_KO[i.meal] : null,
-    shuttle: i.shuttle ? SHUTTLE_KO[i.shuttle] : SHUTTLE_NONE_KO,
+    shuttle: i.shuttle ?? SHUTTLE_NONE,
   };
 }
 
@@ -62,7 +61,7 @@ interface RsvpRow {
   companion_count: number;
   total_count: number;
   meal: MealKo | null;
-  shuttle: ShuttleKo;
+  shuttle: string | null;
   message: string | null;
   edit_token_hash: string;
   created_at: string;
@@ -77,14 +76,14 @@ export const toDto = (r: RsvpRow) => ({
   companionCount: r.companion_count,
   totalCount: r.total_count,
   meal: r.meal ? fromKo(MEAL_KO, r.meal) : null,
-  shuttle: r.shuttle && r.shuttle !== SHUTTLE_NONE_KO ? fromKo(SHUTTLE_KO, r.shuttle) : null,
+  shuttle: r.shuttle && r.shuttle !== SHUTTLE_NONE ? r.shuttle : null,
   message: r.message ?? undefined,
   createdAt: r.created_at,
   updatedAt: r.updated_at,
 });
 
 /** Bean Validation 역할. 클라이언트 검증은 우회될 수 있으므로 서버에서 다시 검사한다. */
-function validate(body: unknown): RsvpInput {
+function validate(body: unknown, shuttleRegions: string[]): RsvpInput {
   if (typeof body !== 'object' || body === null) {
     throw new HttpError(400, { code: 'INVALID_REQUEST', message: '요청 형식이 올바르지 않습니다.' });
   }
@@ -112,8 +111,8 @@ function validate(body: unknown): RsvpInput {
   if (attending) {
     // 생략·null = 미이용
     if (b.shuttle != null) {
-      if (!SHUTTLES.includes(b.shuttle as Shuttle)) errors.push({ field: 'shuttleRegion', message: '셔틀버스 탑승 지역을 다시 선택해 주세요.' });
-      else shuttle = b.shuttle as Shuttle;
+      if (typeof b.shuttle !== 'string' || !shuttleRegions.includes(b.shuttle)) errors.push({ field: 'shuttleRegion', message: '셔틀버스 탑승 지역을 다시 선택해 주세요.' });
+      else shuttle = b.shuttle;
     }
     const c = b.companionCount;
     if (typeof c !== 'number' || !Number.isInteger(c) || c < 0 || c > LIMITS.maxCompanions) {
@@ -143,8 +142,14 @@ function validate(body: unknown): RsvpInput {
   };
 }
 
+/** 지금 관리자에 등록된 셔틀 출발 지역 이름들 */
+async function shuttleRegions(env: Env) {
+  const { content } = await loadContent(env);
+  return content.shuttle.map((s) => s.region).filter(Boolean);
+}
+
 export async function createRsvp(req: Request, env: Env) {
-  const input = validate(await readJson(req));
+  const input = validate(await readJson(req), await shuttleRegions(env));
   const db = await getDb(env);
   const ip = await ipHash(req, env);
 
@@ -179,7 +184,7 @@ export async function createRsvp(req: Request, env: Env) {
 
 export async function updateRsvp(req: Request, env: Env, id: string) {
   const token = req.headers.get('X-Rsvp-Edit-Token') ?? '';
-  const input = validate(await readJson(req));
+  const input = validate(await readJson(req), await shuttleRegions(env));
   const db = await getDb(env);
 
   const prev = await db.prepare('SELECT edit_token_hash FROM rsvp WHERE id = ?').bind(id).first<{ edit_token_hash: string }>();

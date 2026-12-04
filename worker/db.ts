@@ -6,6 +6,7 @@ import { HttpError } from './http';
  * 별도의 마이그레이션 명령 없이도 동작하게 한다. (컬럼을 바꿀 일이 생기면 그때 wrangler d1 migrations 로 전환)
  */
 // RSVP 값은 D1 콘솔에서 바로 읽히도록 한글로 저장한다. (API 는 영어 코드 그대로, 변환은 worker/rsvp.ts)
+// shuttle 은 탑승 지역 이름 그대로('익산' 등) 또는 '미이용'. 지역은 관리자에서 바뀌므로 CHECK 없이 Worker 가 검증한다.
 const RSVP_COLUMNS = `
     id               TEXT PRIMARY KEY,
     side             TEXT    NOT NULL CHECK (side IN ('신랑측', '신부측')),
@@ -14,7 +15,7 @@ const RSVP_COLUMNS = `
     companion_count  INTEGER NOT NULL DEFAULT 0,
     total_count      INTEGER NOT NULL DEFAULT 0,
     meal             TEXT    CHECK (meal IN ('예정', '안 함', '미정')),
-    shuttle          TEXT    NOT NULL DEFAULT '미이용' CHECK (shuttle IN ('미이용', '익산', '여의도', '기흥')),
+    shuttle          TEXT    NOT NULL DEFAULT '미이용',
     message          TEXT,
     edit_token_hash  TEXT    NOT NULL,
     ip_hash          TEXT,
@@ -52,6 +53,24 @@ const SCHEMA = [
     value       TEXT NOT NULL,
     updated_at  TEXT NOT NULL
   )`,
+
+  // 관리자에서 올린 청첩장 사진 (worker/photos.ts). D1 행 하나는 2MB 까지라 사진 바이트는 조각(photo_chunk)으로 나눠 둔다
+  `CREATE TABLE IF NOT EXISTS photo (
+    slot          TEXT PRIMARY KEY,
+    content_type  TEXT    NOT NULL,
+    size          INTEGER NOT NULL,
+    width         INTEGER,
+    height        INTEGER,
+    chunks        INTEGER NOT NULL,
+    etag          TEXT    NOT NULL,
+    updated_at    TEXT    NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS photo_chunk (
+    slot  TEXT    NOT NULL,
+    idx   INTEGER NOT NULL,
+    data  BLOB    NOT NULL,
+    PRIMARY KEY (slot, idx)
+  )`,
 ];
 
 /**
@@ -87,6 +106,19 @@ const RSVP_TO_KOREAN = [
   `CREATE INDEX IF NOT EXISTS idx_rsvp_created ON rsvp (created_at)`,
 ];
 
+/** 2026-12-04 셔틀 지역을 관리자에서 추가·삭제하게 되어 shuttle 의 CHECK 제약을 뺀다. 값은 그대로 복사 */
+const RSVP_DROP_SHUTTLE_CHECK = [
+  `DROP TABLE IF EXISTS rsvp_new`,
+  `CREATE TABLE rsvp_new (${RSVP_COLUMNS})`,
+  `INSERT INTO rsvp_new (id, side, name, attending, companion_count, total_count, meal, shuttle, message, edit_token_hash, ip_hash, created_at, updated_at)
+   SELECT id, side, name, attending, companion_count, total_count, meal, COALESCE(shuttle, '미이용'), message, edit_token_hash, ip_hash, created_at, updated_at
+   FROM rsvp`,
+  `DROP TABLE rsvp`,
+  `ALTER TABLE rsvp_new RENAME TO rsvp`,
+  `CREATE INDEX IF NOT EXISTS idx_rsvp_ip_created ON rsvp (ip_hash, created_at)`,
+  `CREATE INDEX IF NOT EXISTS idx_rsvp_created ON rsvp (created_at)`,
+];
+
 async function migrate(db: D1Database) {
   await db.batch(SCHEMA.map((sql) => db.prepare(sql)));
   for (const m of COLUMN_MIGRATIONS) {
@@ -103,6 +135,8 @@ async function migrate(db: D1Database) {
   const rsvp = await db.prepare(`SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'rsvp'`).first<{ sql: string }>();
   if (rsvp?.sql.includes("'groom'")) {
     await db.batch(RSVP_TO_KOREAN.map((sql) => db.prepare(sql)));
+  } else if (rsvp && /shuttle\s+IN\s*\(/i.test(rsvp.sql)) {
+    await db.batch(RSVP_DROP_SHUTTLE_CHECK.map((sql) => db.prepare(sql)));
   }
 }
 
