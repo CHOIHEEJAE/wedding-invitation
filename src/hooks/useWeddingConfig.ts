@@ -17,9 +17,12 @@ let started = false;
 function start() {
   if (started || env.useMockApi) return;
   started = true;
-  request<{ content: unknown }>('/api/v1/wedding/content')
-    .then(({ content }) => {
-      current = applyContent(weddingConfig, normalizeContent(weddingConfig, content));
+  request<{ content: unknown; shareImageVersion?: string | null }>('/api/v1/wedding/content')
+    .then(({ content, shareImageVersion }) => {
+      const next = applyContent(weddingConfig, normalizeContent(weddingConfig, content));
+      // 관리자에서 공유썸네일을 바꾸면 주소에 버전을 붙여 카카오가 새 이미지로 받게 한다
+      if (shareImageVersion) next.share = { ...next.share, image: `${next.share.image}?v=${shareImageVersion}` };
+      current = next;
       listeners.forEach((l) => l());
     })
     .catch(() => {

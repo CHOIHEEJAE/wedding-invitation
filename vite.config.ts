@@ -11,6 +11,7 @@ const escapeHtml = (s: string) =>
 /**
  * 공유 메타데이터(OG)는 크롤러가 JS를 실행하지 않으므로 HTML에 정적으로 들어가야 한다.
  * wedding.config.ts 를 단일 원본으로 삼아 빌드 시점에 index.html 로 주입한다.
+ * 배포 후에는 Worker(worker/page.ts)가 관리자에서 바꾼 문구·썸네일 버전으로 다시 덮어쓴다.
  */
 function weddingMetaPlugin(siteUrl: string): Plugin {
   return {
@@ -32,6 +33,9 @@ function weddingMetaPlugin(siteUrl: string): Plugin {
         `<meta property="og:image:height" content="630" />`,
         base !== '/' ? `<meta property="og:url" content="${escapeHtml(base)}" />` : '',
         `<meta name="twitter:card" content="summary_large_image" />`,
+        `<meta name="twitter:title" content="${escapeHtml(share.title)}" />`,
+        `<meta name="twitter:description" content="${escapeHtml(share.description)}" />`,
+        `<meta name="twitter:image" content="${escapeHtml(image)}" />`,
       ].filter(Boolean);
       return html.replace('<!--wedding-meta-->', tags.join('\n    '));
     },

@@ -8,6 +8,7 @@ import { getContent, putContent } from './content';
 import type { Env } from './env';
 import { adminDeleteGuestbook, adminListGuestbook, createGuestbook, deleteGuestbook, listGuestbook } from './guestbook';
 import { assertSameOrigin, fail, HttpError, ok } from './http';
+import { servePage } from './page';
 import { deletePhoto, isPhotoPath, listPhotos, putPhoto, servePhoto } from './photos';
 import { createRsvp, updateRsvp } from './rsvp';
 import { assertPublished, closedPage, getSettings, isPublished, putSettings } from './settings';
@@ -57,7 +58,8 @@ export default {
       if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) return env.ASSETS.fetch(request);
       // 청첩장 페이지(/, SPA 경로)와 나머지 파일: 비공개면 '준비 중' 화면
       if (!(await isPublished(env))) return closedPage();
-      return env.ASSETS.fetch(request);
+      // HTML 이면 공유 미리보기 문구를 관리자 입력값으로 바꿔서
+      return servePage(request, env);
     }
 
     const path = url.pathname.replace(/\/$/, '');

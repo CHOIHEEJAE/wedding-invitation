@@ -37,10 +37,12 @@ export interface SiteContent {
   accounts: Record<Side, BankAccount[]>;
   /** 셔틀 출발 지역 목록. 관리자에서 추가·삭제·순서 변경 */
   shuttle: ShuttleStop[];
+  /** 카카오톡·링크 공유 미리보기(오픈그래프) 문구. 비우면 설정 파일 문구 */
+  share: { title: string; description: string };
 }
 
 /** 관리자 입력 글자 수 제한 (Worker 검증·관리자 화면 maxlength 공용) */
-export const CONTENT_LIMITS = { holder: 20, bank: 20, number: 30, region: 20, time: 40, place: 60, note: 120 } as const;
+export const CONTENT_LIMITS = { holder: 20, bank: 20, number: 30, region: 20, time: 40, place: 60, note: 120, shareTitle: 40, shareDescription: 100 } as const;
 
 const SIDES: Side[] = ['groom', 'bride'];
 
@@ -55,6 +57,7 @@ export function contentFromConfig(c: WeddingConfig): SiteContent {
     contacts: { groom: phones('groom'), bride: phones('bride') },
     accounts: { groom: c.accounts.groom.map((a) => ({ ...a })), bride: c.accounts.bride.map((a) => ({ ...a })) },
     shuttle: DEFAULT_SHUTTLE_REGIONS.map((region) => ({ region, time: '', place: '', note: '' })),
+    share: { title: c.share.title, description: c.share.description },
   };
 }
 
@@ -85,6 +88,9 @@ export function normalizeContent(c: WeddingConfig, stored: unknown): SiteContent
       return hit ? { relation: a.relation, holder: str(hit.holder), bank: str(hit.bank), number: str(hit.number) } : a;
     });
   }
+  const share = (s.share ?? {}) as Record<string, unknown>;
+  if (typeof share.title === 'string' && share.title.trim()) base.share.title = share.title;
+  if (typeof share.description === 'string' && share.description.trim()) base.share.description = share.description;
   if (shuttle) {
     base.shuttle = shuttle
       .filter((x) => x && typeof x === 'object')
@@ -121,6 +127,7 @@ export function applyContent(c: WeddingConfig, content: SiteContent): WeddingCon
   const regions = content.shuttle.map((s) => s.region).filter(Boolean);
   return {
     ...c,
+    share: { ...c.share, title: content.share.title, description: content.share.description },
     groom: person('groom'),
     bride: person('bride'),
     accounts: content.accounts,

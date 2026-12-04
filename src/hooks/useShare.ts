@@ -1,15 +1,16 @@
 import { useCallback } from 'react';
-import { weddingConfig } from '../config/wedding.config';
 import { getSiteUrl } from '../config/derived';
 import { env } from '../config/env';
 import { absoluteUrl } from '../utils/asset';
 import { copyText } from '../utils/clipboard';
 import { loadKakaoShare } from './useKakaoSdk';
+import { useWeddingConfig } from './useWeddingConfig';
 import { useToast } from '../components/common/Toast';
 
 export function useShare() {
   const toast = useToast();
-  const { share } = weddingConfig;
+  const { share } = useWeddingConfig();
+  // 공유 문구·썸네일은 관리자에서 바꾼 값
 
   const copyLink = useCallback(async () => {
     const ok = await copyText(getSiteUrl());

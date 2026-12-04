@@ -29,8 +29,15 @@ export async function loadContent(env: Env) {
   return { content: normalizeContent(weddingConfig, stored), updatedAt: row?.updated_at ?? null };
 }
 
+/** 관리자에서 올린 공유썸네일의 버전 (없으면 null). 공유 이미지 주소에 ?v= 로 붙인다 */
+export async function shareImageVersion(env: Env): Promise<string | null> {
+  const db = await getDb(env);
+  const row = await db.prepare(`SELECT etag FROM photo WHERE slot = 'og'`).first<{ etag: string }>();
+  return row?.etag ?? null;
+}
+
 export async function getContent(env: Env) {
-  return ok(await loadContent(env));
+  return ok({ ...(await loadContent(env)), shareImageVersion: await shareImageVersion(env) });
 }
 
 /** 010-1234-5678 / 01012345678 / 02-123-4567 등. 하이픈이 없으면 붙여서 저장 */
@@ -93,6 +100,13 @@ function validate(body: unknown): SiteContent {
     if (len(note) > L.note) err(`shuttle.${i}.note`, `${name} 비고는 ${L.note}자 이내로 입력해 주세요.`);
     return { region, time, place, note };
   });
+
+  // 공유 미리보기 문구. 비우면 설정 파일 문구로 (normalizeContent 가 채움)
+  const title = clean(c.share.title).replace(/\s+/g, ' ');
+  const description = clean(c.share.description).replace(/\s+/g, ' ');
+  if (len(title) > L.shareTitle) err('share.title', `공유 제목은 ${L.shareTitle}자 이내로 입력해 주세요.`);
+  if (len(description) > L.shareDescription) err('share.description', `공유 설명은 ${L.shareDescription}자 이내로 입력해 주세요.`);
+  c.share = { title: title || weddingConfig.share.title, description: description || weddingConfig.share.description };
 
   if (errors.length > 0) throw new HttpError(400, { code: 'VALIDATION_FAILED', message: errors[0].message, fieldErrors: errors });
   return c;
