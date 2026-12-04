@@ -1,5 +1,6 @@
 import { MAX_PHOTO_BYTES, PHOTO_SLOTS } from '../src/config/photoSlots';
 import { assertAdmin } from './admin';
+import { isPublished } from './settings';
 import { getDb } from './db';
 import type { Env } from './env';
 import { HttpError, ok } from './http';
@@ -40,12 +41,22 @@ export async function servePhoto(req: Request, env: Env, path: string): Promise<
     const db = await getDb(env);
     meta = await db.prepare('SELECT * FROM photo WHERE slot = ?').bind(slot.key).first<PhotoRow>();
     if (!meta) return env.ASSETS.fetch(req);
+    // 비공개 동안 올린 사진은 관리자(토큰)에게만. 방문자에게는 기본 사진
+    let admin = false;
+    if (!(await isPublished(env))) {
+      try {
+        await assertAdmin(req, env);
+        admin = true;
+      } catch {
+        return env.ASSETS.fetch(req);
+      }
+    }
 
     const headers = new Headers({
       'Content-Type': meta.content_type,
       ETag: `"${meta.etag}"`,
       // 바뀐 사진이 1분 안에 보이도록 짧게. 그 뒤엔 ETag 로 304 (본문 다시 안 보냄)
-      'Cache-Control': 'public, max-age=60, must-revalidate',
+      'Cache-Control': admin ? 'private, no-store' : 'public, max-age=60, must-revalidate',
       'Last-Modified': new Date(meta.updated_at).toUTCString(),
       'X-Content-Type-Options': 'nosniff',
     });

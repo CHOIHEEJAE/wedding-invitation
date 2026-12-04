@@ -10,33 +10,39 @@ import { adminDeleteGuestbook, adminListGuestbook, createGuestbook, deleteGuestb
 import { assertSameOrigin, fail, HttpError, ok } from './http';
 import { deletePhoto, isPhotoPath, listPhotos, putPhoto, servePhoto } from './photos';
 import { createRsvp, updateRsvp } from './rsvp';
+import { assertPublished, closedPage, getSettings, isPublished, putSettings } from './settings';
 
 export type { Env };
 
 type Handler = (req: Request, env: Env, params: URLSearchParams, pathParams: string[]) => Promise<Response> | Response;
-type Route = { method: string; pattern: RegExp; handler: Handler };
+/** visitor: 방문자용 API. 청첩장이 비공개면 403 */
+type Route = { method: string; pattern: RegExp; handler: Handler; visitor?: boolean };
 
 /** Spring 의 @RequestMapping 대신 쓰는 아주 작은 라우터. 캡처 그룹이 path variable 이 된다. */
 const routes: Route[] = [
   // 배포·Worker 동작 확인용
   { method: 'GET', pattern: /^\/api\/v1\/health$/, handler: () => ok({ status: 'UP', time: new Date().toISOString() }) },
 
-  { method: 'POST', pattern: /^\/api\/v1\/wedding\/rsvp$/, handler: (req, env) => createRsvp(req, env) },
-  { method: 'PUT', pattern: /^\/api\/v1\/wedding\/rsvp\/([0-9a-f-]{36})$/, handler: (req, env, _q, [id]) => updateRsvp(req, env, id) },
+  { method: 'POST', pattern: /^\/api\/v1\/wedding\/rsvp$/, handler: (req, env) => createRsvp(req, env), visitor: true },
+  { method: 'PUT', pattern: /^\/api\/v1\/wedding\/rsvp\/([0-9a-f-]{36})$/, handler: (req, env, _q, [id]) => updateRsvp(req, env, id), visitor: true },
   { method: 'GET', pattern: /^\/api\/v1\/admin\/rsvp$/, handler: (req, env, q) => listRsvp(req, env, q) },
 
   // 연락처·계좌·셔틀 (관리자 입력값, 없으면 설정 파일 값)
-  { method: 'GET', pattern: /^\/api\/v1\/wedding\/content$/, handler: (_req, env) => getContent(env) },
+  { method: 'GET', pattern: /^\/api\/v1\/wedding\/content$/, handler: (_req, env) => getContent(env), visitor: true },
   { method: 'PUT', pattern: /^\/api\/v1\/admin\/content$/, handler: (req, env) => putContent(req, env) },
+
+  // 청첩장 공개 스위치
+  { method: 'GET', pattern: /^\/api\/v1\/admin\/settings$/, handler: (req, env) => getSettings(req, env) },
+  { method: 'PUT', pattern: /^\/api\/v1\/admin\/settings$/, handler: (req, env) => putSettings(req, env) },
 
   // 청첩장 사진 (관리자 업로드). 사진 파일 주소 자체는 fetch 맨 앞에서 servePhoto 가 받는다
   { method: 'GET', pattern: /^\/api\/v1\/admin\/photos$/, handler: (req, env) => listPhotos(req, env) },
   { method: 'PUT', pattern: /^\/api\/v1\/admin\/photos\/([a-z0-9-]{1,20})$/, handler: (req, env, _q, [slot]) => putPhoto(req, env, slot) },
   { method: 'DELETE', pattern: /^\/api\/v1\/admin\/photos\/([a-z0-9-]{1,20})$/, handler: (req, env, _q, [slot]) => deletePhoto(req, env, slot) },
 
-  { method: 'GET', pattern: /^\/api\/v1\/wedding\/guestbook$/, handler: (_req, env, q) => listGuestbook(env, q) },
-  { method: 'POST', pattern: /^\/api\/v1\/wedding\/guestbook$/, handler: (req, env) => createGuestbook(req, env) },
-  { method: 'DELETE', pattern: /^\/api\/v1\/wedding\/guestbook\/([0-9a-f-]{36})$/, handler: (req, env, _q, [id]) => deleteGuestbook(req, env, id) },
+  { method: 'GET', pattern: /^\/api\/v1\/wedding\/guestbook$/, handler: (_req, env, q) => listGuestbook(env, q), visitor: true },
+  { method: 'POST', pattern: /^\/api\/v1\/wedding\/guestbook$/, handler: (req, env) => createGuestbook(req, env), visitor: true },
+  { method: 'DELETE', pattern: /^\/api\/v1\/wedding\/guestbook\/([0-9a-f-]{36})$/, handler: (req, env, _q, [id]) => deleteGuestbook(req, env, id), visitor: true },
   { method: 'GET', pattern: /^\/api\/v1\/admin\/guestbook$/, handler: (req, env) => adminListGuestbook(req, env) },
   { method: 'DELETE', pattern: /^\/api\/v1\/admin\/guestbook\/([0-9a-f-]{36})$/, handler: (req, env, _q, [id]) => adminDeleteGuestbook(req, env, id) },
 ];
@@ -46,8 +52,13 @@ export default {
     const url = new URL(request.url);
     // 사진 주소(wrangler.jsonc run_worker_first): 관리자에서 올린 사진이 있으면 그것, 없으면 정적 파일
     if (isPhotoPath(url.pathname)) return servePhoto(request, env, url.pathname);
-    // run_worker_first 패턴에 걸렸지만 사진칸이 아닌 파일 (story-01.webp 등)
-    if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+    if (!url.pathname.startsWith('/api/')) {
+      // 관리자 화면은 공개 여부와 상관없이
+      if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) return env.ASSETS.fetch(request);
+      // 청첩장 페이지(/, SPA 경로)와 나머지 파일: 비공개면 '준비 중' 화면
+      if (!(await isPublished(env))) return closedPage();
+      return env.ASSETS.fetch(request);
+    }
 
     const path = url.pathname.replace(/\/$/, '');
 
@@ -71,6 +82,7 @@ export default {
 
     try {
       if (request.method !== 'GET') assertSameOrigin(request);
+      if (match.route.visitor) await assertPublished(request, env);
       return await match.route.handler(request, env, url.searchParams, match.params);
     } catch (e) {
       if (e instanceof HttpError) return fail(e.status, e.body, e.headers);
