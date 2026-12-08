@@ -35,7 +35,7 @@ export const weddingConfig: WeddingConfig = {
     name: '최희재',
     birthOrder: '장남',
     phone: '010-4312-3218',
-    introduction: '묵묵히 곁을 지키는 사람.\n당신의 하루가 편안하도록 늘 곁에 있겠습니다.',
+    introduction: '묵묵히 곁을 지키는 사람.\n당신의 하루가 편안하도록\n늘 곁에 있겠습니다.',
     photo: `${W}/groom.webp`,
     father: { name: '최종현', phone: '010-7672-7817' },
     mother: { name: '이영은', phone: '010-9877-3847' },
@@ -44,7 +44,7 @@ export const weddingConfig: WeddingConfig = {
     name: '이혜진',
     birthOrder: '장녀',
     phone: '010-5649-8801',
-    introduction: '작은 일에도 웃음이 많은 사람.\n함께하는 모든 계절을 따뜻하게 채우겠습니다.',
+    introduction: '작은 일에도 웃음이 많은 사람.\n함께하는 모든 계절을\n따뜻하게 채우겠습니다.',
     photo: `${W}/bride.webp`,
     // 연락처 미정: 빈칸이면 이름만 보이고 전화/문자 버튼이 비활성화됩니다.
     father: { name: '이경식', phone: '' },
@@ -216,7 +216,7 @@ export const weddingConfig: WeddingConfig = {
     {
       time: '12:10 ~ 14:00',
       title: '잔치마당 한식 뷔페',
-      lines: ['갓 부쳐낸 전과 따뜻한 수육,', '오래도록 화목하라는 의미를 담은 전통적 국수도', '준비 되어있습니다'],
+      lines: ['갓 부쳐낸 전과 따뜻한 수육,', '오래도록 화목하라는 의미를 담은', '전통적 국수도', '준비 되어있습니다'],
     },
   ],
 
