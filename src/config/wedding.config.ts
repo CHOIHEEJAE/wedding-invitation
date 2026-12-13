@@ -73,8 +73,8 @@ export const weddingConfig: WeddingConfig = {
   },
 
   opening: {
-    title: '혼례에 모십니다',
-    subtitle: '請牒',
+    title: '소중한 분들을 초대합니다',
+    subtitle: 'WEDDING INVITATION',
     buttonLabel: '청첩장 열기',
   },
 
