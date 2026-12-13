@@ -1,11 +1,16 @@
-.opening-paper {
-  position: absolute;
-  inset-inline: 0;
-  height: 50%;
-  background-color: #f5f2e9;
+/* 매듭 봉투 오프닝 — 아이보리 종이, 왼쪽 플랩이 밧줄 매듭 가장자리로 겹쳐진다 */
+.knot-envelope {
+  perspective: 1600px;
+  background-color: #efebe1;
 }
 
-.opening-paper::before {
+.knot-envelope-paper {
+  position: absolute;
+  inset: 0;
+  background-color: #f6f3eb;
+}
+
+.knot-envelope-paper::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -13,48 +18,63 @@
   background-image: var(--deco-hanji-bg);
   background-size: cover;
   background-position: center;
-  opacity: 0.16;
+  opacity: 0.12;
 }
 
-.opening-paper-upper {
-  top: 0;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  background-color: #f9f7f0;
-  border-bottom: 1px solid #fffdf6;
-  box-shadow: 0 1px 1px #6d604238, 0 3px 5px -2px #65563f38;
+/* 몸판은 오른쪽이 살짝 둥글게 휜 듯한 음영 */
+.knot-envelope-base {
+  background-image: linear-gradient(90deg, #e6e0d3 0%, #f1ede3 40%, #efeadf 82%, #e3dccd 100%);
 }
 
-.opening-paper-lower {
-  bottom: 0;
-  border-top: 1px solid #e5dfd1;
-  box-shadow: 0 -2px 4px -2px #65563f33;
-}
-
-.opening-knot {
+.knot-envelope-flap {
   position: absolute;
-  z-index: 2;
-  top: 50%;
-  left: 50%;
-  height: clamp(56px, 9vmin, 78px);
-  width: auto;
+  inset: 0;
+  z-index: 1;
+  transform-origin: 0% 50%;
+  transform-style: preserve-3d;
+  will-change: transform;
+  /* 플랩이 몸판 위로 떠 있는 두께감 */
+  filter: drop-shadow(2px 1px 1.5px #5e503852) drop-shadow(7px 4px 10px #5e503824);
+}
+
+.knot-envelope-flap-paper {
+  background-image: linear-gradient(90deg, #f3efe6 0%, #fbf9f4 72%, #fdfcf8 100%);
+}
+
+.knot-envelope-text {
   transform: translate(-50%, -50%);
-  pointer-events: none;
-  filter: drop-shadow(0 2px 1px #3a2d382e);
-  mask-image: linear-gradient(to bottom, transparent 33%, black 67%);
-  mask-size: 100% 310%;
-  mask-repeat: no-repeat;
-  mask-position: center 100%;
 }
 
-.opening-knot[data-opening='true'] {
-  mask-position: center 0%;
-  opacity: 0;
-  transition: mask-position 640ms ease-in-out, opacity 640ms ease-in;
+/* 세로 은박 WEDDING */
+.knot-envelope-foil {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: 'Pretendard', 'Apple SD Gothic Neo', system-ui, sans-serif;
+  font-size: clamp(13px, 3.6vw, 16px);
+  font-weight: 500;
+  letter-spacing: 0.62em;
+  line-height: 1;
+  color: #8a93a6;
+  background-image: linear-gradient(170deg, #4f5a73 0%, #a7b2c6 22%, #5d6880 40%, #b9c3d6 58%, #535e78 78%, #8d98ae 100%);
+  background-size: 100% 220%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0.5px 0 #ffffffb3);
+  animation: knot-foil-sheen 3.2s ease-in-out infinite alternate;
 }
 
-.opening-prompt {
-  top: calc(50% + clamp(28px, 4.5vmin, 39px) + 18px);
+@keyframes knot-foil-sheen {
+  from {
+    background-position: 0 0%;
+  }
+  to {
+    background-position: 0 100%;
+  }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .knot-envelope-foil {
+    animation: none;
+  }
+}
