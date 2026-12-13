@@ -62,9 +62,17 @@ function arcPoints(c: Pt, r: number, from: number, to: number, n = 140): Pt[] {
 
 const f = (n: number) => n.toFixed(1);
 
-export function knotEnvelopeGeometry(W: number, H: number): KnotEnvelopeGeometry {
-  const rope = Math.max(10, Math.min(16, W * 0.034));
-  const R = Math.max(52, Math.min(84, W * 0.165));
+/**
+ * W×H 세로 좌표계에서 계산한다(밧줄이 위→아래로 흐름).
+ * 가로 봉투는 이 결과를 -90° 돌려서 그린다(W=봉투 높이, H=봉투 너비).
+ */
+export function knotEnvelopeGeometry(
+  W: number,
+  H: number,
+  size: { rope: number; knotRadius: number },
+): KnotEnvelopeGeometry {
+  const rope = size.rope;
+  const R = size.knotRadius;
   const xTop = W * 0.37;
   const xBot = W * 0.35;
   const cx = W * 0.4;

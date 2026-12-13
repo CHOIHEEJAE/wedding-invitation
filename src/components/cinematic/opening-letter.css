@@ -1,13 +1,33 @@
-/* 매듭 봉투 오프닝 — 아이보리 종이, 왼쪽 플랩이 밧줄 매듭 가장자리로 겹쳐진다 */
+/* 가로 매듭 봉투 오프닝 — 아이보리 종이 봉투, 아래 플랩이 밧줄 매듭 가장자리로 겹쳐진다 */
 .knot-envelope {
-  perspective: 1600px;
-  background-color: #efebe1;
+  background-color: #e8e2d6;
+  background-image: radial-gradient(120% 80% at 50% 45%, #f1ece2 0%, #e6dfd1 60%, #d9d0bf 100%);
+}
+
+.knot-envelope::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--deco-hanji-bg);
+  background-size: cover;
+  background-position: center;
+  opacity: 0.14;
+}
+
+.knot-envelope-card {
+  position: relative;
+  perspective: 1200px;
+  border-radius: 2px;
+  box-shadow: 0 1px 2px #4a3f2e30, 0 10px 28px -6px #4a3f2e45, 0 26px 50px -24px #4a3f2e40;
 }
 
 .knot-envelope-paper {
   position: absolute;
   inset: 0;
+  border-radius: 2px;
   background-color: #f6f3eb;
+  overflow: hidden;
 }
 
 .knot-envelope-paper::before {
@@ -18,45 +38,35 @@
   background-image: var(--deco-hanji-bg);
   background-size: cover;
   background-position: center;
-  opacity: 0.12;
+  opacity: 0.1;
 }
 
-/* 몸판은 오른쪽이 살짝 둥글게 휜 듯한 음영 */
+/* 몸판은 위아래가 살짝 둥글게 휜 듯한 음영 */
 .knot-envelope-base {
-  background-image: linear-gradient(90deg, #e6e0d3 0%, #f1ede3 40%, #efeadf 82%, #e3dccd 100%);
+  background-image: linear-gradient(180deg, #e9e4d8 0%, #f4f1e9 30%, #f2eee5 70%, #e8e2d5 100%);
 }
 
 .knot-envelope-flap {
   position: absolute;
   inset: 0;
   z-index: 1;
-  transform-origin: 0% 50%;
-  transform-style: preserve-3d;
+  transform-origin: 50% 100%;
   will-change: transform;
-  /* 플랩이 몸판 위로 떠 있는 두께감 */
-  filter: drop-shadow(2px 1px 1.5px #5e503852) drop-shadow(7px 4px 10px #5e503824);
 }
 
-.knot-envelope-flap-paper {
-  background-image: linear-gradient(90deg, #f3efe6 0%, #fbf9f4 72%, #fdfcf8 100%);
-}
-
-.knot-envelope-text {
-  transform: translate(-50%, -50%);
-}
-
-/* 세로 은박 WEDDING */
+/* 은박 WEDDING (가로) */
 .knot-envelope-foil {
-  writing-mode: vertical-rl;
-  text-orientation: upright;
+  transform: translate(-50%, -50%);
+  padding-left: 0.62em; /* letter-spacing 끝 여백만큼 보정해 가운데 맞춤 */
+  white-space: nowrap;
   font-family: 'Pretendard', 'Apple SD Gothic Neo', system-ui, sans-serif;
-  font-size: clamp(13px, 3.6vw, 16px);
+  font-size: clamp(11px, 3.1vw, 15px);
   font-weight: 500;
   letter-spacing: 0.62em;
   line-height: 1;
   color: #8a93a6;
-  background-image: linear-gradient(170deg, #4f5a73 0%, #a7b2c6 22%, #5d6880 40%, #b9c3d6 58%, #535e78 78%, #8d98ae 100%);
-  background-size: 100% 220%;
+  background-image: linear-gradient(100deg, #4f5a73 0%, #a7b2c6 22%, #5d6880 40%, #b9c3d6 58%, #535e78 78%, #8d98ae 100%);
+  background-size: 220% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -66,10 +76,10 @@
 
 @keyframes knot-foil-sheen {
   from {
-    background-position: 0 0%;
+    background-position: 0% 0;
   }
   to {
-    background-position: 0 100%;
+    background-position: 100% 0;
   }
 }
 
