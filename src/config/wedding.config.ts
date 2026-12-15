@@ -275,6 +275,8 @@ export const weddingConfig: WeddingConfig = {
     location: true,
     transport: true,
     ceremony: true,
+    // 식사 안내(메인 메뉴 슬라이드). 메뉴는 관리자(/admin/)에서 넣고, 하나도 없으면 자동으로 숨겨집니다.
+    menu: true,
     account: true,
     guestbook: true,
     faq: true,

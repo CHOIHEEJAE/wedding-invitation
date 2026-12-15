@@ -9,6 +9,7 @@ import type { Env } from './env';
 import { adminDeleteGuestbook, adminListGuestbook, createGuestbook, deleteGuestbook, listGuestbook } from './guestbook';
 import { assertSameOrigin, fail, HttpError, ok } from './http';
 import { servePage } from './page';
+import { deleteMenuPhoto, getMenu, menuPhotoIdOf, putMenu, putMenuPhoto, serveMenuPhoto } from './menu';
 import { deletePhoto, isPhotoPath, listPhotos, putPhoto, servePhoto } from './photos';
 import { createRsvp, updateRsvp } from './rsvp';
 import { assertPublished, closedPage, getSettings, isPublished, putSettings } from './settings';
@@ -41,6 +42,12 @@ const routes: Route[] = [
   { method: 'PUT', pattern: /^\/api\/v1\/admin\/photos\/([a-z0-9-]{1,20})$/, handler: (req, env, _q, [slot]) => putPhoto(req, env, slot) },
   { method: 'DELETE', pattern: /^\/api\/v1\/admin\/photos\/([a-z0-9-]{1,20})$/, handler: (req, env, _q, [slot]) => deletePhoto(req, env, slot) },
 
+  // 식사 안내(메인 메뉴 슬라이드)
+  { method: 'GET', pattern: /^\/api\/v1\/wedding\/menu$/, handler: (_req, env) => getMenu(env), visitor: true },
+  { method: 'PUT', pattern: /^\/api\/v1\/admin\/menu$/, handler: (req, env) => putMenu(req, env) },
+  { method: 'PUT', pattern: /^\/api\/v1\/admin\/menu\/([a-z0-9]{6,16})\/photo$/, handler: (req, env, _q, [id]) => putMenuPhoto(req, env, id) },
+  { method: 'DELETE', pattern: /^\/api\/v1\/admin\/menu\/([a-z0-9]{6,16})\/photo$/, handler: (req, env, _q, [id]) => deleteMenuPhoto(req, env, id) },
+
   { method: 'GET', pattern: /^\/api\/v1\/wedding\/guestbook$/, handler: (_req, env, q) => listGuestbook(env, q), visitor: true },
   { method: 'POST', pattern: /^\/api\/v1\/wedding\/guestbook$/, handler: (req, env) => createGuestbook(req, env), visitor: true },
   { method: 'DELETE', pattern: /^\/api\/v1\/wedding\/guestbook\/([0-9a-f-]{36})$/, handler: (req, env, _q, [id]) => deleteGuestbook(req, env, id), visitor: true },
@@ -53,6 +60,9 @@ export default {
     const url = new URL(request.url);
     // 사진 주소(wrangler.jsonc run_worker_first): 관리자에서 올린 사진이 있으면 그것, 없으면 정적 파일
     if (isPhotoPath(url.pathname)) return servePhoto(request, env, url.pathname);
+    // 식사 메뉴 사진(/images/menu/{id}.webp): 관리자에서 올린 사진
+    const menuId = menuPhotoIdOf(url.pathname);
+    if (menuId) return serveMenuPhoto(request, env, menuId);
     if (!url.pathname.startsWith('/api/')) {
       // 관리자 화면은 공개 여부와 상관없이
       if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) return env.ASSETS.fetch(request);

@@ -19,7 +19,7 @@ const CHUNK = 1024 * 1024;
 const BY_PATH = new Map(PHOTO_SLOTS.map((s) => ['/' + s.path, s]));
 const BY_KEY = new Map(PHOTO_SLOTS.map((s) => [s.key, s]));
 
-interface PhotoRow {
+export interface PhotoRow {
   slot: string;
   content_type: string;
   size: number;
@@ -35,12 +35,20 @@ export const isPhotoPath = (path: string) => BY_PATH.has(path);
 
 export async function servePhoto(req: Request, env: Env, path: string): Promise<Response> {
   const slot = BY_PATH.get(path)!;
-  if (req.method !== 'GET' && req.method !== 'HEAD') return env.ASSETS.fetch(req);
+  return serveStoredPhoto(req, env, slot.key, () => env.ASSETS.fetch(req));
+}
+
+/**
+ * D1 에 올려 둔 사진(photo 의 slot = key)을 돌려준다. 없거나 못 읽으면 fallback.
+ * 사진칸(servePhoto)과 식사 메뉴 사진(worker/menu.ts)이 함께 쓴다.
+ */
+export async function serveStoredPhoto(req: Request, env: Env, key: string, fallback: () => Response | Promise<Response>): Promise<Response> {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return fallback();
   let meta: PhotoRow | null = null;
   try {
     const db = await getDb(env);
-    meta = await db.prepare('SELECT * FROM photo WHERE slot = ?').bind(slot.key).first<PhotoRow>();
-    if (!meta) return env.ASSETS.fetch(req);
+    meta = await db.prepare('SELECT * FROM photo WHERE slot = ?').bind(key).first<PhotoRow>();
+    if (!meta) return fallback();
     // 비공개 동안 올린 사진은 관리자(토큰)에게만. 방문자에게는 기본 사진
     let admin = false;
     if (!(await isPublished(env))) {
@@ -48,7 +56,7 @@ export async function servePhoto(req: Request, env: Env, path: string): Promise<
         await assertAdmin(req, env);
         admin = true;
       } catch {
-        return env.ASSETS.fetch(req);
+        return fallback();
       }
     }
 
@@ -67,7 +75,7 @@ export async function servePhoto(req: Request, env: Env, path: string): Promise<
     headers.set('Content-Length', String(meta.size));
     if (req.method === 'HEAD') return new Response(null, { headers });
 
-    const { results } = await db.prepare('SELECT data FROM photo_chunk WHERE slot = ? ORDER BY idx').bind(slot.key).all<{ data: ArrayBuffer | number[] }>();
+    const { results } = await db.prepare('SELECT data FROM photo_chunk WHERE slot = ? ORDER BY idx').bind(key).all<{ data: ArrayBuffer | number[] }>();
     const body = new Uint8Array(meta.size);
     let offset = 0;
     for (const r of results) {
@@ -75,16 +83,16 @@ export async function servePhoto(req: Request, env: Env, path: string): Promise<
       body.set(part, offset);
       offset += part.byteLength;
     }
-    if (results.length !== meta.chunks || offset !== meta.size) throw new Error(`photo ${slot.key} chunks broken`);
+    if (results.length !== meta.chunks || offset !== meta.size) throw new Error(`photo ${key} chunks broken`);
     return new Response(body, { headers });
   } catch (e) {
     // DB 문제로 사진이 안 나오는 일은 없게: 기본 파일로
     console.error(e);
-    return env.ASSETS.fetch(req);
+    return fallback();
   }
 }
 
-const toDto = (r: PhotoRow) => ({
+export const toDto = (r: PhotoRow) => ({
   slot: r.slot,
   contentType: r.content_type,
   size: r.size,
@@ -131,6 +139,12 @@ function slotOf(key: string) {
 export async function putPhoto(req: Request, env: Env, key: string) {
   await assertAdmin(req, env);
   const slot = slotOf(key);
+  const uploaded = await storePhoto(req, env, slot.key);
+  return ok({ ...slot, uploaded });
+}
+
+/** 요청 본문(사진 바이트)을 검사해 photo/photo_chunk 의 key 로 저장한다. 관리자 확인은 부르는 쪽에서 */
+export async function storePhoto(req: Request, env: Env, key: string) {
   const declared = Number(req.headers.get('Content-Length') ?? '0');
   if (declared > MAX_PHOTO_BYTES) throw new HttpError(413, { code: 'PAYLOAD_TOO_LARGE', message: '사진이 너무 큽니다.' });
   const bytes = new Uint8Array(await req.arrayBuffer());
@@ -148,24 +162,30 @@ export async function putPhoto(req: Request, env: Env, key: string) {
 
   // batch = 한 트랜잭션. 중간에 실패하면 예전 사진이 그대로 남는다
   await db.batch([
-    db.prepare('DELETE FROM photo_chunk WHERE slot = ?').bind(slot.key),
-    ...chunks.map((c, i) => db.prepare('INSERT INTO photo_chunk (slot, idx, data) VALUES (?, ?, ?)').bind(slot.key, i, c)),
+    db.prepare('DELETE FROM photo_chunk WHERE slot = ?').bind(key),
+    ...chunks.map((c, i) => db.prepare('INSERT INTO photo_chunk (slot, idx, data) VALUES (?, ?, ?)').bind(key, i, c)),
     db
       .prepare(
         `INSERT INTO photo (slot, content_type, size, width, height, chunks, etag, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(slot) DO UPDATE SET content_type = excluded.content_type, size = excluded.size, width = excluded.width,
            height = excluded.height, chunks = excluded.chunks, etag = excluded.etag, updated_at = excluded.updated_at`,
       )
-      .bind(slot.key, type, bytes.byteLength, dim(req.headers.get('X-Image-Width')), dim(req.headers.get('X-Image-Height')), chunks.length, etag, now),
+      .bind(key, type, bytes.byteLength, dim(req.headers.get('X-Image-Width')), dim(req.headers.get('X-Image-Height')), chunks.length, etag, now),
   ]);
-  const row = await db.prepare('SELECT * FROM photo WHERE slot = ?').bind(slot.key).first<PhotoRow>();
-  return ok({ ...slot, uploaded: toDto(row!) });
+  const row = await db.prepare('SELECT * FROM photo WHERE slot = ?').bind(key).first<PhotoRow>();
+  return toDto(row!);
+}
+
+/** photo/photo_chunk 에서 key 들을 지운다 (한 트랜잭션) */
+export async function removePhotos(env: Env, keys: string[]) {
+  if (keys.length === 0) return;
+  const db = await getDb(env);
+  await db.batch(keys.flatMap((k) => [db.prepare('DELETE FROM photo_chunk WHERE slot = ?').bind(k), db.prepare('DELETE FROM photo WHERE slot = ?').bind(k)]));
 }
 
 export async function deletePhoto(req: Request, env: Env, key: string) {
   await assertAdmin(req, env);
   const slot = slotOf(key);
-  const db = await getDb(env);
-  await db.batch([db.prepare('DELETE FROM photo_chunk WHERE slot = ?').bind(slot.key), db.prepare('DELETE FROM photo WHERE slot = ?').bind(slot.key)]);
+  await removePhotos(env, [slot.key]);
   return ok({ ...slot, uploaded: null });
 }

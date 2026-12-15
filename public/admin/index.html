@@ -90,6 +90,24 @@
   .switch input:focus-visible + .track { outline:2px solid var(--accent); outline-offset:2px; }
   .switch input:disabled + .track { opacity:.5; }
   .switch b { font-size:15px; }
+  .menu { display:flex; flex-direction:column; gap:10px; }
+  .mi { display:grid; grid-template-columns:160px minmax(0,1fr); gap:12px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px; }
+  .mi.busy { opacity:.6; pointer-events:none; }
+  .mi .thumb { aspect-ratio:4 / 3; background:var(--bg); border-radius:8px; overflow:hidden; position:relative; display:flex; align-items:center; justify-content:center; color:var(--soft); font-size:12px; }
+  .mi .thumb img { width:100%; height:100%; object-fit:cover; display:block; position:absolute; inset:0; }
+  .mi .pacts { display:flex; gap:6px; margin-top:6px; }
+  .mi .pacts button, .mi .pacts label { height:30px; font-size:12px; padding:0 8px; flex:1; white-space:nowrap; }
+  .mi .pacts label { display:inline-flex; align-items:center; justify-content:center; border-radius:8px; background:var(--accent); color:#fff; cursor:pointer; }
+  .mi .pacts label input { display:none; }
+  .mi .fields { display:flex; flex-direction:column; gap:6px; min-width:0; }
+  .mi .fields input { flex:none; width:100%; height:38px; }
+  .mi textarea { width:100%; min-height:64px; padding:8px 12px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); font:inherit; font-size:16px; resize:vertical; }
+  .mi .bad { border-color:var(--accent); }
+  .mi .top { display:flex; gap:6px; align-items:center; }
+  .mi .top b { flex:1; color:var(--soft); font-size:13px; font-weight:500; }
+  .mi .top button { height:32px; width:34px; padding:0; }
+  .mi .perr { color:var(--accent); font-size:12px; margin:0; }
+  @media (max-width: 560px) { .mi { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
@@ -143,6 +161,18 @@
     <p class="no" style="margin:0 0 8px">사진을 올리면 1분 안에 청첩장에 반영됩니다. 올린 사진은 긴 변 1600px로 줄여 저장합니다. ‘기본으로’를 누르면 원래 사진으로 돌아갑니다.</p>
     <p class="err" id="phErr" hidden></p>
     <div class="photos" id="photos"></div>
+
+    <h2>식사 메뉴 (메인 메뉴 슬라이드)</h2>
+    <p class="no" style="margin:0 0 8px">미니 순서지 아래 ‘잔칫상 차림’에 좌우로 넘기는 슬라이드로 보입니다. 메뉴를 하나도 넣지 않으면 청첩장에서 숨겨집니다. 이름·설명·순서는 ‘메뉴 저장’을 눌러야 반영되고, 사진은 올리는 즉시 저장됩니다(가로 4:3 비율로 보이며 가운데 기준으로 잘립니다).</p>
+    <div class="edit" style="padding-top:14px">
+      <div class="menu" id="menu"></div>
+      <button type="button" class="ghost add" id="addMenu">+ 메뉴 추가</button>
+      <div class="save">
+        <span id="menuMsg" class="okmsg"></span>
+        <button type="button" id="menuSave">메뉴 저장</button>
+      </div>
+      <p class="err" id="menuErr" hidden></p>
+    </div>
 
     <h2>참석 응답</h2>
     <div class="cards" id="cards"></div>
@@ -385,6 +415,7 @@
     loadGuestbook();
     loadContent();
     loadPhotos();
+    loadMenu();
     loadSettings();
   }
 
@@ -505,6 +536,129 @@
       maxBytes = data.maxBytes || maxBytes;
       $('photos').replaceChildren(...data.items.map(photoCard));
     } catch (e) { $('phErr').textContent = e.message; $('phErr').hidden = false; }
+  }
+
+  // ── 식사 메뉴 (메인 메뉴 슬라이드) ──
+  // 서버 MENU_LIMITS·MAX_MENU_ITEMS(src/config/menu.ts)와 맞춘다
+  const MENU_LIM = { name: 30, description: 120 };
+  const MAX_MENU = 10;
+  let menuSaved = new Set();
+  const newMenuId = () => { const a = crypto.getRandomValues(new Uint8Array(6)); return [...a].map((b) => b.toString(16).padStart(2, '0')).join(''); };
+
+  function menuThumb(row, item) {
+    const thumb = row.querySelector('.thumb');
+    thumb.replaceChildren(el('span', item.image ? '불러오는 중…' : '사진 없음'));
+    if (item.image) {
+      fetch(item.image, { headers: { Authorization: 'Bearer ' + store.get() }, cache: 'no-store' })
+        .then((r) => r.ok ? r.blob() : Promise.reject()).then((b) => { const img = el('img'); img.alt = item.name; img.src = URL.createObjectURL(b); thumb.append(img); }).catch(() => {});
+    }
+    const pacts = row.querySelector('.pacts'); pacts.replaceChildren();
+    const up = el('label', item.image ? '바꾸기' : '사진 올리기');
+    const file = el('input'); file.type = 'file'; file.accept = 'image/*'; up.append(file);
+    file.addEventListener('change', () => { const f = file.files && file.files[0]; file.value = ''; if (f) uploadMenuPhoto(row.dataset.id, f); });
+    pacts.append(up);
+    if (item.image) {
+      const del = el('button', '지우기', 'ghost'); del.type = 'button';
+      del.addEventListener('click', async () => {
+        if (!confirm((item.name || '이 메뉴') + ' 사진을 지울까요?')) return;
+        const r = $('menu').querySelector('[data-id="' + row.dataset.id + '"]'); r.classList.add('busy');
+        try { await call('', '/api/v1/admin/menu/' + row.dataset.id + '/photo', 'DELETE'); menuThumb(r, { ...item, image: null }); }
+        catch (e) { menuRowError(r, e.message); }
+        finally { r.classList.remove('busy'); }
+      });
+      pacts.append(del);
+    }
+  }
+  function menuRowError(row, msg) { const p = row.querySelector('.perr'); p.textContent = msg; p.hidden = !msg; }
+
+  function menuRow(item) {
+    const row = el('div', undefined, 'mi'); row.dataset.id = item.id;
+    const left = el('div'); left.append(el('div', undefined, 'thumb'), el('div', undefined, 'pacts'));
+    const fields = el('div', undefined, 'fields');
+    const top = el('div', undefined, 'top');
+    const btn = (text, label, fn) => { const b = el('button', text, 'ghost'); b.type = 'button'; b.title = label; b.setAttribute('aria-label', label); b.addEventListener('click', fn); return b; };
+    top.append(el('b', ''),
+      btn('↑', '위로', () => { if (row.previousElementSibling) row.parentNode.insertBefore(row, row.previousElementSibling); renumberMenu(); }),
+      btn('↓', '아래로', () => { if (row.nextElementSibling) row.parentNode.insertBefore(row.nextElementSibling, row); renumberMenu(); }),
+      btn('✕', '이 메뉴 삭제', () => { const n = row.querySelector('[data-k=name]').value.trim(); if (!confirm((n || '이 메뉴') + '를 목록에서 뺄까요? ‘메뉴 저장’을 누르면 반영되고, 올린 사진도 함께 지워집니다.')) return; row.remove(); renumberMenu(); }),
+    );
+    const name = input('', item.name, '메뉴 이름 (예: 한우 떡갈비)', MENU_LIM.name); name.dataset.k = 'name';
+    const desc = el('textarea'); desc.value = item.description || ''; desc.placeholder = '간단한 설명 (선택, 예: 숯불에 구워 낸 두툼한 떡갈비)'; desc.maxLength = MENU_LIM.description; desc.dataset.k = 'description'; desc.setAttribute('aria-label', '메뉴 설명'); desc.rows = 2;
+    const perr = el('p', '', 'perr'); perr.hidden = true;
+    fields.append(top, name, desc, perr);
+    row.append(left, fields);
+    menuThumb(row, item);
+    return row;
+  }
+  function renumberMenu() {
+    const rows = [...$('menu').querySelectorAll('.mi')];
+    rows.forEach((row, i) => { row.querySelector('.top b').textContent = (i + 1) + '번째 메뉴'; for (const f of row.querySelectorAll('[data-k]')) f.dataset.field = 'menu.' + i + '.' + f.dataset.k; });
+    $('addMenu').disabled = rows.length >= MAX_MENU;
+    for (const p of $('menu').querySelectorAll(':scope > p')) p.remove();
+    if (!rows.length) $('menu').append(el('p', '등록된 메뉴가 없습니다. 청첩장에서 식사 안내가 숨겨집니다.', 'no'));
+  }
+  function renderMenu(data) {
+    menuSaved = new Set(data.items.map((i) => i.id));
+    $('menu').replaceChildren(...data.items.map(menuRow)); renumberMenu();
+    $('menuMsg').textContent = data.updatedAt ? '마지막 저장: ' + fmt(data.updatedAt) : '아직 저장한 적 없음';
+  }
+  $('addMenu').addEventListener('click', () => {
+    const row = menuRow({ id: newMenuId(), name: '', description: '', image: null });
+    $('menu').append(row); renumberMenu(); row.querySelector('input').focus();
+  });
+
+  async function saveMenu() {
+    $('menuErr').hidden = true;
+    for (const i of $('menu').querySelectorAll('.bad')) i.classList.remove('bad');
+    const items = [...$('menu').querySelectorAll('.mi')].map((row) => ({ id: row.dataset.id, name: row.querySelector('[data-k=name]').value.trim(), description: row.querySelector('[data-k=description]').value.trim() }));
+    const res = await fetch('/api/v1/admin/menu', {
+      method: 'PUT', cache: 'no-store',
+      headers: { Authorization: 'Bearer ' + store.get(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ items }),
+    });
+    const body = await res.json().catch(() => null);
+    if (!res.ok || !body || !body.success) {
+      const err = (body && body.error) || {};
+      for (const fe of err.fieldErrors || []) { const i = $('menu').querySelector('[data-field="' + fe.field + '"]'); if (i) i.classList.add('bad'); }
+      const first = $('menu').querySelector('.bad'); if (first) first.focus();
+      if (res.status === 401) store.set('');
+      throw new Error(err.message || '저장에 실패했습니다 (' + res.status + ')');
+    }
+    renderMenu(body.data);
+  }
+  $('menuSave').addEventListener('click', async () => {
+    $('menuSave').disabled = true;
+    try { await saveMenu(); $('menuMsg').textContent = '저장했습니다. ' + $('menuMsg').textContent; }
+    catch (e) { $('menuErr').textContent = e.message; $('menuErr').hidden = false; }
+    finally { $('menuSave').disabled = false; }
+  });
+
+  async function uploadMenuPhoto(id, f) {
+    const rowOf = () => $('menu').querySelector('[data-id="' + id + '"]');
+    let row = rowOf(); row.classList.add('busy'); menuRowError(row, '');
+    try {
+      // 아직 저장 안 한 새 메뉴면 목록부터 저장 (사진은 저장된 메뉴에만 붙는다)
+      if (!menuSaved.has(id)) {
+        try { await saveMenu(); } catch (e) { throw new Error('사진을 올리기 전에 메뉴 목록을 저장하지 못했습니다: ' + e.message); }
+        row = rowOf(); row.classList.add('busy');
+      }
+      const { blob, w, h } = await prepare(f, {});
+      const res = await fetch('/api/v1/admin/menu/' + id + '/photo', {
+        method: 'PUT', cache: 'no-store', body: blob,
+        headers: { Authorization: 'Bearer ' + store.get(), 'Content-Type': blob.type, 'X-Image-Width': String(w), 'X-Image-Height': String(h) },
+      });
+      const b = await res.json().catch(() => null);
+      if (!res.ok || !b || !b.success) { if (res.status === 401) store.set(''); throw new Error((b && b.error && b.error.message) || '올리지 못했습니다 (' + res.status + ')'); }
+      const item = b.data.items.find((i) => i.id === id);
+      if (item) menuThumb(row, { ...item, name: row.querySelector('[data-k=name]').value.trim() });
+    } catch (e) { if (row) menuRowError(row, e.message); }
+    finally { if (row) row.classList.remove('busy'); }
+  }
+
+  async function loadMenu() {
+    $('menuErr').hidden = true;
+    try { renderMenu((await (await fetch('/api/v1/wedding/menu', { cache: 'no-store', headers: { Authorization: 'Bearer ' + store.get() } })).json()).data); }
+    catch { $('menuErr').textContent = '식사 메뉴를 불러오지 못했습니다.'; $('menuErr').hidden = false; }
   }
 
   $('login').addEventListener('submit', (e) => { e.preventDefault(); store.set($('token').value.trim()); $('token').value = ''; load(); });

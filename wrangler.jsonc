@@ -16,6 +16,7 @@
     // 그 밖에도 Worker 가 먼저 받는 주소:
     //  - 청첩장 페이지(/ 와 SPA 경로): 관리자 '청첩장 공개'가 꺼져 있으면 '준비 중' 화면 (worker/settings.ts)
     //  - 사진칸(/images/wedding/*, /images/venue/*, /og-image.jpg): 관리자에서 올린 사진이 있으면 그것 (worker/photos.ts)
+    //  - 식사 메뉴 사진(/images/menu/{id}.webp): 관리자에서 올린 메뉴 사진 (worker/menu.ts). public/images/menu 폴더는 만들지 말 것
     // 공개 여부와 무관한 정적 파일(JS·CSS 번들, 장식 이미지, 관리자 화면)은 '!' 로 빼서 Worker 요청 수를 아낀다.
     // ('!' 규칙이 우선하므로 위 사진칸 경로와 겹치게 쓰지 말 것)
     "run_worker_first": [

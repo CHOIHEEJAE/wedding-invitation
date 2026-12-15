@@ -150,6 +150,8 @@ export interface SectionToggles {
   location: boolean;
   transport: boolean;
   ceremony: boolean;
+  /** 식사 안내(메인 메뉴 슬라이드) */
+  menu: boolean;
   account: boolean;
   guestbook: boolean;
   faq: boolean;
