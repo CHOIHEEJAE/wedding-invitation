@@ -31,9 +31,9 @@ export function InvitationSection() {
   const tone = useContext(SceneToneContext);
   const endColor = rampColor(tone?.to ?? 0.1, 1);
   return (
-    <Section id="invitation" tone="none" className="bg-hanji pt-24">
-      {/* 아래쪽은 다음 섹션 색으로 자연스럽게 이어진다 */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{ background: `linear-gradient(to bottom, transparent 70%, ${endColor} 100%)` }} />
+    <Section id="invitation" tone="none" className="pt-24">
+      {/* 흰색에서 시작해 아래쪽은 다음 섹션 색으로 자연스럽게 이어진다 */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{ background: `linear-gradient(to bottom, #ffffff 0%, ${endColor} 100%)` }} />
 
       <Reveal className="text-center">
         <p className="eyebrow">초대합니다</p>
