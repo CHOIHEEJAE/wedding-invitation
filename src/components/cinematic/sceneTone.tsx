@@ -28,9 +28,6 @@ export function rampColor(t: number, alpha = ALPHA): string {
   return `rgb(${c[0]} ${c[1]} ${c[2]} / ${alpha})`;
 }
 
-/** 램프 끝(황혼 시작) 색 — 낮→밤 전환 장면이 이어받는다 */
-export const DUSK_START = rampColor(1, 1);
-
 export interface SceneTone {
   from: number;
   to: number;
