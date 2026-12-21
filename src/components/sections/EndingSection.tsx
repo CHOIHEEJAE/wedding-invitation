@@ -6,16 +6,16 @@ import { Button } from '../common/Button';
 import { Reveal } from '../common/Reveal';
 import { SmartImage } from '../common/SmartImage';
 
-/** SECTION 15. 엔딩 — 달빛 남색 위에서 전하는 감사 인사 (배경 그림 없이 단색 톤) */
+/** SECTION 15. 엔딩 — 분홍 톤 위에서 전하는 감사 인사 (배경 그림 없이 단색 톤) */
 export function EndingSection() {
   const { groom, bride, ending } = weddingConfig;
   const { kakaoShare, copyLink, webShare, canWebShare } = useShare();
 
   return (
-    <section id="ending" className="relative isolate overflow-hidden bg-[linear-gradient(to_bottom,#1f2c3f_0%,#1f2c3f_65%,#131b28_100%)] pb-[calc(76px+env(safe-area-inset-bottom))] pt-16 text-hanji-light" aria-label="감사 인사">
+    <section id="ending" className="relative isolate overflow-hidden bg-[linear-gradient(to_bottom,#efc4cf_0%,#efc4cf_65%,#e8b4c2_100%)] pb-[calc(76px+env(safe-area-inset-bottom))] pt-16 text-ink" aria-label="감사 인사">
       <Reveal className="px-6 text-center">
-        <p className="font-serif text-[13px] tracking-[0.4em] text-gold-soft/90">마음을 담아</p>
-        <h2 className="mt-4 font-serif text-[32px] font-medium tracking-[0.2em] text-moon">{ending.title}</h2>
+        <p className="font-serif text-[13px] tracking-[0.4em] text-crimson/80">마음을 담아</p>
+        <h2 className="mt-4 font-serif text-[32px] font-medium tracking-[0.2em] text-crimson">{ending.title}</h2>
         <div className="mx-auto mt-5 flex items-center justify-center gap-2.5" aria-hidden="true">
           <span className="h-px w-10 bg-gradient-to-r from-transparent to-gold/80" />
           <span className="h-[5px] w-[5px] rotate-45 bg-gold" />
@@ -33,15 +33,15 @@ export function EndingSection() {
 
       <div className="relative mt-12 px-6">
         <Reveal className="text-center">
-          <div className="space-y-1 font-serif text-[15.5px] leading-[2.05] text-hanji/85">
+          <div className="space-y-1 font-serif text-[15.5px] leading-[2.05] text-ink">
             {ending.lines.map((l, i) => (
               <p key={i}>{l}</p>
             ))}
           </div>
-          <p className="mt-7 font-serif text-[20px] tracking-[0.16em] text-hanji-light">
+          <p className="mt-7 font-serif text-[20px] tracking-[0.16em] text-ink">
             {groom.name} <span className="text-gold">·</span> {bride.name}
           </p>
-          <p className="mt-2 font-latin text-[13px] tracking-[0.3em] text-hanji/55">{weddingText.dotDate}</p>
+          <p className="mt-2 font-latin text-[13px] tracking-[0.3em] text-ink-soft">{weddingText.dotDate}</p>
         </Reveal>
 
         <Reveal className="mx-auto mt-8 flex max-w-[340px] flex-col gap-3">
@@ -49,11 +49,11 @@ export function EndingSection() {
             카카오톡으로 공유하기
           </Button>
           <div className="grid grid-cols-2 gap-3">
-            <Button variant="night" icon={<Link2 size={16} strokeWidth={1.5} />} onClick={copyLink} className={canWebShare ? '' : 'col-span-2'}>
+            <Button variant="outline" icon={<Link2 size={16} strokeWidth={1.5} />} onClick={copyLink} className={canWebShare ? '' : 'col-span-2'}>
               링크 복사
             </Button>
             {canWebShare && (
-              <Button variant="night" icon={<Share2 size={16} strokeWidth={1.5} />} onClick={webShare}>
+              <Button variant="outline" icon={<Share2 size={16} strokeWidth={1.5} />} onClick={webShare}>
                 공유하기
               </Button>
             )}
@@ -61,7 +61,7 @@ export function EndingSection() {
         </Reveal>
       </div>
 
-      <p className="relative mt-14 text-center font-latin text-[11px] tracking-[0.3em] text-hanji/35">사랑을 담아 · {weddingText.dotDate}</p>
+      <p className="relative mt-14 text-center font-latin text-[11px] tracking-[0.3em] text-ink-soft/70">사랑을 담아 · {weddingText.dotDate}</p>
     </section>
   );
 }
