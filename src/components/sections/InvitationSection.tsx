@@ -2,8 +2,6 @@ import { weddingConfig } from '../../config/wedding.config';
 import type { Person } from '../../types/wedding';
 import { Reveal } from '../common/Reveal';
 import { Section } from '../common/Section';
-import { useContext } from 'react';
-import { rampColor, SceneToneContext } from '../cinematic/sceneTone';
 
 function ParentLine({ person, role }: { person: Person; role: '아들' | '딸' }) {
   const parents = [person.father, person.mother].filter(Boolean).map((p) => (
@@ -28,12 +26,8 @@ function ParentLine({ person, role }: { person: Person; role: '아들' | '딸' }
 /** SECTION 03. 초대의 글 — 장식 없이 한지 톤 위의 글 */
 export function InvitationSection() {
   const { invitation, groom, bride } = weddingConfig;
-  const tone = useContext(SceneToneContext);
-  const endColor = rampColor(tone?.to ?? 0.1, 1);
   return (
     <Section id="invitation" tone="none" className="pt-24">
-      {/* 흰색에서 시작해 아래쪽은 다음 섹션 색으로 자연스럽게 이어진다 */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{ background: `linear-gradient(to bottom, #ffffff 0%, ${endColor} 100%)` }} />
 
       <Reveal className="text-center">
         <p className="eyebrow">초대합니다</p>

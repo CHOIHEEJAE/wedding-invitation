@@ -1,24 +1,21 @@
 import type { ReactNode } from 'react';
 import { cn } from '../../utils/cn';
 import { Reveal } from './Reveal';
-import { useSceneBackground } from '../cinematic/sceneTone';
 
 interface SectionProps {
   id?: string;
   children: ReactNode;
   className?: string;
+  /** (예전 섹션별 배경 선택용, 지금은 본문 전체 그라데이션 한 장이라 쓰지 않음) */
   tone?: 'paper' | 'paper-light' | 'none';
   /** 섹션 상하 여백 (기본 56px) */
   padded?: boolean;
 }
 
-export function Section({ id, children, className, tone = 'paper', padded = true }: SectionProps) {
-  // 낮→황혼 색 램프 위 이 섹션의 구간 (WeddingInvitation 에서 순서대로 배정)
-  const sceneBg = useSceneBackground();
+export function Section({ id, children, className, padded = true }: SectionProps) {
   return (
     <section
       id={id}
-      style={tone === 'none' || !sceneBg ? undefined : { backgroundImage: sceneBg }}
       className={cn(
         'relative isolate overflow-hidden px-6',
         padded && 'py-14',

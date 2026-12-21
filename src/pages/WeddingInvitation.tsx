@@ -4,7 +4,7 @@ import { weddingConfig } from '../config/wedding.config';
 import type { SectionToggles } from '../types/wedding';
 import { CinematicTransition } from '../components/cinematic/CinematicTransition';
 import { OpeningLetter } from '../components/cinematic/OpeningLetter';
-import { SceneToneProvider } from '../components/cinematic/sceneTone';
+import { BODY_GRADIENT } from '../components/cinematic/sceneTone';
 import { FloatingMenu } from '../components/common/FloatingMenu';
 import { AccountSection } from '../components/sections/AccountSection';
 import { CeremonySection } from '../components/sections/CeremonySection';
@@ -44,7 +44,7 @@ const STORY_FLOW: [keyof SectionToggles, ComponentType][] = [
  * 청첩장 전체 구성 — 한 편의 세로 스크롤 영화
  *  편지지 오프닝 → 메인 커버 → 초대의 글 → … → 황혼 → 달빛 엔딩
  * 각 섹션 노출 여부는 wedding.config.ts 의 sections 에서 제어한다.
- * 켜진 섹션 수에 맞춰 낮→황혼 색 램프를 균등 분배하므로, 섹션을 꺼도 색 흐름이 끊기지 않는다.
+ * 배경은 본문 전체를 감싼 한 겹의 그라데이션이라, 섹션을 켜고 꺼도 색 흐름이 끊기지 않는다.
  */
 export function WeddingInvitation() {
   const s = weddingConfig.sections;
@@ -65,11 +65,12 @@ export function WeddingInvitation() {
       <div aria-hidden="true" className="bg-paper paper-backdrop pointer-events-none fixed left-1/2 top-0 z-0 w-full max-w-[480px] -translate-x-1/2" />
       <main ref={mainRef} tabIndex={-1} inert={!revealed} className="relative focus:outline-none z-[1] mx-auto w-full max-w-[480px] overflow-x-clip shadow-[0_0_80px_-24px_rgba(48,36,26,0.45)]">
         <HeroSection ready />
-        {flow.map(([key, Comp], i) => (
-          <SceneToneProvider key={key} tone={{ from: i / flow.length, to: (i + 1) / flow.length }}>
-            <Comp />
-          </SceneToneProvider>
-        ))}
+        {/* 본문 전체에 그라데이션 한 장: 흰색 → 연분홍 → 벚꽃 분홍이 스크롤 길이 기준 1/3씩 */}
+        <div style={{ backgroundImage: BODY_GRADIENT }}>
+          {flow.map(([key, Comp]) => (
+            <Comp key={key} />
+          ))}
+        </div>
         {s.ending && (
           <>
             <CinematicTransition caption={weddingConfig.scenes?.duskCaption} />
