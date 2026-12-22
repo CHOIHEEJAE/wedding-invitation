@@ -15,7 +15,8 @@ export const json = (status: number, body: unknown, extraHeaders?: Record<string
     },
   });
 
-export const ok = <T>(data: T, status = 200) => json(status, { success: true, data, error: null });
+export const ok = <T>(data: T, status = 200, extraHeaders?: Record<string, string>) =>
+  json(status, { success: true, data, error: null }, extraHeaders);
 export const fail = (status: number, error: ApiErrorBody, extraHeaders?: Record<string, string>) =>
   json(status, { success: false, data: null, error }, extraHeaders);
 

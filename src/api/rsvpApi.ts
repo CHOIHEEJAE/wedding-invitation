@@ -6,12 +6,15 @@ import { request } from './apiClient';
 export interface RsvpApi {
   /** 실제 서버로 전송되는지 여부 (UI 에서 Mock 안내 표시용) */
   readonly isMock: boolean;
+  /** 이 브라우저에서 예전에 보낸 응답들 (서버가 내려준 쿠키 기준). 없으면 빈 배열 */
+  listMine(): Promise<RsvpResponse[]>;
   create(payload: RsvpRequest): Promise<RsvpResponse>;
   update(id: string, payload: RsvpRequest, editToken?: string): Promise<RsvpResponse>;
 }
 
 const httpRsvpApi: RsvpApi = {
   isMock: false,
+  listMine: () => request<RsvpResponse[]>('/api/v1/wedding/rsvp/mine'),
   create: (payload) => request<RsvpResponse>('/api/v1/wedding/rsvp', { method: 'POST', body: payload }),
   update: (id, payload, editToken) =>
     request<RsvpResponse>(`/api/v1/wedding/rsvp/${encodeURIComponent(id)}`, {

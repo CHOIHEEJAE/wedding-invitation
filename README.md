@@ -166,7 +166,8 @@ public/
 | Method | Path | Body / Query | Response `data` |
 |---|---|---|---|
 | POST | `/api/v1/wedding/rsvp` | `RsvpRequest` | `RsvpResponse` (+ `editToken` 1회 발급) ✅ 구현 |
-| PUT | `/api/v1/wedding/rsvp/{id}` | `RsvpRequest` + 헤더 `X-Rsvp-Edit-Token` | `RsvpResponse` ✅ 구현 |
+| GET | `/api/v1/wedding/rsvp/mine` | 쿠키 `rsvp_keys` | `RsvpResponse[]` (이 브라우저에서 보낸 응답) ✅ 구현 |
+| PUT | `/api/v1/wedding/rsvp/{id}` | `RsvpRequest` + 쿠키 `rsvp_keys` 또는 헤더 `X-Rsvp-Edit-Token` | `RsvpResponse` ✅ 구현 |
 | GET | `/api/v1/admin/rsvp[?format=csv]` | 헤더 `Authorization: Bearer <ADMIN_TOKEN>` | `{ summary, items }` 또는 CSV ✅ 구현 |
 | GET | `/api/v1/wedding/guestbook?page=0&size=4` (size ≤ 20) | – | `PageResponse<GuestbookEntry>` (최신순) ✅ 구현 |
 | POST | `/api/v1/wedding/guestbook` | `GuestbookCreateRequest` (`password` 4~20자 필수) | `GuestbookEntry` ✅ 구현 |
@@ -191,7 +192,7 @@ public/
 
 - 전환: `.env.local`에서 `VITE_USE_MOCK_API=false`, `VITE_API_BASE_URL=https://...` 설정 → 끝. 컴포넌트 수정 없음.
 - Mock 모드에서는 RSVP·방명록 하단에 **"체험 모드 · 실제로 전달되지 않습니다"** 배지가 표시되어 실제 제출과 구분됩니다.
-- 응답 수정: POST 응답의 `id`·`editToken`을 **메모리에만** 보관(새로고침 시 사라짐)하고 PUT 시 헤더로 전송합니다. 개인정보는 localStorage에 저장하지 않습니다.
+- 응답 수정: 서버가 응답 `id`·수정 토큰을 HttpOnly 쿠키(`rsvp_keys`, 400일)로 내려, 같은 브라우저로 다시 오면 보낸 응답을 보여주고 수정할 수 있습니다. 쿠키에 이름 등 개인정보는 없고, 브라우저가 다르면(카카오톡 안 ↔ Safari/Chrome) 공유되지 않습니다.
 
 ### 서버 측에서 반드시 해야 할 것
 

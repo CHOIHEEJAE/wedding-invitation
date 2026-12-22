@@ -52,8 +52,8 @@ export interface RsvpRequest {
 export interface RsvpResponse extends RsvpRequest {
   id: string;
   /**
-   * 응답 수정 권한 토큰. 서버가 POST 응답에서만 한 번 발급하며 (PUT 응답에는 없음) PUT 요청 시 X-Rsvp-Edit-Token 헤더로 보낸다.
-   * (로그인 없는 하객이 '자기 응답만' 수정하도록 하기 위한 구조. 메모리에만 보관)
+   * 응답 수정 권한 토큰. 서버가 POST 응답에서만 한 번 발급하며, 같은 값을 HttpOnly 쿠키로도 내려 재방문 때 수정할 수 있게 한다.
+   * (로그인 없는 하객이 '자기 응답만' 수정하도록 하기 위한 구조. 이 필드는 쿠키가 막힌 브라우저용으로, 메모리에만 두고 PUT 의 X-Rsvp-Edit-Token 헤더로 보낸다)
    */
   editToken?: string;
   createdAt: string;

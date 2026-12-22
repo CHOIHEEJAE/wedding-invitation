@@ -11,6 +11,10 @@ const store = new Map<string, RsvpResponse>();
 
 export const mockRsvpApi: RsvpApi = {
   isMock: true,
+  async listMine() {
+    await simulateNetwork();
+    return [...store.values()];
+  },
   async create(payload: RsvpRequest) {
     await simulateNetwork();
     const now = new Date().toISOString();

@@ -13,6 +13,7 @@ describe('mock api', () => {
     await expect(mockRsvpApi.update(saved.id, req, 'wrong')).rejects.toMatchObject({ status: 403 });
     const updated = await mockRsvpApi.update(saved.id, { ...req, attending: false, companionCount: 0, totalCount: 0, meal: null }, saved.editToken);
     expect(updated.attending).toBe(false);
+    expect(await mockRsvpApi.listMine()).toEqual([updated]);
   });
   it('방명록 페이지네이션 + 등록', async () => {
     const p0 = await mockGuestbookApi.list({ page: 0, size: 4 });

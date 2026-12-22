@@ -7,7 +7,8 @@ import { clean, HttpError, ipHash, ok, randomToken, readJson, safeEqual, sha256H
 /**
  * RSVP API
  *  POST /api/v1/wedding/rsvp        → 응답 저장, editToken 1회 발급
- *  PUT  /api/v1/wedding/rsvp/{id}   → X-Rsvp-Edit-Token 헤더가 맞을 때만 수정
+ *  GET  /api/v1/wedding/rsvp/mine   → 이 브라우저에서 보낸 응답 목록 (쿠키 기준)
+ *  PUT  /api/v1/wedding/rsvp/{id}   → 쿠키 또는 X-Rsvp-Edit-Token 헤더의 토큰이 맞을 때만 수정
  *
  * 프론트 계약: src/types/api.ts (RsvpRequest / RsvpResponse)
  */
@@ -142,6 +143,64 @@ function validate(body: unknown, shuttleRegions: string[]): RsvpInput {
   };
 }
 
+// ── 이 브라우저가 보낸 응답 기억하기 ──
+// '응답 id.수정 토큰' 목록을 HttpOnly 쿠키로 둔다. 이름·참석 여부 같은 내용은 넣지 않는다.
+// localStorage 가 아닌 이유: Safari 는 7일간 방문이 없으면 스크립트로 저장한 값을 지우지만, 서버가 내려준 쿠키는 그 대상이 아니다.
+const COOKIE = {
+  name: 'rsvp_keys',
+  path: '/api/v1/wedding/rsvp',
+  maxAge: 400 * 24 * 60 * 60, // Chrome 이 허용하는 최대 기간(400일)
+  maxItems: 20, // 쿠키 4KB 제한 (항목당 약 80바이트)
+} as const;
+
+interface RsvpKey {
+  id: string;
+  token: string;
+}
+
+function readKeys(req: Request): RsvpKey[] {
+  const raw = (req.headers.get('Cookie') ?? '')
+    .split(';')
+    .map((c) => c.trim())
+    .find((c) => c.startsWith(`${COOKIE.name}=`));
+  if (!raw) return [];
+  return raw
+    .slice(COOKIE.name.length + 1)
+    .split('~')
+    .flatMap((item) => {
+      const m = /^([0-9a-f-]{36})\.([\w-]{20,64})$/.exec(item);
+      return m ? [{ id: m[1], token: m[2] }] : [];
+    })
+    .slice(-COOKIE.maxItems);
+}
+
+/** 기존 목록에 key 를 더한(같은 id 는 교체) Set-Cookie 헤더. 수정할 때도 불러 보관 기간을 늘린다. */
+function rememberKey(req: Request, key: RsvpKey): Record<string, string> {
+  const prev = readKeys(req);
+  const keys = prev.some((k) => k.id === key.id) ? prev.map((k) => (k.id === key.id ? key : k)) : [...prev, key].slice(-COOKIE.maxItems);
+  const secure = new URL(req.url).protocol === 'https:' ? '; Secure' : '';
+  return {
+    'Set-Cookie': `${COOKIE.name}=${keys.map((k) => `${k.id}.${k.token}`).join('~')}; Path=${COOKIE.path}; Max-Age=${COOKIE.maxAge}; HttpOnly; SameSite=Lax${secure}`,
+  };
+}
+
+/** 이 브라우저에서 보낸 응답 목록 (보낸 순서). 삭제됐거나 토큰이 맞지 않는 항목은 뺀다. */
+export async function listMyRsvp(req: Request, env: Env) {
+  const keys = readKeys(req);
+  if (keys.length === 0) return ok([]);
+  const db = await getDb(env);
+  const { results } = await db
+    .prepare(`SELECT * FROM rsvp WHERE id IN (${keys.map(() => '?').join(', ')})`)
+    .bind(...keys.map((k) => k.id))
+    .all<RsvpRow>();
+  const mine: ReturnType<typeof toDto>[] = [];
+  for (const { id, token } of keys) {
+    const row = results.find((r) => r.id === id);
+    if (row && (await safeEqual(await sha256Hex(token), row.edit_token_hash))) mine.push(toDto(row));
+  }
+  return ok(mine);
+}
+
 /** 지금 관리자에 등록된 셔틀 출발 지역 이름들 */
 async function shuttleRegions(env: Env) {
   const { content } = await loadContent(env);
@@ -179,18 +238,18 @@ export async function createRsvp(req: Request, env: Env) {
     .bind(id, v.side, input.name, v.attending, input.companionCount, input.totalCount, v.meal, v.shuttle, input.message, await sha256Hex(editToken), ip, now, now)
     .first<RsvpRow>();
 
-  return ok({ ...toDto(row!), editToken }, 201);
+  return ok({ ...toDto(row!), editToken }, 201, rememberKey(req, { id, token: editToken }));
 }
 
 export async function updateRsvp(req: Request, env: Env, id: string) {
-  const token = req.headers.get('X-Rsvp-Edit-Token') ?? '';
+  const token = req.headers.get('X-Rsvp-Edit-Token') || readKeys(req).find((k) => k.id === id)?.token || '';
   const input = validate(await readJson(req), await shuttleRegions(env));
   const db = await getDb(env);
 
   const prev = await db.prepare('SELECT edit_token_hash FROM rsvp WHERE id = ?').bind(id).first<{ edit_token_hash: string }>();
   // 존재 여부를 흘리지 않도록, 없거나 토큰이 틀리면 같은 403 으로 응답
   if (!prev || !token || !(await safeEqual(await sha256Hex(token), prev.edit_token_hash))) {
-    throw new HttpError(403, { code: 'FORBIDDEN', message: '수정 권한이 없습니다. 새로고침했다면 새로 응답해 주세요.' });
+    throw new HttpError(403, { code: 'FORBIDDEN', message: '수정 권한이 없습니다. 페이지를 새로고침한 뒤 다시 시도해 주세요.' });
   }
 
   const v = toDbValues(input);
@@ -202,7 +261,7 @@ export async function updateRsvp(req: Request, env: Env, id: string) {
     .bind(v.side, input.name, v.attending, input.companionCount, input.totalCount, v.meal, v.shuttle, input.message, new Date().toISOString(), id)
     .first<RsvpRow>();
 
-  return ok(toDto(row!));
+  return ok(toDto(row!), 200, rememberKey(req, { id, token }));
 }
 
 export type { RsvpRow };

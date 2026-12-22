@@ -11,7 +11,7 @@ import { assertSameOrigin, fail, HttpError, ok } from './http';
 import { servePage } from './page';
 import { deleteMenuPhoto, getMenu, menuPhotoIdOf, putMenu, putMenuPhoto, serveMenuPhoto } from './menu';
 import { deletePhoto, isPhotoPath, listPhotos, putPhoto, servePhoto } from './photos';
-import { createRsvp, updateRsvp } from './rsvp';
+import { createRsvp, listMyRsvp, updateRsvp } from './rsvp';
 import { assertPublished, closedPage, getSettings, isPublished, putSettings } from './settings';
 
 export type { Env };
@@ -26,6 +26,7 @@ const routes: Route[] = [
   { method: 'GET', pattern: /^\/api\/v1\/health$/, handler: () => ok({ status: 'UP', time: new Date().toISOString() }) },
 
   { method: 'POST', pattern: /^\/api\/v1\/wedding\/rsvp$/, handler: (req, env) => createRsvp(req, env), visitor: true },
+  { method: 'GET', pattern: /^\/api\/v1\/wedding\/rsvp\/mine$/, handler: (req, env) => listMyRsvp(req, env), visitor: true },
   { method: 'PUT', pattern: /^\/api\/v1\/wedding\/rsvp\/([0-9a-f-]{36})$/, handler: (req, env, _q, [id]) => updateRsvp(req, env, id), visitor: true },
   { method: 'GET', pattern: /^\/api\/v1\/admin\/rsvp$/, handler: (req, env, q) => listRsvp(req, env, q) },
 

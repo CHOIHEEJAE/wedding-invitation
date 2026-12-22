@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, ChevronDown, Minus, PencilLine, Plus } from 'lucide-react';
-import { useId, useRef, useState, type ReactNode } from 'react';
+import { Check, ChevronDown, Minus, PencilLine, Plus, UserPlus } from 'lucide-react';
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { ApiError } from '../../api/apiClient';
 import { rsvpApi } from '../../api/rsvpApi';
 import { DEFAULT_SHUTTLE_REGIONS } from '../../config/siteContent';
@@ -179,12 +179,26 @@ export function RSVPSection() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  /** 제출 완료된 응답 — 수정(PUT)에 필요한 id/editToken 을 메모리에만 보관 (localStorage 미사용) */
-  const [saved, setSaved] = useState<RsvpResponse | null>(null);
-  const [editing, setEditing] = useState(false);
+  /** 이 브라우저에서 보낸 응답들. 재방문이면 서버가 쿠키로 알아보고 돌려준다. (한 폰으로 가족 응답을 여러 건 보낼 수 있다) */
+  const [saved, setSaved] = useState<RsvpResponse[]>([]);
+  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading');
+  /** 입력 중인 대상: 수정할 응답 id, 'new'(다른 분 추가), null(목록 보기) */
+  const [target, setTarget] = useState<string | null>(null);
+  const editing = saved.find((r) => r.id === target);
   const inflight = useRef(false);
   /** 허니팟 입력란 (화면·스크린리더에서 숨김). 봇이 채우면 서버가 거부한다 */
   const honeypotRef = useRef<HTMLInputElement>(null);
+
+  const loadMine = useCallback(async () => {
+    setLoadState('loading');
+    try {
+      setSaved(await rsvpApi.listMine());
+      setLoadState('ready');
+    } catch {
+      setLoadState('error');
+    }
+  }, []);
+  useEffect(() => void loadMine(), [loadMine]);
 
   const set = <K extends keyof RsvpFormValues>(key: K, v: RsvpFormValues[K]) => {
     setValues((prev) => {
@@ -224,10 +238,11 @@ export function RSVPSection() {
     setSubmitError(null);
     try {
       const payload: RsvpRequest = { ...toRequest(values), website: honeypotRef.current?.value || undefined };
-      const result = saved && editing ? await rsvpApi.update(saved.id, payload, saved.editToken) : await rsvpApi.create(payload);
+      const result = editing ? await rsvpApi.update(editing.id, payload, editing.editToken) : await rsvpApi.create(payload);
       // editToken 은 최초 제출 때만 발급되므로, 수정 응답에는 이전 토큰을 이어 붙여 재수정이 가능하게 한다
-      setSaved({ ...result, editToken: result.editToken ?? saved?.editToken });
-      setEditing(false);
+      const next = { ...result, editToken: result.editToken ?? editing?.editToken };
+      setSaved((prev) => (editing ? prev.map((r) => (r.id === next.id ? next : r)) : [...prev, next]));
+      setTarget(null);
       setConfirmOpen(false);
       toast(editing ? '참석 정보가 수정되었습니다.' : '참석 여부가 전달되었습니다. 감사합니다.');
     } catch (err) {
@@ -238,14 +253,26 @@ export function RSVPSection() {
     }
   };
 
-  const startEdit = () => {
-    if (!saved) return;
-    setValues(fromResponse(saved));
+  const startEdit = (r: RsvpResponse) => {
+    const v = fromResponse(r);
+    // 그 사이 관리자에서 없앤 탑승 지역이면 비워서 다시 고르게 한다. 셔틀 칸 자체가 없어졌으면 미이용으로
+    if (v.shuttleRegion && !shuttleRegions.includes(v.shuttleRegion)) {
+      v.shuttleRegion = null;
+      v.shuttleUse = shuttleRegions.length > 0;
+    }
+    setValues(v);
     setErrors({});
-    setEditing(true);
+    setTarget(r.id);
   };
 
-  const showForm = !saved || editing;
+  const startNew = () => {
+    setValues(INITIAL);
+    setErrors({});
+    setTarget('new');
+  };
+
+  const hasSaved = saved.length > 0;
+  const showForm = !hasSaved || target !== null;
   const attendingDisabled = values.attending !== true;
   // 셔틀은 식사·동반 인원과 별개. '참석이 어려워요'를 고른 경우에만 막는다
   const shuttleDisabled = values.attending === false;
@@ -271,14 +298,18 @@ export function RSVPSection() {
           aria-controls={panelId}
           onClick={() => setExpanded(!expanded)}
         >
-          {expanded ? '접기' : saved ? '응답 확인하기' : '참석 여부 알려주기'}
+          {expanded ? '접기' : hasSaved ? '참석 여부 확인 · 수정하기' : '참석 여부 알려주기'}
           <ChevronDown size={16} aria-hidden="true" className={cn('transition-transform', expanded && 'rotate-180')} />
         </Button>
       </Reveal>
 
       <div id={panelId} hidden={!expanded} className="bg-paper gold-frame isolate mt-5 px-5 py-8 min-[380px]:px-7">
         <AnimatePresence mode="wait" initial={false}>
-          {showForm ? (
+          {loadState === 'loading' ? (
+            <motion.p key="loading" exit={{ opacity: 0 }} className="py-6 text-center text-[13px] text-ink-soft" role="status">
+              보내신 응답이 있는지 확인하고 있습니다…
+            </motion.p>
+          ) : showForm ? (
             <motion.form
               key="form"
               id={formId}
@@ -296,6 +327,14 @@ export function RSVPSection() {
                   <input ref={honeypotRef} type="text" name="website" tabIndex={-1} autoComplete="off" />
                 </label>
               </div>
+              {loadState === 'error' && (
+                <div className="rounded-lg bg-gold/10 px-3 py-3 text-center text-[13px] text-ink" role="status">
+                  <p>이전에 보내신 응답이 있는지 확인하지 못했습니다.</p>
+                  <button type="button" onClick={() => void loadMine()} className="mt-1 min-h-11 px-3 underline underline-offset-4">
+                    다시 불러오기
+                  </button>
+                </div>
+              )}
               {editing && <p className="rounded-lg bg-gold/10 px-3 py-2 text-center text-[13px] text-ink">제출한 응답을 수정하고 있습니다</p>}
 
               <Field label="어느 분의 하객이신가요?" required error={errors.side}>
@@ -409,8 +448,8 @@ export function RSVPSection() {
               </Field>
 
               <div className="flex gap-2 pt-1">
-                {editing && (
-                  <Button variant="ghost" onClick={() => setEditing(false)} className="flex-1">
+                {hasSaved && (
+                  <Button variant="ghost" onClick={() => setTarget(null)} className="flex-1">
                     취소
                   </Button>
                 )}
@@ -426,11 +465,20 @@ export function RSVPSection() {
               </div>
               <p className="mt-4 font-serif text-[18px] text-ink">전달되었습니다</p>
               <p className="mt-2 text-[13px] leading-relaxed text-ink-soft">소중한 답변 감사드립니다.</p>
-              <div className="mt-6 text-left">
-                <Summary req={saved!} />
-              </div>
-              <Button className="mt-6" icon={<PencilLine size={15} strokeWidth={1.5} />} onClick={startEdit}>
-                응답 수정하기
+              <ul className="mt-6 space-y-8">
+                {saved.map((r) => (
+                  <li key={r.id}>
+                    <div className="text-left">
+                      <Summary req={r} />
+                    </div>
+                    <Button className="mt-5" icon={<PencilLine size={15} strokeWidth={1.5} />} onClick={() => startEdit(r)}>
+                      {saved.length > 1 ? `${r.name}님 응답 수정하기` : '응답 수정하기'}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+              <Button variant="ghost" className="mt-4" icon={<UserPlus size={15} strokeWidth={1.5} />} onClick={startNew}>
+                다른 분 응답 추가하기
               </Button>
             </motion.div>
           )}
