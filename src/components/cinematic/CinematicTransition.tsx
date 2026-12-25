@@ -1,18 +1,25 @@
 import { motion, useReducedMotion } from 'framer-motion';
+import { BODY_END, ENDING_PINK } from './sceneTone';
 
 interface Props {
   /** 장면 위에 얹을 문구 (줄 단위) */
   caption?: string[];
 }
 
-/** 본문과 엔딩 사이에서 한 박자 쉬어 가는 문구 (흰 바탕) */
+/**
+ * 본문 → 엔딩 색 전환.
+ * 마지막 섹션의 분홍에서 엔딩 분홍으로 조금 더 짙어지는 그라데이션만 둔다 (보라·남색 없음).
+ * 첫 색은 마지막 섹션의 아래 색과 같은 반투명 값(BODY_END)이라 경계선 없이 이어진다.
+ * 마지막 섹션과의 간격이 너무 벌어지지 않게 화면 높이의 약 60% 안에서, 처음엔 천천히 → 점점 짙어지게 색을 잘게 나눴다.
+ */
 export function CinematicTransition({ caption }: Props) {
   const reduce = useReducedMotion();
 
   return (
     <div
       aria-hidden={caption ? undefined : true}
-      className="relative isolate flex justify-center pb-6 pt-14"
+      className="relative isolate flex h-[58svh] min-h-[400px] max-h-[500px] items-end justify-center overflow-hidden pb-[11svh]"
+      style={{ background: `linear-gradient(to bottom, ${BODY_END} 0%, ${ENDING_PINK} 100%)` }}
     >
       {caption && caption.length > 0 && (
         <motion.div
