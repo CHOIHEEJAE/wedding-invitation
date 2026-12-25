@@ -88,7 +88,7 @@ export function Modal({ open, onClose, title, hideTitle, children, variant = 'sh
             className={cn(
               'relative outline-none',
               variant === 'sheet' &&
-                'bg-paper-light max-h-[88svh] w-full max-w-[480px] overflow-y-auto rounded-t-2xl px-6 pb-[calc(24px+env(safe-area-inset-bottom))] pt-7 shadow-2xl sm:mx-4 sm:rounded-2xl',
+                'bg-paper max-h-[88svh] w-full max-w-[480px] overflow-y-auto rounded-t-2xl px-6 pb-[calc(24px+env(safe-area-inset-bottom))] pt-7 shadow-2xl sm:mx-4 sm:rounded-2xl',
               variant === 'fullscreen' && 'h-full w-full',
               className,
             )}

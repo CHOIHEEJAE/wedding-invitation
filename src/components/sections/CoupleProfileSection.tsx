@@ -72,7 +72,6 @@ export function CoupleProfileSection() {
   const [open, setOpen] = useState(false);
   return (
     <Section id="profile">
-      <div aria-hidden="true" className="sun-shafts pointer-events-none absolute inset-0 -z-10" />
       <SectionHeading eyebrow="두 사람을 소개합니다" title="신랑 · 신부" />
       <div className="space-y-16">
         <Profile person={groom} label="신랑" accent="text-pine" fallback="아들" />

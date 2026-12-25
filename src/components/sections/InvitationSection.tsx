@@ -23,11 +23,11 @@ function ParentLine({ person, role }: { person: Person; role: '아들' | '딸' }
   );
 }
 
-/** SECTION 03. 초대의 글 — 장식 없이 한지 톤 위의 글 */
+/** SECTION 03. 초대의 글 — 장식 없이 흰 바탕 위의 글 */
 export function InvitationSection() {
   const { invitation, groom, bride } = weddingConfig;
   return (
-    <Section id="invitation" tone="none" className="pt-24">
+    <Section id="invitation" className="pt-24">
 
       <Reveal className="text-center">
         <p className="eyebrow">초대합니다</p>

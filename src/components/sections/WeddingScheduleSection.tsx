@@ -76,7 +76,7 @@ export function WeddingScheduleSection() {
       )}
 
       {/* 달력 (작은 크기) — 날짜 위치와 남은 날을 한눈에 */}
-      <Reveal className="bg-paper-light gold-frame isolate mx-auto mt-8 max-w-[300px] px-4 pb-4 pt-5">
+      <Reveal className="bg-paper gold-frame isolate mx-auto mt-8 max-w-[300px] px-4 pb-4 pt-5">
         <p className="text-center font-serif text-[15px] text-ink">
           {weddingParts.year}년 {weddingParts.month}월
         </p>

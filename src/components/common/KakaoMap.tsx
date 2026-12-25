@@ -205,7 +205,7 @@ export function KakaoMap({ venue, places = [], selected = null, onSelect }: Kaka
         )}
 
         {(status === 'no-key' || status === 'error') && (
-          <div className="bg-paper-light absolute inset-0 isolate flex flex-col items-center justify-center px-6 text-center">
+          <div className="bg-paper absolute inset-0 isolate flex flex-col items-center justify-center px-6 text-center">
             <MapPin size={28} strokeWidth={1.3} className="relative text-crimson" />
             <p className="relative mt-3 font-serif text-[16px] text-ink">{venue.name}</p>
             <p className="relative mt-1 text-[12px] leading-relaxed text-ink-soft">

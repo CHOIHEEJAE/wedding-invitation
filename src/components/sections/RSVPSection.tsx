@@ -278,7 +278,7 @@ export function RSVPSection() {
   const shuttleDisabled = values.attending === false;
 
   return (
-    <Section id="rsvp" tone="paper-light">
+    <Section id="rsvp">
       <SectionHeading
         eyebrow="참석 여부"
         title="참석 여부 전달"
@@ -328,14 +328,14 @@ export function RSVPSection() {
                 </label>
               </div>
               {loadState === 'error' && (
-                <div className="rounded-lg bg-gold/10 px-3 py-3 text-center text-[13px] text-ink" role="status">
+                <div className="rounded-lg border border-gold/40 bg-white px-3 py-3 text-center text-[13px] text-ink" role="status">
                   <p>이전에 보내신 응답이 있는지 확인하지 못했습니다.</p>
                   <button type="button" onClick={() => void loadMine()} className="mt-1 min-h-11 px-3 underline underline-offset-4">
                     다시 불러오기
                   </button>
                 </div>
               )}
-              {editing && <p className="rounded-lg bg-gold/10 px-3 py-2 text-center text-[13px] text-ink">제출한 응답을 수정하고 있습니다</p>}
+              {editing && <p className="rounded-lg border border-gold/40 bg-white px-3 py-2 text-center text-[13px] text-ink">제출한 응답을 수정하고 있습니다</p>}
 
               <Field label="어느 분의 하객이신가요?" required error={errors.side}>
                 <Choice

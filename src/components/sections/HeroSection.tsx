@@ -60,7 +60,7 @@ export function HeroSection({ ready }: { ready: boolean }) {
         </motion.h1>
       </motion.div>
 
-      <motion.div className="absolute inset-x-0 bottom-[max(86px,calc(env(safe-area-inset-bottom)+74px))] px-6 text-center text-[#fbf3e2]" style={reduce ? undefined : { opacity: textO }}>
+      <motion.div className="absolute inset-x-0 bottom-[max(52px,calc(env(safe-area-inset-bottom)+40px))] px-6 text-center text-[#fbf3e2]" style={reduce ? undefined : { opacity: textO }}>
         <motion.div {...fade(0.5)} className="flex items-center justify-center gap-4">
           <span className="font-serif text-[22px] tracking-[0.16em] [text-shadow:0_1px_12px_rgba(0,0,0,0.5)]">{groom.name}</span>
           <span className="seal h-7 w-7 bg-crimson/90 text-[14px] text-[#fbe9d6]" aria-hidden="true">
@@ -75,14 +75,6 @@ export function HeroSection({ ready }: { ready: boolean }) {
           {weddingText.venueLine}
         </motion.p>
       </motion.div>
-
-      {/* 스크롤 유도 */}
-      <a href="#invitation" className="absolute inset-x-0 bottom-5 mx-auto flex w-24 flex-col items-center gap-1.5 text-[#fbf3e2]/80" aria-label="아래로 스크롤">
-        <span className="font-serif text-[11px] tracking-[0.3em]">아래로</span>
-        <span className="relative h-7 w-px overflow-hidden bg-[#fbf3e2]/25">
-          <span className="absolute left-0 top-0 h-2.5 w-px bg-[#fbf3e2]" style={{ animation: 'scroll-hint 2s ease-in-out infinite' }} />
-        </span>
-      </a>
     </section>
   );
 }

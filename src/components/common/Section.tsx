@@ -6,8 +6,6 @@ interface SectionProps {
   id?: string;
   children: ReactNode;
   className?: string;
-  /** (예전 섹션별 배경 선택용, 지금은 본문 전체 그라데이션 한 장이라 쓰지 않음) */
-  tone?: 'paper' | 'paper-light' | 'none';
   /** 섹션 상하 여백 (기본 56px) */
   padded?: boolean;
 }
@@ -19,7 +17,6 @@ export function Section({ id, children, className, padded = true }: SectionProps
       className={cn(
         'relative isolate overflow-hidden px-6',
         padded && 'py-14',
-        // paper: 고정 한지 배경(PaperBackdrop)이 그대로 비침 / paper-light: 밝은 한지 톤을 한 겹 더함
         className,
       )}
     >

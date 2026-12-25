@@ -6,13 +6,13 @@ import { Button } from '../common/Button';
 import { Reveal } from '../common/Reveal';
 import { SmartImage } from '../common/SmartImage';
 
-/** SECTION 15. 엔딩 — 분홍 톤 위에서 전하는 감사 인사 (배경 그림 없이 단색 톤) */
+/** SECTION 15. 엔딩 — 흰 바탕 위에서 전하는 감사 인사 */
 export function EndingSection() {
   const { groom, bride, ending } = weddingConfig;
   const { kakaoShare, copyLink, webShare, canWebShare } = useShare();
 
   return (
-    <section id="ending" className="relative isolate overflow-hidden bg-[linear-gradient(to_bottom,#efc4cf_0%,#efc4cf_65%,#e8b4c2_100%)] pb-[calc(76px+env(safe-area-inset-bottom))] pt-16 text-ink" aria-label="감사 인사">
+    <section id="ending" className="relative isolate overflow-hidden pb-[calc(76px+env(safe-area-inset-bottom))] pt-16 text-ink" aria-label="감사 인사">
       <Reveal className="px-6 text-center">
         <p className="font-serif text-[13px] tracking-[0.4em] text-crimson/80">마음을 담아</p>
         <h2 className="mt-4 font-serif text-[32px] font-medium tracking-[0.2em] text-crimson">{ending.title}</h2>
@@ -24,7 +24,7 @@ export function EndingSection() {
       </Reveal>
 
       <Reveal y={0} className="mx-auto mt-10 w-[min(76%,320px)]">
-        <div className="rounded-t-full border border-gold/65 p-1.5 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.9)]">
+        <div className="rounded-t-full border border-gold/65 p-1.5 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.45)]">
           <div className="aspect-[3/4] overflow-hidden rounded-t-full">
             <SmartImage src={ending.photo} alt={`${groom.name}과 ${bride.name}`} className="h-full w-full object-cover" width={480} height={640} />
           </div>
